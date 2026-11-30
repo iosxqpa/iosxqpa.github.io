@@ -4,6 +4,12 @@ import { stripBase, stripLocale } from "@/utils/withBase";
 import { useTranslations, tplStr } from "@/i18n";
 import config from "@/config";
 
+type Props = {
+  /** 最后一级显示的名字（网址里那一段不好看时用，比如合集名） */
+  current?: string;
+};
+
+const { current } = Astro.props;
 const locale = Astro.currentLocale ?? config.site.lang;
 const t = useTranslations(locale);
 
@@ -26,6 +32,7 @@ const navLabels: Record<string, string> = {
   blog: t.nav.posts,
   tags: t.nav.tags,
   archives: t.nav.archives,
+  series: t.nav.series,
   search: t.nav.search,
 };
 
@@ -47,6 +54,10 @@ if (segments[0] === "blog") {
       decodeSegment(segments[1]) +
       (page > 1 ? `（${tplStr(t.pagination.page, { n: page })}）` : ""),
   });
+} else if (segments[0] === "series" && segments[1]) {
+  // 某个合集：首页 › 合集 › SideStore 与 iOS 侧载
+  crumbs.push({ label: t.nav.series, href: getRelativeLocaleUrl(locale, "series") });
+  crumbs.push({ label: current ?? decodeSegment(segments[1]) });
 } else if (segments[0]) {
   crumbs.push({ label: navLabels[segments[0]] ?? decodeSegment(segments[0]) });
 }

@@ -3,6 +3,8 @@ title: 能力、Entitlement 与扩展：侧载的 App 为什么装上了，有�
 description: 自己签名、侧载 App 时，常见的情况不是装不上，而是装上之后小组件空白、推送收不到、VPN 起不来。这篇讲 Capability、Entitlement、App Extension 分别是什么，从后台勾选到手机上放行要经过哪几步，扩展为什么要单独算 App ID，免费账号会被挡在哪里，以及怎么查出一个项目到底需要哪些能力。
 tags: [iOS开发, 没有Mac, iOS签名, Entitlement, Capability, App Extension, 描述文件, 侧载, 免费开发者账号, kxbuild]
 pubDatetime: 2026-11-30
+series: SideStore 与 iOS 侧载
+seriesOrder: 3
 ---
 
 自己签名、侧载 App，最让人摸不着头脑的往往不是装不上，而是装上了：图标在，能打开，主界面也正常，可桌面小组件一片空白，推送一条都收不到，VPN 类的 App 点了连接没反应。配套视频里修的是 SideStore 续签时被断开的问题，这篇讲另一类常见困惑：签名这一套里的「能力」到底是什么，为什么同一个 App，换个人、换个账号签出来，功能就少了一块。

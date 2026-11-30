@@ -165,3 +165,55 @@ a.chip:hover::before {
 .stamp > * {
   grid-area: 1 / 1;
 }
+
+/* 小圆圈编号（合集里的第几篇）：纸片 + 铅笔圈 + 徽章字体的数字；.is-filled 时印上往右下错开的色片（--band） */
+.num-ring {
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.7em;
+  height: 1.7em;
+  border-radius: 50%;
+  background: var(--paper-raised);
+  color: var(--graphite);
+  font-family: var(--font-slab);
+  font-size: 0.8rem;
+  line-height: 1;
+}
+.num-ring.is-filled::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0.15em;
+  border-radius: 48% 52% 45% 55%;
+  background: var(--band, var(--band-0));
+  translate: 2px 2px;
+}
+.num-ring::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  background: var(--graphite);
+  opacity: 0.85;
+  mask: var(--shape-ring) center / 100% 100% no-repeat;
+  -webkit-mask: var(--shape-ring) center / 100% 100% no-repeat;
+}
+
+/* 压在纸上的小纸片：纸片色 + 右下错开一块浅纸色 + 手画边框（合集卡、提示框） */
+.paper-note {
+  position: relative;
+  isolation: isolate;
+  background: var(--paper-raised);
+  box-shadow: 5px 6px 0 var(--paper-shadow);
+}
+.paper-note::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  pointer-events: none;
+  background: var(--sketch, var(--guide));
+  mask: var(--shape-box) center / 100% 100% no-repeat;
+  -webkit-mask: var(--shape-box) center / 100% 100% no-repeat;
+}

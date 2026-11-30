@@ -13,6 +13,8 @@ tags:
   - AppUploader
   - kxbuild
 pubDatetime: 2026-11-30
+series: SideStore 与 iOS 侧载
+seriesOrder: 2
 ---
 
 配套视频里，SideStore、iloader 这些工具登录 Apple 账号之后，会自己去申请证书、注册 App ID、生成描述文件，用的人几乎不用管。可一旦出问题，比如 App 用了一周突然打不开、换了个工具登录以后旧 App 全闪退、提示配额满了，就得知道这些东西各是什么。想自己签名、自己上架的话，更绕不开它们。

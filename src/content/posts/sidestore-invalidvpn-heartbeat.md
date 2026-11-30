@@ -4,6 +4,8 @@ description: 在一些 iOS 16 的 iPhone 上，SideStore 续签会报 InvalidVPN
 featured: true
 tags: [SideStore, InvalidVPN, iOS 16, 心跳, 侧载, kxbuild, 没有Mac, AI编程, iOS开发, 交叉编译]
 pubDatetime: 2026-11-30
+series: SideStore 与 iOS 侧载
+seriesOrder: 4
 ---
 
 SideStore 是一个装在 iPhone 上的侧载工具：免费 Apple 账号签的 App 七天就过期，它借一个本地 VPN，让手机以为有台电脑连着它，在手机上自己给 App 重新签名、装回去。只有第一次安装需要电脑。

@@ -22,6 +22,10 @@ const posts = defineCollection({
       description: z.string(),
       canonicalURL: z.string().optional(),
       hideToc: z.boolean().optional(),
+      // 合集：同一个名字的文章归成一个合集，文章页显示合集卡，/series/ 下有合集页
+      series: z.string().optional(),
+      // 在合集里排第几（从 1 起），不写就按发布时间排在写了的后面
+      seriesOrder: z.number().int().positive().optional(),
       // 空值等于没写，用站点的时区
       timezone: z
         .string()

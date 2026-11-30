@@ -8,6 +8,7 @@ export default {
     tags: "标签",
     about: "关于",
     archives: "归档",
+    series: "合集",
     search: "搜索",
   },
   post: {
@@ -23,6 +24,9 @@ export default {
     editPage: "编辑此页",
     previousPost: "上一篇",
     nextPost: "下一篇",
+    seriesLabel: "合集",
+    seriesProgress: "共 {{total}} 篇，这是第 {{index}} 篇",
+    seriesCurrent: "正在读",
   },
   pagination: {
     prev: "上一页",
@@ -51,6 +55,11 @@ export default {
 
     archivesTitle: "归档",
     archivesDesc: "全部文章排成一条时间线，新的在上。",
+
+    seriesListTitle: "合集",
+    seriesListDesc: "围着同一件事写的几篇，按读的顺序排好。",
+    seriesPageDesc: "共 {{total}} 篇，建议从第 1 篇按顺序读。",
+    seriesCount: "{{total}} 篇",
 
     searchTitle: "搜索",
     searchDesc: "搜文章的标题和正文，中文词就行，比如「心跳」「描述文件」。",

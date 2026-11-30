@@ -15,6 +15,8 @@ import BackToTopButton from "./_components/BackToTopButton.astro";
 import AdjacentPostNav from "./_components/AdjacentPostNav.astro";
 import PostToc from "./_components/PostToc.astro";
 import PostEnd from "@/custom/PostEnd.astro";
+import SeriesCard from "@/components/SeriesCard.astro";
+import { getSeriesOf, type Series } from "@/utils/series";
 import config from "@/config";
 
 export async function getStaticPaths() {
@@ -25,6 +27,7 @@ export async function getStaticPaths() {
     params: { slug: getPostSlug(post.id, post.filePath) },
     props: {
       post,
+      series: getSeriesOf(post, posts),
       // sortedPosts is newest-first, so "older" (prev) is a higher index
       // and "newer" (next) is a lower index.
       prevPost:
@@ -55,11 +58,12 @@ type AdjacentPost = {
 
 type Props = {
   post: CollectionEntry<"posts">;
+  series: Series | undefined;
   prevPost: AdjacentPost;
   nextPost: AdjacentPost;
 };
 
-const { post, prevPost, nextPost } = Astro.props;
+const { post, series, prevPost, nextPost } = Astro.props;
 const locale = Astro.currentLocale ?? config.site.lang;
 
 const {
@@ -129,6 +133,7 @@ const ogImage = ogImageUrl
         <span aria-hidden="true">·</span>
         <span>约 {readMinutes} 分钟读完</span>
       </p>
+      {series && <SeriesCard {series} {post} />}
     </header>
 
     <span

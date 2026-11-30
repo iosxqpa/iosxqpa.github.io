@@ -22,10 +22,11 @@ const currentPath = stripLocale(
 );
 const section = currentPath.split("/").filter(Boolean)[0] ?? "";
 
-// 导航只有三个短词和两个图标，手机上也排得下，不用折叠菜单
+// 导航只有四个短词和两个图标，手机上也排得下，不用折叠菜单
 const links = [
   { key: "blog", label: t.nav.posts },
   { key: "tags", label: t.nav.tags },
+  { key: "series", label: t.nav.series },
   ...(features.showArchives ? [{ key: "archives", label: t.nav.archives }] : []),
 ];
 ---
@@ -40,7 +41,7 @@ const links = [
       {site.title}
     </a>
     <nav aria-label="主导航">
-      <ul class="flex items-center gap-1 sm:gap-2">
+      <ul class="flex items-center gap-0.5 sm:gap-2">
         {
           links.map(({ key, label }) => (
             <li>
@@ -159,13 +160,34 @@ const links = [
   :global([data-theme="dark"]) .theme-icon-sun {
     display: block;
   }
-  @media (max-width: 380px) {
+  /* 手机上四个词加两个图标要排进一行：收紧字距和图标宽度 */
+  @media (max-width: 430px) {
     .nav-link {
-      padding-inline: 0.3rem;
+      padding-inline: 0.28rem;
       font-size: 1.05rem;
     }
     .nav-icon {
-      width: 2.1rem;
+      width: 2.05rem;
+    }
+  }
+  @media (max-width: 360px) {
+    .nav-link {
+      padding-inline: 0.18rem;
+      font-size: 1rem;
+    }
+    .nav-icon {
+      width: 1.9rem;
+    }
+  }
+  @media (max-width: 340px) {
+    .site-title {
+      font-size: 1.3rem;
+    }
+    .nav-link {
+      padding-inline: 0.12rem;
+    }
+    .nav-icon {
+      width: 1.8rem;
     }
   }
 </style>

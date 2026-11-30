@@ -5,6 +5,7 @@ export interface UIStrings {
     tags: string;
     about: string;
     archives: string;
+    series: string;
     search: string;
   };
   post: {
@@ -21,6 +22,12 @@ export interface UIStrings {
     editPage: string;
     previousPost: string;
     nextPost: string;
+    /** 文章页合集卡：「合集」 */
+    seriesLabel: string;
+    /** 合集卡上的进度，占位符 {{total}}、{{index}} */
+    seriesProgress: string;
+    /** 合集卡上当前这篇旁边的小字 */
+    seriesCurrent: string;
   };
   pagination: {
     prev: string;
@@ -49,6 +56,13 @@ export interface UIStrings {
 
     archivesTitle: string;
     archivesDesc: string;
+
+    seriesListTitle: string;
+    seriesListDesc: string;
+    /** 某个合集页的说明，占位符 {{total}} */
+    seriesPageDesc: string;
+    /** 合集列表上每个合集的篇数，占位符 {{total}} */
+    seriesCount: string;
 
     searchTitle: string;
     searchDesc: string;

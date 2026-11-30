@@ -1,0 +1,133 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import type { Series } from "@/utils/series";
+import { getPostUrl } from "@/utils/getPostPaths";
+import { useTranslations, tplStr } from "@/i18n";
+import config from "@/config";
+
+type Props = {
+  series: Series;
+  /** 当前这篇 */
+  post: CollectionEntry<"posts">;
+};
+
+const { series, post } = Astro.props;
+const locale = Astro.currentLocale ?? config.site.lang;
+const t = useTranslations(locale);
+
+const index = series.posts.findIndex(p => p.id === post.id) + 1;
+const seriesUrl = getRelativeLocaleUrl(locale, `series/${series.slug}/`);
+---
+
+<aside class="series-card paper-note" aria-label={`${t.post.seriesLabel}：${series.name}`} data-pagefind-ignore>
+  <p class="series-head">
+    <span class="series-label hand">{t.post.seriesLabel}</span>
+    <a class="series-name hand pencil-link" href={seriesUrl}>{series.name}</a>
+    <span class="series-progress">
+      {tplStr(t.post.seriesProgress, { total: series.posts.length, index })}
+    </span>
+  </p>
+  <ol class="series-list">
+    {
+      series.posts.map((p, i) =>
+        p.id === post.id ? (
+          <li class="series-item is-current" aria-current="page">
+            <span class="num-ring is-filled tone-0">{i + 1}</span>
+            <span class="series-item-title">
+              <span class="series-hl">{p.data.title}</span>
+              <span class="series-now hand">{t.post.seriesCurrent}</span>
+            </span>
+          </li>
+        ) : (
+          <li class="series-item">
+            <span class="num-ring">{i + 1}</span>
+            <a class="series-item-title" href={getPostUrl(p.id, p.filePath, locale)}>
+              {p.data.title}
+            </a>
+          </li>
+        )
+      )
+    }
+  </ol>
+</aside>
+
+<style>
+  .series-card {
+    margin-top: 1.4rem;
+    padding: 0.95rem 1.2rem 1rem;
+  }
+  .series-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.6rem;
+    line-height: 1.5;
+  }
+  /* 左上角一小块标签：平涂色片，右下错开 */
+  .series-label {
+    position: relative;
+    isolation: isolate;
+    padding: 0 0.45em;
+    font-size: 0.95rem;
+  }
+  .series-label::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: var(--band-3);
+    border-radius: 3px 5px 4px 6px;
+    translate: 2px 2px;
+  }
+  .series-name {
+    color: var(--graphite);
+    font-size: 1.12rem;
+  }
+  .series-progress {
+    color: var(--graphite-dim);
+    font-size: 0.85rem;
+  }
+  .series-list {
+    margin-top: 0.6rem;
+    list-style: none;
+  }
+  .series-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding-block: 0.28rem;
+    font-size: 0.93rem;
+    line-height: 1.6;
+  }
+  .series-item .num-ring {
+    margin-top: 0.05rem;
+  }
+  .series-item a.series-item-title {
+    color: var(--graphite-dim);
+    transition: color 0.15s;
+  }
+  .series-item a.series-item-title:hover {
+    color: var(--graphite);
+    background-image: var(--link-line);
+    background-repeat: repeat-x;
+    background-position: 0 100%;
+    background-size: 60px 6px;
+  }
+  .is-current .series-item-title {
+    color: var(--graphite);
+  }
+  /* 当前这篇：字的下半截铺一条淡色带（折行时每行各有一段） */
+  .series-hl {
+    padding-inline: 0.15em;
+    background: linear-gradient(transparent 52%, var(--band-0) 52%, var(--band-0) 94%, transparent 94%);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .series-now {
+    margin-inline-start: 0.6em;
+    color: var(--graphite-dim);
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+</style>
