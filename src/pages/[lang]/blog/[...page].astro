@@ -1,0 +1,11 @@
+---
+// /en/blog/、/en/blog/2/ …：页面和中文共用（src/pages/blog/[...page].astro）
+import type { GetStaticPaths } from "astro";
+import Page from "../../blog/[...page].astro";
+import { blogListPaths, forExtraLangs } from "@/utils/staticPaths";
+
+export const getStaticPaths = (({ paginate }) =>
+  forExtraLangs(lang => blogListPaths(paginate, lang))) satisfies GetStaticPaths;
+---
+
+<Page {...Astro.props} />

@@ -1,18 +1,15 @@
 import { getRelativeLocaleUrl } from "astro:i18n";
-import { BLOG_PATH } from "@/content.config";
 import { slugifyStr } from "./slugify";
-import config from "@/config";
+import { getPostLang, isExtraLang, postPathSegments } from "./postLang";
 
+// 文章所在的子目录（不含文件名）；最前面的语言目录（en/）不算进网址，它变成 /en/ 前缀
 function getPostPathSegments(filePath: string | undefined): string[] {
-  return (
-    filePath
-      ?.replace(BLOG_PATH, "")
-      .split("/")
-      .filter(path => path !== "")
-      .filter(path => !path.startsWith("_"))
-      .slice(0, -1)
-      .map(segment => slugifyStr(segment)) ?? []
-  );
+  const segments = postPathSegments(filePath);
+  const dirs = segments.slice(0, -1);
+  if (segments.length > 1 && isExtraLang(dirs[0])) dirs.shift();
+  return dirs
+    .filter(path => !path.startsWith("_"))
+    .map(segment => slugifyStr(segment));
 }
 
 function getIdSlug(id: string): string {
@@ -38,15 +35,12 @@ export function getPostSlug(id: string, filePath: string | undefined): string {
 }
 
 /**
- * Returns a fully navigable URL for use in `<a href>` and RSS links.
- * Applies both locale routing and the configured Astro base via
- * `getRelativeLocaleUrl`.
- * 例如 `/blog/my-post/`（和旧站一样的网址，视频简介里引用的就是它）
+ * 文章的网址，语言前缀按文章自己所在的目录定：
+ * 中文 `/blog/my-post/`（和旧站一样的网址，视频简介里引用的就是它），英文 `/en/blog/my-post/`。
  */
-export function getPostUrl(
-  id: string,
-  filePath: string | undefined,
-  locale: string | undefined = config.site.lang
-): string {
-  return getRelativeLocaleUrl(locale, `blog/${getPostSlugPath(id, filePath)}/`);
+export function getPostUrl(id: string, filePath: string | undefined): string {
+  return getRelativeLocaleUrl(
+    getPostLang({ filePath }),
+    `blog/${getPostSlugPath(id, filePath)}/`
+  );
 }

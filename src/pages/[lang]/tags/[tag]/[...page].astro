@@ -1,0 +1,11 @@
+---
+// /en/tags/<tag>/：页面和中文共用（src/pages/tags/[tag]/[...page].astro）
+import type { GetStaticPaths } from "astro";
+import Page from "../../../tags/[tag]/[...page].astro";
+import { forExtraLangs, tagPaths } from "@/utils/staticPaths";
+
+export const getStaticPaths = (({ paginate }) =>
+  forExtraLangs(lang => tagPaths(paginate, lang))) satisfies GetStaticPaths;
+---
+
+<Page {...Astro.props} />

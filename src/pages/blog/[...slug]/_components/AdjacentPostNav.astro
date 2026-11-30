@@ -25,12 +25,12 @@ const t = useTranslations(locale);
   (prevPost || nextPost) && (
     <nav
       data-pagefind-ignore
-      aria-label="上一篇和下一篇"
+      aria-label={t.a11y.adjacentPosts}
       class="adjacent my-10 grid grid-cols-1 gap-5 sm:grid-cols-2"
     >
       {prevPost && (
         <a
-          href={getPostUrl(prevPost.id, prevPost.filePath, locale)}
+          href={getPostUrl(prevPost.id, prevPost.filePath)}
           class="adjacent-card sketch-box"
         >
           <span class="adjacent-label hand">
@@ -42,7 +42,7 @@ const t = useTranslations(locale);
       )}
       {nextPost && (
         <a
-          href={getPostUrl(nextPost.id, nextPost.filePath, locale)}
+          href={getPostUrl(nextPost.id, nextPost.filePath)}
           class="adjacent-card sketch-box text-end sm:col-start-2"
         >
           <span class="adjacent-label hand justify-end">

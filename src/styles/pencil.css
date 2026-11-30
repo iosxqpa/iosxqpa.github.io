@@ -217,3 +217,41 @@ a.chip:hover::before {
   mask: var(--shape-box) center / 100% 100% no-repeat;
   -webkit-mask: var(--shape-box) center / 100% 100% no-repeat;
 }
+
+/* 中 / 英切换：一小块沙色色片 + 铅笔框，像文章标签 */
+.lang-chip {
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  padding: 0 0.45rem;
+  color: var(--graphite);
+  font-family: var(--font-hand);
+  font-weight: 400;
+  font-synthesis: none;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.lang-chip::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--band-3);
+  border-radius: 3px 5px 4px 6px;
+  translate: 2px 2px;
+  transition: translate 0.15s ease;
+}
+.lang-chip::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  background: var(--graphite);
+  opacity: 0.55;
+  mask: var(--shape-box) center / 100% 100% no-repeat;
+  -webkit-mask: var(--shape-box) center / 100% 100% no-repeat;
+}
+.lang-chip:hover::before {
+  translate: 0 0;
+}

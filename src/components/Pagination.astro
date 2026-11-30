@@ -19,7 +19,7 @@ const t = useTranslations(Astro.currentLocale);
   page.lastPage > 1 && (
     <nav
       class="hand mt-auto mb-8 flex items-center justify-center gap-6 text-lg"
-      aria-label="翻页"
+      aria-label={t.a11y.pagination}
     >
       <LinkButton
         disabled={!page.url.prev}

@@ -1,0 +1,9 @@
+---
+// /en/blog/<slug>/：文章页和中文共用（src/pages/blog/[...slug]/index.astro）
+import Page from "../../../blog/[...slug]/index.astro";
+import { forExtraLangs, postPaths } from "@/utils/staticPaths";
+
+export const getStaticPaths = () => forExtraLangs(postPaths);
+---
+
+<Page {...Astro.props} />

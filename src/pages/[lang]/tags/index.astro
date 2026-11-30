@@ -1,0 +1,9 @@
+---
+// /en/tags/：页面和中文共用（src/pages/tags/index.astro）
+import Page from "../../tags/index.astro";
+import { langOnlyPaths } from "@/utils/staticPaths";
+
+export const getStaticPaths = () => langOnlyPaths();
+---
+
+<Page />

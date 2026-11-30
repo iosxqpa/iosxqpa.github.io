@@ -1,5 +1,4 @@
 ---
-import { getCollection } from "astro:content";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
 import Layout from "@/layouts/Layout.astro";
@@ -13,22 +12,26 @@ import { stepBadgeSvg } from "@/utils/stepBadge";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
 import { TOOLS } from "@/data/tools";
+import { DEFAULT_LANG, getPostsOf } from "@/utils/postLang";
 
 const { posts: postsConfig } = config;
 
 const locale = Astro.currentLocale ?? config.site.lang;
 const t = useTranslations(locale);
 
-const posts = await getCollection("posts");
+const posts = await getPostsOf(locale);
+// 「用到的工具」的说明是中文的（src/data/tools.ts），和中文 RSS 一起只放在中文首页
+const isDefaultLang = locale === DEFAULT_LANG;
 const sortedPosts = getSortedPosts(posts);
 const featuredPosts = sortedPosts.filter(({ data }) => data.featured);
 const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
 const homePath = getRelativeLocaleUrl(locale, "");
 // 「用到的工具」排在前面几节之后，徽章接着编号
 const toolsStep = 1 + (featuredPosts.length > 0 ? 1 : 0) + (recentPosts.length > 0 ? 1 : 0);
+const tagsUrl = getRelativeLocaleUrl(locale, "tags");
 ---
 
-<Layout>
+<Layout description={isDefaultLang ? undefined : t.home.heroDesc}>
   <Header />
   <main
     id="main-content"
@@ -39,26 +42,21 @@ const toolsStep = 1 + (featuredPosts.length > 0 ? 1 : 0) + (recentPosts.length >
     <section id="hero" class="hero">
       <div class="hero-text">
         <h1 class="hero-title hand">
-          <span class="band tone-0">没有 Mac</span><br />也做 iOS 开发
+          <span class="band tone-0">{t.home.heroBand}</span><br />{t.home.heroRest}
         </h1>
-        <p class="hero-desc">
-          签名、证书、侧载、编译：在 Windows、Linux
-          上能做到哪一步，做的时候卡在哪、怎么查、怎么改，一篇一件事，写清楚。
-        </p>
+        <p class="hero-desc">{t.home.heroDesc}</p>
         <p class="hero-links">
           <a class="pencil-link" href={getRelativeLocaleUrl(locale, "blog")}
             >{t.home.allPosts}</a
           >
           <span aria-hidden="true">·</span>
-          <a class="pencil-link" href={getRelativeLocaleUrl(locale, "tags")}
-            >按标签找</a
-          >
-          <span aria-hidden="true">·</span>
-          <a class="pencil-link" href={getAssetPath("rss.xml")}>RSS 订阅</a>
+          <a class="pencil-link" href={tagsUrl}>{t.home.byTags}</a>
+          {isDefaultLang && <span aria-hidden="true">·</span>}
+          {isDefaultLang && <a class="pencil-link" href={getAssetPath("rss.xml")}>{t.home.rss}</a>}
         </p>
       </div>
       <div class="hero-art">
-        <HeroSketch />
+        <HeroSketch codeLabel={t.home.sketchCode} phoneLabel={t.home.sketchPhone} />
       </div>
     </section>
 
@@ -109,10 +107,11 @@ const toolsStep = 1 + (featuredPosts.length > 0 ? 1 : 0) + (recentPosts.length >
       )
     }
 
+    {isDefaultLang && (
     <section id="tools" class="home-section">
       <h2 class="section-title hand">
         <span class="step-badge" aria-hidden="true" set:html={stepBadgeSvg(toolsStep)} />
-        <span class="band tone-2">用到的工具</span>
+        <span class="band tone-2">{t.home.tools}</span>
       </h2>
       <ul class="tool-list">
         {TOOLS.map(tool => (
@@ -123,6 +122,7 @@ const toolsStep = 1 + (featuredPosts.length > 0 ? 1 : 0) + (recentPosts.length >
         ))}
       </ul>
     </section>
+    )}
   </main>
   <Footer />
 </Layout>

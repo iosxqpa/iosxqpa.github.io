@@ -1,22 +1,19 @@
 ---
-import { getCollection, type CollectionEntry } from "astro:content";
+import type { CollectionEntry } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import Main from "@/components/Main.astro";
 import Footer from "@/components/Footer.astro";
 import Datetime from "@/components/Datetime.astro";
-import { getAllSeries } from "@/utils/series";
+import { seriesPaths } from "@/utils/staticPaths";
+import { DEFAULT_LANG } from "@/utils/postLang";
 import { getPostUrl } from "@/utils/getPostPaths";
 import { useTranslations, tplStr } from "@/i18n";
 import config from "@/config";
 
 export async function getStaticPaths() {
-  const allSeries = getAllSeries(await getCollection("posts"));
-  return allSeries.map(s => ({
-    params: { series: s.slug },
-    props: { name: s.name, posts: s.posts },
-  }));
+  return seriesPaths(DEFAULT_LANG);
 }
 
 type Props = { name: string; posts: CollectionEntry<"posts">[] };
@@ -27,7 +24,7 @@ const t = useTranslations(locale);
 ---
 
 <Layout
-  title={`${t.post.seriesLabel}：${name} | ${config.site.title}`}
+  title={`${t.post.seriesLabel}: ${name} | ${config.site.title}`}
   description={tplStr(t.pages.seriesPageDesc, { total: posts.length })}
 >
   <Header />
@@ -49,7 +46,7 @@ const t = useTranslations(locale);
                 modDatetime={post.data.modDatetime}
                 timezone={post.data.timezone}
               />
-              <a class="series-step-link" href={getPostUrl(post.id, post.filePath, locale)}>
+              <a class="series-step-link" href={getPostUrl(post.id, post.filePath)}>
                 <h2 class="series-step-title hand">{post.data.title}</h2>
               </a>
               <p class="series-step-desc">{post.data.description}</p>

@@ -5,6 +5,8 @@ import Socials from "./Socials.astro";
 import { getAssetPath } from "@/utils/withBase";
 import config from "@/config";
 import { TOOLS } from "@/data/tools";
+import { useTranslations } from "@/i18n";
+import { DEFAULT_LANG } from "@/utils/postLang";
 
 type Props = {
   noMarginTop?: boolean;
@@ -13,6 +15,10 @@ type Props = {
 const { noMarginTop = false, class: className, ...attrs } = Astro.props;
 
 const currentYear = new Date().getFullYear();
+const locale = Astro.currentLocale ?? config.site.lang;
+const t = useTranslations(locale);
+// 工具的名字和说明是中文的（src/data/tools.ts），只放在中文页面上
+const showTools = locale === DEFAULT_LANG;
 ---
 
 <footer
@@ -21,16 +27,21 @@ const currentYear = new Date().getFullYear();
 >
   <span class="pencil-rule" style="--rule-color: var(--guide)" aria-hidden="true"
   ></span>
-  <p class="footer-tools text-muted-foreground text-sm">
-    工具：{TOOLS.map((tool, i) => (
-      <>{i > 0 && " · "}<a class="pencil-link" href={tool.url} target="_blank" rel="noopener">{tool.name}</a></>
-    ))}
-  </p>
+  {
+    showTools && (
+      <p class="footer-tools text-muted-foreground text-sm">
+        {t.footer.tools}
+        {TOOLS.map((tool, i) => (
+          <>{i > 0 && " · "}<a class="pencil-link" href={tool.url} target="_blank" rel="noopener">{tool.name}</a></>
+        ))}
+      </p>
+    )
+  }
   <div
     class="flex flex-col items-center justify-between gap-2 py-6 text-sm sm:flex-row"
   >
     <p class="text-muted-foreground">
-      {`© ${currentYear} ${config.site.title} · 主题基于 `}<a
+      {`© ${currentYear} ${config.site.title} · ${t.footer.themeBy} `}<a
         class="pencil-link"
         href="https://github.com/satnaing/astro-paper">AstroPaper</a
       >
@@ -39,8 +50,8 @@ const currentYear = new Date().getFullYear();
       <a
         href={getAssetPath("rss.xml")}
         class="footer-icon"
-        title="RSS 订阅"
-        aria-label="RSS 订阅"
+        title={t.home.rss}
+        aria-label={t.home.rss}
       >
         <IconRss aria-hidden="true" />
       </a>

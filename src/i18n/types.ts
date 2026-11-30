@@ -7,6 +7,8 @@ export interface UIStrings {
     archives: string;
     series: string;
     search: string;
+    /** 这个语言在中 / 英切换里显示的名字 */
+    langName: string;
   };
   post: {
     publishedAt: string;
@@ -22,6 +24,8 @@ export interface UIStrings {
     editPage: string;
     previousPost: string;
     nextPost: string;
+    /** 阅读时间，占位符 {{n}} */
+    readingTime: string;
     /** 文章页合集卡：「合集」 */
     seriesLabel: string;
     /** 合集卡上的进度，占位符 {{total}}、{{index}} */
@@ -43,12 +47,22 @@ export interface UIStrings {
     page: string;
   };
   home: {
+    heroBand: string;
+    heroRest: string;
+    heroDesc: string;
+    byTags: string;
+    rss: string;
+    tools: string;
+    sketchCode: string;
+    sketchPhone: string;
     socialLinks: string;
     featured: string;
     recentPosts: string;
     allPosts: string;
   };
   footer: {
+    tools: string;
+    themeBy: string;
     copyright: string;
     allRightsReserved: string;
   };
@@ -74,8 +88,25 @@ export interface UIStrings {
 
     searchTitle: string;
     searchDesc: string;
+
+    /** 某个标签页的说明，占位符 {{tag}}、{{total}} */
+    tagPageDesc: string;
+    /** 面包屑里带页码，占位符 {{label}}、{{n}} */
+    crumbPage: string;
   };
   a11y: {
+    mainNav: string;
+    breadcrumb: string;
+    pagination: string;
+    adjacentPosts: string;
+    headingLink: string;
+    copyCode: string;
+    copied: string;
+    zoomImage: string;
+    viewImage: string;
+    closeImage: string;
+    /** 切换到这个语言的提示（读屏和悬停），比如「Read in English」 */
+    readInLang: string;
     skipToContent: string;
     /** Optional until v8, so older locale files still type-check. */
     skipTableOfContents?: string;
@@ -86,6 +117,17 @@ export interface UIStrings {
     noResults: string;
     goToPreviousPage: string;
     goToNextPage: string;
+  };
+  /** 日期和数量的写法；date、monthDay、month 是 dayjs 的格式 */
+  format: {
+    date: string;
+    monthDay: string;
+    month: string;
+    /** 占位符 {{year}} */
+    year: string;
+    /** 占位符 {{n}} */
+    postCount: string;
+    postCountOne: string;
   };
   notFound: {
     title: string;

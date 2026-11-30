@@ -1,11 +1,12 @@
 import rss from "@astrojs/rss";
-import { getCollection } from "astro:content";
 import { getSortedPosts } from "@/utils/getSortedPosts";
 import { getPostUrl } from "@/utils/getPostPaths";
 import config from "@/config";
+import { getPostsOf } from "@/utils/postLang";
 
 export async function GET() {
-  const posts = await getCollection("posts");
+  // 只放中文文章；英文文章以后要订阅的话另加 /en/rss.xml
+  const posts = await getPostsOf(config.site.lang);
   const sortedPosts = getSortedPosts(posts);
 
   return rss({
@@ -13,7 +14,7 @@ export async function GET() {
     description: config.site.description,
     site: config.site.url,
     items: sortedPosts.map(({ data, id, filePath }) => ({
-      link: getPostUrl(id, filePath, config.site.lang),
+      link: getPostUrl(id, filePath),
       title: data.title,
       description: data.description,
       pubDate: new Date(data.modDatetime ?? data.pubDatetime),

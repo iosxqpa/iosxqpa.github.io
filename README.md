@@ -76,7 +76,24 @@ YAML 头：
 | `[!WARNING]`（`[!ATTENTION]`） | 警告 | 沙色底、盖章黄标签 |
 | `[!CAUTION]`（`[!DANGER]`、`[!ERROR]`） | 危险 | 砖红：只给会弄坏东西、丢数据这类 |
 
-标签文字和别名在 `astro.config.ts` 的 `rehypeCallouts` 设置里，样式在 `src/styles/article.css` 末尾。普通的 `>` 引用块不受影响，还是左边一道铅笔括号。
+标签文字（中、英各一套）和别名在 `src/utils/callouts.ts`，样式在 `src/styles/article.css` 末尾。普通的 `>` 引用块不受影响，还是左边一道铅笔括号。
+
+## 英文版
+
+站点支持英文文章，网址是 `/en/blog/<slug>/`。现在一篇英文文章都没有，所以 `/en/` 下面什么页面都不生成（不会有一堆空页面被搜索引擎收录）；放进第一篇英文文章，下面这些就一起出现：
+
+- `/en/`（英文首页）、`/en/blog/`、`/en/blog/<slug>/`、`/en/tags/`、`/en/tags/<tag>/`、`/en/archives/`；英文文章里写了 `series` 才有 `/en/series/`
+- 这些页面的界面文字是英文（`src/i18n/lang/en.ts`），`<html lang="en">`，日期写成 `Nov 30, 2026`
+- 英文页面上没有搜索（搜索页只有中文的）、没有「用到的工具」（说明是中文的），RSS 只有中文文章
+
+加一篇英文文章：
+
+1. 放在 `src/content/posts/en/<slug>.md`，按目录判断语言，不用写 `lang` 字段。YAML 头和中文文章一样（标题、描述、标签都写英文）
+2. 是某篇中文文章的翻译时，文件名用和中文那篇**一样的 slug**，比如 `src/content/posts/en/sidestore-invalidvpn-heartbeat.md`。两篇的页头会各出现一个切换（中文页上是「EN」，英文页上是「中文」；手机上放在日期那一行），`<head>` 里也会写上 `hreflang`，告诉搜索引擎这是同一篇的两个语言。只有一边有的文章不显示切换
+3. 英文文章的标签、合集、相关文章、上一篇 / 下一篇、时间线都只在英文文章之间算，不和中文的混在一起
+4. 提示框（`> [!NOTE]` 等）在英文文章里自动用英文标签（Note、Tip、Important、Warning、Caution）
+
+代码上：文章语言和网址在 `src/utils/postLang.ts`、`src/utils/getPostPaths.ts`；英文页面在 `src/pages/[lang]/`，每个文件只是引用对应的中文页面、按语言生成路径（`src/utils/staticPaths.ts`），页面本身两种语言共用。要再加一种语言：在 `postLang.ts` 的 `EXTRA_LANGS`、`astro.config.ts` 的 `i18n.locales` 里加上，再在 `src/i18n/lang/` 放一份界面文字。
 
 ## 画风
 

@@ -1,6 +1,6 @@
 ---
 import { getRelativeLocaleUrl } from "astro:i18n";
-import { getCollection, type CollectionEntry } from "astro:content";
+import type { CollectionEntry } from "astro:content";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import timezone from "dayjs/plugin/timezone";
@@ -15,7 +15,8 @@ import { resolveTimezone } from "@/utils/resolveTimezone";
 import { getPostUrl } from "@/utils/getPostPaths";
 import { slugifyStr } from "@/utils/slugify";
 import { getPostsByGroupCondition } from "./_utils/getPostsByGroupCondition";
-import { useTranslations } from "@/i18n";
+import { useTranslations, tplStr, countStr } from "@/i18n";
+import { getPostsOf } from "@/utils/postLang";
 import config from "@/config";
 
 dayjs.extend(utc);
@@ -31,7 +32,7 @@ if (!config.features.showArchives && notFoundUrl) {
 
 const t = useTranslations(locale);
 
-const posts = await getCollection("posts");
+const posts = await getPostsOf(locale);
 const filteredPosts = posts.filter(postFilter);
 
 // 按文章署名上显示的那一天分组（见 Datetime.astro），不按构建机器的时区
@@ -39,6 +40,9 @@ const publishDate = (post: CollectionEntry<"posts">) =>
   dayjs(post.data.pubDatetime).tz(
     resolveTimezone(post.data.timezone ?? config.site.timezone)
   );
+
+// 「2026 年」的「年」；英文没有
+const yearUnit = tplStr(t.format.year, { year: "" }).trim();
 
 const byNewest = (a: CollectionEntry<"posts">, b: CollectionEntry<"posts">) =>
   b.data.pubDatetime.getTime() - a.data.pubDatetime.getTime();
@@ -60,9 +64,11 @@ const years = Object.entries(
         return {
           month: Number(month),
           // 同一天的几篇：第一篇的节点是日期徽章，后面的只点一个小圆点
+          monthLabel: publishDate(sorted[0]).format(t.format.month),
           posts: sorted.map((post, i) => ({
             post,
             day: publishDate(post).date(),
+            dateLabel: publishDate(post).format(t.format.monthDay),
             firstOfDay:
               i === 0 ||
               publishDate(sorted[i - 1]).date() !== publishDate(post).date(),
@@ -81,24 +87,27 @@ const years = Object.entries(
     <div class="timeline">
       {
         years.map(({ year, count, months }) => (
-          <section class="tl-year" aria-label={`${year} 年`}>
+          <section class="tl-year" aria-label={tplStr(t.format.year, { year })}>
             <h2 class="tl-year-head hand">
               <span class="tl-year-node" aria-hidden="true" />
               <span class="tl-year-num">{year}</span>
-              <span>年</span>
-              <span class="tl-count">{`· ${count} 篇`}</span>
+              {yearUnit && <span>{yearUnit}</span>}
+              <span class="tl-count">{`· ${countStr(t, count)}`}</span>
             </h2>
-            {months.map(({ month, posts: monthPosts }) => (
-              <section class="tl-month" aria-label={`${year} 年 ${month} 月`}>
+            {months.map(({ month, monthLabel, posts: monthPosts }) => (
+              <section
+                class="tl-month"
+                aria-label={`${tplStr(t.format.year, { year })} ${monthLabel}`}
+              >
                 <h3 class="tl-month-head hand">
                   <span class="tl-month-node" aria-hidden="true" />
                   <span class:list={["band", `tone-${(month - 1) % 4}`]}>
-                    {`${month} 月`}
+                    {monthLabel}
                   </span>
-                  <span class="tl-count">{`${monthPosts.length} 篇`}</span>
+                  <span class="tl-count">{countStr(t, monthPosts.length)}</span>
                 </h3>
                 <ol class="tl-posts">
-                  {monthPosts.map(({ post, day, firstOfDay }) => (
+                  {monthPosts.map(({ post, day, dateLabel, firstOfDay }) => (
                     <li class="tl-post">
                       {firstOfDay ? (
                         <span
@@ -112,12 +121,12 @@ const years = Object.entries(
                       )}
                       <p class="tl-date">
                         <time datetime={publishDate(post).toISOString()}>
-                          {`${month} 月 ${day} 日`}
+                          {dateLabel}
                         </time>
                       </p>
                       <a
                         class="tl-title hand"
-                        href={getPostUrl(post.id, post.filePath, locale)}
+                        href={getPostUrl(post.id, post.filePath)}
                       >
                         {post.data.title}
                       </a>

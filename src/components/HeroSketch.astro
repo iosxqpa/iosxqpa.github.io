@@ -4,6 +4,11 @@
  * 编辑器里白铅笔圈住一行代码，引线连到纸上的手写字，和视频里讲代码的画法一样。
  * 只用 theme.css 的颜色变量。纯装饰，对读屏隐藏。
  */
+type Props = {
+  codeLabel?: string;
+  phoneLabel?: string;
+};
+const { codeLabel = "改代码、编译", phoneLabel = "装进 iPhone" } = Astro.props;
 ---
 
 <svg
@@ -39,7 +44,7 @@
   <!-- 引线连到纸上，终点一个小圆点 -->
   <path d="M150 133c10 18 14 50 8 78" class="s-leader"></path>
   <circle cx="158" cy="213" r="2.6" class="s-dot"></circle>
-  <text x="96" y="240" class="s-hand">改代码、编译</text>
+  <text x="96" y="240" class="s-hand">{codeLabel}</text>
 
   <!-- 编译好的东西过去：一根手画的弧线箭头 -->
   <path d="M176 44c20-22 50-26 68-12" class="s-arrow"></path>
@@ -60,7 +65,7 @@
     <rect x="264" y="56" width="18" height="18" rx="5"></rect>
     <rect x="290" y="56" width="18" height="18" rx="5"></rect>
   </g>
-  <text x="238" y="248" class="s-hand">装进 iPhone</text>
+  <text x="238" y="248" class="s-hand">{phoneLabel}</text>
 </svg>
 
 <style>

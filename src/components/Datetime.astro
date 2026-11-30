@@ -32,8 +32,8 @@ const datetime = dayjs(isModified ? modDatetime : pubDatetime).tz(
   resolveTimezone(postTimezone ?? config.site.timezone)
 );
 
-// 2026 年 11 月 30 日
-const date = datetime.format("YYYY 年 M 月 D 日");
+// 2026 年 11 月 30 日 / Nov 30, 2026
+const date = datetime.format(t.format.date);
 ---
 
 <span class:list={["post-date", className]}>

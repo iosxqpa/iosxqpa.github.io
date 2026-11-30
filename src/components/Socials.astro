@@ -2,6 +2,7 @@
 import config from "@/config";
 
 const { site, socials } = config;
+const isZh = (Astro.currentLocale ?? site.lang) === site.lang;
 
 const icons = import.meta.glob<{
   default: (_props: Record<string, unknown>) => unknown;
@@ -15,8 +16,12 @@ const items = await Promise.all(
     const title =
       linkTitle ??
       (url.startsWith("mailto:") || name === "mail"
-        ? `给 ${site.title} 发邮件`
-        : `${site.title} 在 ${label}`);
+        ? isZh
+          ? `给 ${site.title} 发邮件`
+          : `Email ${site.title}`
+        : isZh
+          ? `${site.title} 在 ${label}`
+          : `${site.title} on ${label}`);
     return { url, title, Icon };
   })
 );

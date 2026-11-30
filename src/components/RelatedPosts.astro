@@ -31,7 +31,7 @@ const seriesNext =
       </h2>
 
       {seriesNext && series && (
-        <a class="series-next paper-note" href={getPostUrl(seriesNext.id, seriesNext.filePath, locale)}>
+        <a class="series-next paper-note" href={getPostUrl(seriesNext.id, seriesNext.filePath)}>
           <span class="series-next-label hand">
             {tplStr(t.post.seriesNext, { index: seriesIndex + 2 })}
             <IconArrowRight class="inline-block size-4" aria-hidden="true" />
@@ -47,7 +47,7 @@ const seriesNext =
           <ul class="related-list">
             {related.map(({ post: p, sharedTags }) => (
               <li class="related-item">
-                <a class="related-link hand" href={getPostUrl(p.id, p.filePath, locale)}>
+                <a class="related-link hand" href={getPostUrl(p.id, p.filePath)}>
                   {p.data.title}
                 </a>
                 <p class="related-tags">

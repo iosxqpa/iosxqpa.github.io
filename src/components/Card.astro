@@ -24,7 +24,7 @@ const { title, description, tags, ...props } = data;
 
 <li class="post-card">
   <Datetime {...props} />
-  <a href={getPostUrl(id, filePath, Astro.currentLocale)} class="post-card-link">
+  <a href={getPostUrl(id, filePath)} class="post-card-link">
     <Heading class="post-card-title hand">{title}</Heading>
   </a>
   <p class="post-card-desc">{description}</p>
