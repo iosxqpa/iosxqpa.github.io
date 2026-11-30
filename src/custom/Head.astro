@@ -7,4 +7,21 @@ type Props = {
   title: string;
   description: string;
 };
+
+// 访问统计：Umami Cloud（不用 cookie）。只在正式构建（pnpm build）的页面里加载，pnpm dev 不加载；
+// data-domains 限定只统计 iosxqpa.github.io 上的访问，本地 preview 打开的不算。
+// 不想统计了，删掉下面这个 script 就行。
+const UMAMI_WEBSITE_ID = "01068648-6e6c-4206-b87a-4d08a537546d";
 ---
+
+{
+  import.meta.env.PROD && (
+    <script
+      is:inline
+      defer
+      src="https://cloud.umami.is/script.js"
+      data-website-id={UMAMI_WEBSITE_ID}
+      data-domains="iosxqpa.github.io"
+    />
+  )
+}
