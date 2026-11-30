@@ -4,9 +4,9 @@ import { defineAstroPaperConfig } from "./src/types/config";
 export default defineAstroPaperConfig({
   site: {
     url: "https://iosxqpa.github.io/",
-    title: "iosxqpa",
+    title: "艾欧饲", // 显示的名字；账号、网址还是 iosxqpa
     description: "没有 Mac，在 Windows、Linux 上做 iOS 开发的笔记",
-    author: "iosxqpa",
+    author: "艾欧饲",
     profile: "https://github.com/iosxqpa",
     // 分享卡片用的图，放在 public/ 里
     ogImage: "default-og.png",

@@ -12,6 +12,7 @@ import { getAssetPath } from "@/utils/withBase";
 import { stepBadgeSvg } from "@/utils/stepBadge";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
+import { TOOLS } from "@/data/tools";
 
 const { posts: postsConfig } = config;
 
@@ -23,6 +24,8 @@ const sortedPosts = getSortedPosts(posts);
 const featuredPosts = sortedPosts.filter(({ data }) => data.featured);
 const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
 const homePath = getRelativeLocaleUrl(locale, "");
+// 「用到的工具」排在前面几节之后，徽章接着编号
+const toolsStep = 1 + (featuredPosts.length > 0 ? 1 : 0) + (recentPosts.length > 0 ? 1 : 0);
 ---
 
 <Layout>
@@ -105,6 +108,21 @@ const homePath = getRelativeLocaleUrl(locale, "");
         </div>
       )
     }
+
+    <section id="tools" class="home-section">
+      <h2 class="section-title hand">
+        <span class="step-badge" aria-hidden="true" set:html={stepBadgeSvg(toolsStep)} />
+        <span class="band tone-2">用到的工具</span>
+      </h2>
+      <ul class="tool-list">
+        {TOOLS.map(tool => (
+          <li>
+            <a class="pencil-link tool-name hand" href={tool.url} target="_blank" rel="noopener">{tool.name}</a>
+            <p class="tool-desc">{tool.desc}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
   </main>
   <Footer />
 </Layout>
@@ -175,6 +193,20 @@ const homePath = getRelativeLocaleUrl(locale, "");
   }
   .section-title .band::before {
     inset: 0.3em -0.45em 0 -0.4em;
+  }
+  .tool-list {
+    display: grid;
+    gap: 1.1rem;
+    margin-top: 1.2rem;
+  }
+  .tool-name {
+    font-size: 1.15rem;
+    color: var(--graphite);
+  }
+  .tool-desc {
+    margin-top: 0.2rem;
+    color: var(--graphite-dim);
+    font-size: 0.95rem;
   }
 </style>
 
