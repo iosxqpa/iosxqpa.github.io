@@ -1,44 +1,190 @@
 ---
-import { getCollection } from 'astro:content';
-import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
-import FormattedDate from '../components/FormattedDate.astro';
-import Header from '../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { getCollection } from "astro:content";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import Card from "@/components/Card.astro";
+import HeroSketch from "@/components/HeroSketch.astro";
+import { getSortedPosts } from "@/utils/getSortedPosts";
+import { getAssetPath } from "@/utils/withBase";
+import { stepBadgeSvg } from "@/utils/stepBadge";
+import { useTranslations } from "@/i18n";
+import config from "@/config";
 
-const posts = (await getCollection('blog')).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const { posts: postsConfig } = config;
+
+const locale = Astro.currentLocale ?? config.site.lang;
+const t = useTranslations(locale);
+
+const posts = await getCollection("posts");
+const sortedPosts = getSortedPosts(posts);
+const featuredPosts = sortedPosts.filter(({ data }) => data.featured);
+const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
+const homePath = getRelativeLocaleUrl(locale, "");
 ---
 
-<!doctype html>
-<html lang="zh-CN">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-		<style>
-			ul { list-style: none; margin: 0; padding: 0; }
-			li { margin-bottom: 2.2em; }
-			li a { text-decoration: none; }
-			h2 { margin: 0.2em 0; font-size: 1.4em; line-height: 1.35; color: rgb(var(--black)); }
-			li a:hover h2 { color: var(--accent); }
-			.date { color: rgb(var(--gray)); font-size: 0.9em; }
-			.desc { margin: 0.3em 0 0; color: rgb(var(--gray-dark)); }
-		</style>
-	</head>
-	<body>
-		<Header />
-		<main>
-			<p>{SITE_DESCRIPTION}</p>
-			<ul>
-				{posts.map((post) => (
-					<li>
-						<a href={`/blog/${post.id}/`}>
-							<div class="date"><FormattedDate date={post.data.pubDate} /></div>
-							<h2>{post.data.title}</h2>
-						</a>
-						<p class="desc">{post.data.description}</p>
-					</li>
-				))}
-			</ul>
-		</main>
-		<Footer />
-	</body>
-</html>
+<Layout>
+  <Header />
+  <main
+    id="main-content"
+    data-layout="index"
+    data-home-path={homePath}
+    class="app-layout"
+  >
+    <section id="hero" class="hero">
+      <div class="hero-text">
+        <h1 class="hero-title hand">
+          <span class="band tone-0">没有 Mac</span><br />也做 iOS 开发
+        </h1>
+        <p class="hero-desc">
+          签名、证书、侧载、编译：在 Windows、Linux
+          上能做到哪一步，做的时候卡在哪、怎么查、怎么改，一篇一件事，写清楚。
+        </p>
+        <p class="hero-links">
+          <a class="pencil-link" href={getRelativeLocaleUrl(locale, "blog")}
+            >{t.home.allPosts}</a
+          >
+          <span aria-hidden="true">·</span>
+          <a class="pencil-link" href={getRelativeLocaleUrl(locale, "tags")}
+            >按标签找</a
+          >
+          <span aria-hidden="true">·</span>
+          <a class="pencil-link" href={getAssetPath("rss.xml")}>RSS 订阅</a>
+        </p>
+      </div>
+      <div class="hero-art">
+        <HeroSketch />
+      </div>
+    </section>
+
+    {
+      featuredPosts.length > 0 && (
+        <section id="featured" class="home-section">
+          <h2 class="section-title hand">
+            <span class="step-badge" aria-hidden="true" set:html={stepBadgeSvg(1)} />
+            <span class="band tone-3">{t.home.featured}</span>
+          </h2>
+          <ul>
+            {featuredPosts.map(data => (
+              <Card variant="h3" {...data} />
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      recentPosts.length > 0 && (
+        <section id="recent-posts" class="home-section">
+          <h2 class="section-title hand">
+            <span
+              class="step-badge"
+              aria-hidden="true"
+              set:html={stepBadgeSvg(featuredPosts.length > 0 ? 2 : 1)}
+            />
+            <span class="band tone-1">{t.home.recentPosts}</span>
+          </h2>
+          <ul>
+            {recentPosts.slice(0, postsConfig.perIndex).map(data => (
+              <Card variant="h3" {...data} />
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      sortedPosts.length > postsConfig.perIndex && (
+        <div class="my-8 text-center">
+          <a class="hand pencil-link text-lg" href={getRelativeLocaleUrl(locale, "blog")}>
+            {t.home.allPosts}
+            <IconArrowRight class="inline-block size-5" />
+          </a>
+        </div>
+      )
+    }
+  </main>
+  <Footer />
+</Layout>
+
+<style>
+  .hero {
+    display: grid;
+    gap: 1.5rem;
+    align-items: center;
+    padding-top: 2.5rem;
+    padding-bottom: 1rem;
+  }
+  @media (min-width: 46rem) {
+    .hero {
+      grid-template-columns: 1fr 20rem;
+      gap: 2rem;
+      padding-top: 3.5rem;
+    }
+  }
+  .hero-title {
+    font-size: clamp(2.1rem, 1.6rem + 2vw, 2.9rem);
+    line-height: 1.35;
+    letter-spacing: 0.02em;
+  }
+  .hero-title .band::before {
+    inset: 0.42em -0.3em 0.02em -0.08em;
+  }
+  .hero-desc {
+    margin-top: 1rem;
+    max-width: 30em;
+    color: var(--graphite-dim);
+    line-height: 1.85;
+  }
+  .hero-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1rem;
+    font-family: var(--font-hand);
+    font-size: 1.08rem;
+    color: var(--graphite-dim);
+  }
+  .hero-links a {
+    color: var(--graphite);
+  }
+  .hero-art {
+    max-width: 24rem;
+  }
+  @media (max-width: 45.99rem) {
+    .hero-art {
+      max-width: 17rem;
+      margin-inline: auto;
+    }
+  }
+  .home-section {
+    padding-top: 2.5rem;
+  }
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 0.55em;
+    font-size: 1.45rem;
+    line-height: 1.4;
+  }
+  .section-title .step-badge {
+    width: 1.7em;
+    height: 1.7em;
+  }
+  .section-title .band::before {
+    inset: 0.3em -0.45em 0 -0.4em;
+  }
+</style>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const indexLayout = (document.querySelector("#main-content") as HTMLElement)
+      ?.dataset;
+    const baseRoot = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+    if (indexLayout?.layout) {
+      sessionStorage.setItem("backUrl", indexLayout.homePath ?? baseRoot);
+    }
+  });
+</script>

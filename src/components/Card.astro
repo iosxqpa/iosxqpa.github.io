@@ -1,0 +1,87 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { getPostUrl } from "@/utils/getPostPaths";
+import { slugifyStr } from "@/utils/slugify";
+import Datetime from "./Datetime.astro";
+import Tag from "./Tag.astro";
+
+type Props = {
+  variant?: "h2" | "h3";
+  /** 列表里显示标签（首页、文章列表显示，标签页不重复显示） */
+  showTags?: boolean;
+} & CollectionEntry<"posts">;
+
+const {
+  variant: Heading = "h2",
+  showTags = true,
+  id,
+  data,
+  filePath,
+} = Astro.props;
+
+const { title, description, tags, ...props } = data;
+---
+
+<li class="post-card">
+  <Datetime {...props} />
+  <a href={getPostUrl(id, filePath, Astro.currentLocale)} class="post-card-link">
+    <Heading class="post-card-title hand">{title}</Heading>
+  </a>
+  <p class="post-card-desc">{description}</p>
+  {
+    showTags && tags.length > 0 && (
+      <ul class="mt-3 flex flex-wrap gap-x-2.5 gap-y-2">
+        {tags.slice(0, 5).map(tag => (
+          <Tag tag={slugifyStr(tag)} tagName={tag} size="sm" />
+        ))}
+      </ul>
+    )
+  }
+</li>
+
+<style>
+  .post-card {
+    position: relative;
+    list-style: none;
+    padding-block: 1.6rem;
+  }
+  /* 文章之间一条淡铅笔线 */
+  .post-card + .post-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    inset-inline: 0;
+    height: 10px;
+    background: var(--guide);
+    opacity: 0.7;
+    mask: var(--shape-rule) center / 100% 100% no-repeat;
+    -webkit-mask: var(--shape-rule) center / 100% 100% no-repeat;
+  }
+  .post-card-link {
+    display: block;
+    margin-top: 0.15rem;
+    color: var(--graphite);
+    text-decoration: none;
+  }
+  .post-card-title {
+    display: inline;
+    font-size: clamp(1.3rem, 1.15rem + 0.6vw, 1.5rem);
+    line-height: 1.45;
+    background-image: linear-gradient(transparent, transparent);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    transition: background-color 0.15s;
+  }
+  .post-card-link:hover .post-card-title {
+    background-image: var(--link-line);
+    background-repeat: repeat-x;
+    background-position: 0 100%;
+    background-size: 60px 6px;
+  }
+  .post-card-desc {
+    margin-top: 0.5rem;
+    color: var(--graphite-dim);
+    font-size: 0.95rem;
+    line-height: 1.75;
+  }
+</style>

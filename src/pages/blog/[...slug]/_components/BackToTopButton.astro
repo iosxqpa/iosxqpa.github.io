@@ -1,0 +1,279 @@
+---
+import type { MarkdownHeading } from "astro";
+import IconArrowNarrowUp from "@/assets/icons/IconArrowNarrowUp.svg";
+import IconListTree from "@/assets/icons/IconListTree.svg";
+import IconX from "@/assets/icons/IconX.svg";
+import { useTranslations } from "@/i18n";
+import { buildTocTree, hasToc } from "@/utils/buildTocTree";
+import TocList from "./TocList.astro";
+
+type Props = { headings?: MarkdownHeading[] };
+
+const { headings = [] } = Astro.props;
+const t = useTranslations(Astro.currentLocale);
+const withToc = hasToc(headings);
+const items = withToc ? buildTocTree(headings) : [];
+---
+
+<div id="post-fab" class="post-fab" data-pagefind-ignore>
+  <button
+    type="button"
+    class="post-fab-btn"
+    aria-label={withToc ? t.post.tableOfContents : t.post.backToTop}
+    popovertarget={withToc ? "toc-popover" : undefined}
+    data-has-toc={withToc ? "" : undefined}
+  >
+    <span class="post-fab-progress" aria-hidden="true"></span>
+    {
+      withToc && (
+        <>
+          <IconListTree class="post-fab-icon-toc size-6" aria-hidden="true" />
+          <IconX class="post-fab-icon-close size-6" aria-hidden="true" />
+        </>
+      )
+    }
+    <IconArrowNarrowUp class="post-fab-icon-top size-6" aria-hidden="true" />
+  </button>
+</div>
+
+{
+  withToc && (
+    <div id="toc-popover" class="toc-popover" popover data-pagefind-ignore>
+      <nav aria-labelledby="toc-popover-label" data-toc-nav>
+        <h2 id="toc-popover-label" class="toc-label">
+          <span class="band tone-0">{t.post.tableOfContents}</span>
+        </h2>
+        <TocList {items} />
+        <button type="button" class="toc-back-to-top" data-back-to-top>
+          <IconArrowNarrowUp class="size-4" aria-hidden="true" />
+          {t.post.backToTop}
+        </button>
+      </nav>
+    </div>
+  )
+}
+
+<script>
+  let cleanup: (() => void) | undefined;
+
+  function initPostFab() {
+    cleanup?.();
+    cleanup = undefined;
+
+    const root = document.documentElement;
+    const fab = document.getElementById("post-fab");
+    const button = fab?.querySelector<HTMLButtonElement>("button");
+    const progress = fab?.querySelector<HTMLElement>(".post-fab-progress");
+    const popover = document.getElementById("toc-popover");
+    const sideToc = document.querySelector<HTMLElement>(".toc-side > nav");
+    if (!fab || !button || !progress) return;
+
+    const scrollToTop = () => {
+      root.scrollTop = 0;
+      document.body.scrollTop = 0;
+    };
+    const opensToc = button.hasAttribute("data-has-toc");
+
+    const onButtonClick = () => {
+      if (!opensToc) scrollToTop();
+    };
+
+    const closePopover = () => {
+      if (popover?.hidePopover && popover.matches(":popover-open")) {
+        popover.hidePopover();
+      }
+    };
+    const onDocClick = (e: Event) => {
+      const target = e.target as Element;
+      if (target.closest(".toc-popover [data-back-to-top]")) {
+        scrollToTop();
+        closePopover();
+      } else if (target.closest(".toc-popover a")) {
+        closePopover();
+      }
+    };
+
+    // The scroll spy can't scroll a hidden popover, so catch up on open.
+    const onToggle = (e: Event) => {
+      const list = popover?.querySelector<HTMLElement>("nav > ol");
+      if ((e as ToggleEvent).newState !== "open" || !list) return;
+      const active = list.querySelector<HTMLElement>("[aria-current]");
+      if (active && list.scrollHeight > list.clientHeight) {
+        list.scrollTop = active.offsetTop - list.clientHeight / 2;
+      }
+    };
+
+    let lastVisible: boolean | null = null;
+    let frame = 0;
+    function update() {
+      frame = 0;
+      // CSS hides a side TOC with no room, but can't tell the button from there.
+      fab!.toggleAttribute("data-side-toc-hidden", sideToc?.offsetWidth === 0);
+      // A popover left open would outlive the button that closes it.
+      if (fab!.offsetWidth === 0) closePopover();
+
+      const scrollTotal = root.scrollHeight - root.clientHeight;
+      const ratio = scrollTotal > 0 ? root.scrollTop / scrollTotal : 0;
+      progress!.style.setProperty("--progress", `${ratio * 100}%`);
+
+      // A TOC button is useful from the start; back to top only once scrolled.
+      const isVisible = opensToc || ratio > 0.3;
+      if (isVisible !== lastVisible) {
+        fab!.toggleAttribute("data-visible", isVisible);
+        lastVisible = isVisible;
+      }
+    }
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    button.addEventListener("click", onButtonClick);
+    document.addEventListener("click", onDocClick);
+    popover?.addEventListener("toggle", onToggle);
+    addEventListener("scroll", schedule, { passive: true });
+    addEventListener("resize", schedule);
+    update();
+
+    cleanup = () => {
+      button.removeEventListener("click", onButtonClick);
+      document.removeEventListener("click", onDocClick);
+      popover?.removeEventListener("toggle", onToggle);
+      removeEventListener("scroll", schedule);
+      removeEventListener("resize", schedule);
+      cancelAnimationFrame(frame);
+    };
+  }
+
+  document.addEventListener("astro:page-load", initPostFab);
+  document.addEventListener("astro:before-swap", () => cleanup?.());
+</script>
+
+<style is:global>
+  /* 右下角的圆按钮：有大纲时点开大纲，没有时回到顶部；外圈是阅读进度 */
+  .post-fab {
+    position: fixed;
+    inset-block-end: 1.5rem;
+    inset-inline-end: 1rem;
+    z-index: 50;
+    opacity: 0;
+    translate: 0 3.5rem;
+    visibility: hidden;
+    transition:
+      opacity 0.4s,
+      translate 0.4s,
+      visibility 0.4s;
+  }
+  .post-fab[data-visible] {
+    opacity: 1;
+    translate: 0;
+    visibility: visible;
+  }
+  .post-fab-btn {
+    position: relative;
+    display: flex;
+    width: 3.25rem;
+    height: 3.25rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    border: 3px solid transparent;
+    background: var(--paper-raised) padding-box;
+    color: var(--graphite);
+    box-shadow: var(--card-shadow);
+  }
+  .post-fab-btn svg {
+    stroke-width: 1.7;
+  }
+  /* 进度圈：石墨色的弧压在一圈淡辅助线上 */
+  .post-fab-progress {
+    position: absolute;
+    inset: -3px;
+    z-index: -1;
+    border-radius: inherit;
+    background:
+      conic-gradient(var(--graphite) var(--progress, 0%), transparent 0),
+      radial-gradient(
+        closest-side,
+        transparent calc(100% - 3px),
+        var(--guide) 0 calc(100% - 1px),
+        transparent 0
+      );
+  }
+  .post-fab-btn:focus-visible {
+    outline: 2px dashed var(--graphite);
+    outline-offset: 4px;
+  }
+  .post-fab-icon-toc,
+  .post-fab-icon-close,
+  [data-has-toc] .post-fab-icon-top {
+    display: none;
+  }
+  [data-has-toc] .post-fab-icon-toc {
+    display: block;
+  }
+  .post-fab:has(+ .toc-popover:popover-open) .post-fab-icon-toc {
+    display: none;
+  }
+  .post-fab:has(+ .toc-popover:popover-open) .post-fab-icon-close {
+    display: block;
+  }
+
+  /* 弹出的大纲：一张压在纸上的小纸片，手画的边 */
+  .toc-popover {
+    position: fixed;
+    inset: auto;
+    inset-block-end: 5.6rem;
+    inset-inline-end: 1rem;
+    margin: 0;
+    width: min(21rem, calc(100vw - 2rem));
+    max-height: min(65dvh, 30rem);
+    flex-direction: column;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: var(--paper-raised);
+    color: var(--graphite);
+    box-shadow: var(--card-shadow);
+  }
+  .toc-popover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: var(--guide);
+    opacity: 0.7;
+    mask: var(--shape-box) center / 100% 100% no-repeat;
+    -webkit-mask: var(--shape-box) center / 100% 100% no-repeat;
+  }
+  .toc-popover:popover-open {
+    display: flex;
+  }
+  .toc-popover nav {
+    padding: 1rem 1rem 0.25rem 0.9rem;
+  }
+  .toc-popover nav > ol {
+    padding-inline-start: 0.3rem;
+  }
+  .toc-popover [data-toc-nav] a[aria-current="true"]::before {
+    inset-inline-start: -0.45rem;
+  }
+  @supports not selector(:popover-open) {
+    .toc-popover {
+      display: none;
+    }
+  }
+
+  /* 宽屏有侧边大纲时，不要这个按钮 */
+  @media (min-width: 80rem) {
+    .post-fab:has([data-has-toc]):not([data-side-toc-hidden]) {
+      display: none;
+    }
+  }
+
+  @media print {
+    .post-fab,
+    .toc-popover {
+      display: none !important;
+    }
+  }
+</style>

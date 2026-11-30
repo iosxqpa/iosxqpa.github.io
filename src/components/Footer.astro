@@ -1,28 +1,65 @@
 ---
-const today = new Date();
+import type { HTMLAttributes } from "astro/types";
+import IconRss from "@/assets/icons/IconRss.svg";
+import Socials from "./Socials.astro";
+import { getAssetPath } from "@/utils/withBase";
+import config from "@/config";
+
+type Props = {
+  noMarginTop?: boolean;
+} & HTMLAttributes<"footer">;
+
+const { noMarginTop = false, class: className, ...attrs } = Astro.props;
+
+const currentYear = new Date().getFullYear();
 ---
 
-<footer>
-	&copy; {today.getFullYear()} iosxqpa
-	</footer>
+<footer
+  class:list={["app-layout site-footer", { "mt-auto": !noMarginTop }, className]}
+  {...attrs}
+>
+  <span class="pencil-rule" style="--rule-color: var(--guide)" aria-hidden="true"
+  ></span>
+  <div
+    class="flex flex-col items-center justify-between gap-2 py-6 text-sm sm:flex-row"
+  >
+    <p class="text-muted-foreground">
+      {`© ${currentYear} ${config.site.title} · 主题基于 `}<a
+        class="pencil-link"
+        href="https://github.com/satnaing/astro-paper">AstroPaper</a
+      >
+    </p>
+    <div class="flex items-center gap-1">
+      <a
+        href={getAssetPath("rss.xml")}
+        class="footer-icon"
+        title="RSS 订阅"
+        aria-label="RSS 订阅"
+      >
+        <IconRss aria-hidden="true" />
+      </a>
+      <Socials />
+    </div>
+  </div>
+</footer>
+
 <style>
-	footer {
-		padding: 2em 1em 6em 1em;
-		background: linear-gradient(var(--gray-gradient)) no-repeat;
-		color: rgb(var(--gray));
-		text-align: center;
-	}
-	.social-links {
-		display: flex;
-		justify-content: center;
-		gap: 1em;
-		margin-top: 1em;
-	}
-	.social-links a {
-		text-decoration: none;
-		color: rgb(var(--gray));
-	}
-	.social-links a:hover {
-		color: rgb(var(--gray-dark));
-	}
+  .site-footer {
+    padding-top: 3rem;
+  }
+  .footer-icon {
+    display: grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    color: var(--graphite-dim);
+  }
+  .footer-icon:hover {
+    color: var(--graphite);
+  }
+  .footer-icon :global(svg) {
+    width: 1.25rem;
+    height: 1.25rem;
+    stroke-width: 1.7;
+  }
 </style>

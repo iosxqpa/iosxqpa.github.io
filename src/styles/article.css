@@ -1,0 +1,354 @@
+/*
+ * 文章正文。可读性第一：正文用系统黑体，17px、行高 1.85、一行 40 字左右；
+ * 手写的只有标题、编号、标注类的东西，用霞鹜文楷。
+ */
+.article {
+  color: var(--graphite);
+  font-size: 1em;
+  line-height: 1.85;
+  overflow-wrap: break-word;
+  /* 中英文之间留一点空隙，标点挤压（支持的浏览器才生效） */
+  text-autospace: normal;
+  text-spacing-trim: normal;
+  hanging-punctuation: allow-end;
+}
+
+.article > * + * {
+  margin-top: 1.1em;
+}
+
+.article p {
+  text-align: start;
+}
+
+.article strong {
+  font-weight: 650;
+  color: var(--graphite);
+}
+
+/* ---- 标题 ---- */
+.article :is(h2, h3, h4) {
+  font-family: var(--font-hand);
+  font-weight: 400;
+  font-synthesis: none;
+  color: var(--graphite);
+  scroll-margin-top: 1.5rem;
+}
+
+/* 二级标题 = 说明书里的一步：编号徽章 + 手写步骤名 + 下面一条淡色带 */
+.article h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  margin-top: 2.6em;
+  margin-bottom: 0.2em;
+  font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.65rem);
+  line-height: 1.4;
+}
+.article h2 .step-badge {
+  width: 1.75em;
+  height: 1.75em;
+  margin-inline-start: -0.15em;
+}
+.article h2 .step-title {
+  padding: 0.05em 0.15em;
+}
+.article h2 .step-title::before {
+  /* 色带只铺在字的下半截多一点，像荧光笔，不把字整个盖住 */
+  inset: 0.28em -0.5em -0.02em -0.45em;
+}
+
+.article h3 {
+  margin-top: 2em;
+  margin-bottom: 0.1em;
+  font-size: clamp(1.18rem, 1.08rem + 0.4vw, 1.3rem);
+  line-height: 1.45;
+}
+/* 三级标题前一小笔短横，像页边的记号 */
+.article h3::before {
+  content: "";
+  display: inline-block;
+  width: 0.85em;
+  height: 10px;
+  margin-inline-end: 0.4em;
+  vertical-align: 0.18em;
+  background: var(--guide);
+  mask: var(--shape-rule) center / 100% 100% no-repeat;
+  -webkit-mask: var(--shape-rule) center / 100% 100% no-repeat;
+}
+
+.article h4 {
+  margin-top: 1.6em;
+  font-size: 1.08rem;
+}
+
+/* 标题后面的 # 锚点链接 */
+.article .heading-link {
+  margin-inline-start: 0.4em;
+  color: var(--guide);
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.article :is(h2, h3, h4):hover .heading-link,
+.article .heading-link:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .article .heading-link {
+    display: none;
+  }
+}
+
+/* ---- 链接 ---- */
+.article a:not(.heading-link) {
+  color: inherit;
+  text-decoration: none;
+  background-image: var(--link-line);
+  background-repeat: repeat-x;
+  background-position: 0 100%;
+  background-size: 60px 6px;
+  padding-bottom: 0.15em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-color 0.15s ease;
+}
+.article a:not(.heading-link):hover {
+  background-color: var(--band-0);
+}
+
+/* ---- 列表 ---- */
+.article :is(ul, ol) {
+  padding-inline-start: 1.5em;
+}
+.article ul {
+  list-style: none;
+}
+.article ul > li {
+  position: relative;
+}
+/* 列表的点是一个手点的小圆点 */
+.article ul > li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -1.05em;
+  top: 0.78em;
+  width: 0.36em;
+  height: 0.36em;
+  border-radius: 48% 52% 45% 55%;
+  background: var(--graphite);
+  opacity: 0.7;
+}
+.article ol {
+  list-style: decimal;
+}
+.article ol > li::marker {
+  color: var(--graphite-dim);
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+.article li + li,
+.article li > :is(ul, ol) {
+  margin-top: 0.35em;
+}
+.article li > p {
+  margin: 0;
+}
+
+/* ---- 引用：左边一道铅笔括号，字稍微淡一点 ---- */
+.article blockquote {
+  position: relative;
+  padding-inline-start: 1.2em;
+  color: var(--graphite-dim);
+}
+.article blockquote::before {
+  content: "";
+  position: absolute;
+  inset-block: 0.2em;
+  inset-inline-start: 0;
+  width: 10px;
+  background: var(--guide);
+  mask: var(--shape-rule-v) center / 100% 100% no-repeat;
+  -webkit-mask: var(--shape-rule-v) center / 100% 100% no-repeat;
+}
+.article blockquote > * + * {
+  margin-top: 0.8em;
+}
+
+/* ---- 分隔线 ---- */
+.article hr {
+  height: 10px;
+  margin: 2.4em auto;
+  width: 40%;
+  border: 0;
+  background: var(--guide);
+  mask: var(--shape-rule) center / 100% 100% no-repeat;
+  -webkit-mask: var(--shape-rule) center / 100% 100% no-repeat;
+}
+
+/* ---- 行内代码 ---- */
+.article :not(pre) > code {
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+  font-feature-settings: "calt" 0, "liga" 0;
+  font-size: 0.86em;
+  padding: 0.12em 0.38em;
+  border-radius: 4px;
+  background: var(--inline-code-bg);
+  overflow-wrap: anywhere;
+}
+
+/* ---- 代码块：压在纸上的深色录屏卡片，顶上一条自己画的标题栏写语言名 ---- */
+.article pre {
+  position: relative;
+  display: block;
+  margin-block: 1.6em;
+  padding: 0 0 1rem;
+  overflow-x: auto;
+  border-radius: 10px;
+  background: var(--code-bg) !important;
+  color: var(--code-fg);
+  box-shadow:
+    var(--card-shadow),
+    0 0 0 1px var(--code-edge);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  line-height: 1.7;
+  tab-size: 2;
+  /* Maple Mono 默认把 != 连成 ≠，照抄代码时会看错，关掉连字 */
+  font-variant-ligatures: none;
+  font-feature-settings: "calt" 0, "liga" 0;
+}
+.article pre::before {
+  content: attr(data-language);
+  position: sticky;
+  left: 0;
+  display: block;
+  height: 2.1rem;
+  margin-bottom: 0.9rem;
+  padding-inline: 1rem;
+  background: var(--code-bar);
+  color: var(--code-bar-text);
+  font-size: 0.75rem;
+  line-height: 2.1rem;
+  letter-spacing: 0.02em;
+}
+.article pre[data-language="plaintext"]::before,
+.article pre[data-language="text"]::before {
+  content: "";
+}
+.article pre > code {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  padding-inline: 1.1rem;
+  background: none;
+  font-size: inherit;
+}
+.article pre:focus-visible {
+  outline: 2px dashed var(--chalk);
+  outline-offset: -4px;
+}
+.astro-code,
+.astro-code span {
+  color: var(--shiki-light);
+}
+[data-theme="dark"] .astro-code,
+[data-theme="dark"] .astro-code span {
+  color: var(--shiki-dark);
+}
+.astro-code .line.highlighted {
+  display: inline-block;
+  width: 100%;
+  background: rgba(244, 241, 234, 0.08);
+}
+.astro-code .line.diff.add {
+  display: inline-block;
+  width: 100%;
+  background: rgba(191, 224, 163, 0.14);
+}
+.astro-code .line.diff.remove {
+  display: inline-block;
+  width: 100%;
+  background: rgba(196, 81, 58, 0.18);
+}
+
+/* 复制按钮放在标题栏右边，白铅笔写的字 */
+.code-wrap {
+  position: relative;
+}
+.copy-code {
+  position: absolute;
+  top: 0.32rem;
+  inset-inline-end: 0.6rem;
+  z-index: 1;
+  padding: 0.1rem 0.6rem;
+  border-radius: 4px;
+  color: var(--code-bar-text);
+  font-family: var(--font-hand);
+  font-size: 0.85rem;
+  line-height: 1.4rem;
+  transition: color 0.15s;
+}
+.copy-code:hover,
+.copy-code:focus-visible {
+  color: var(--chalk);
+  outline-color: var(--chalk);
+}
+
+/* ---- 表格：铅笔细线，表头一条沙色带 ---- */
+.article .table-wrapper {
+  overflow-x: auto;
+  margin-block: 1.6em;
+}
+.article table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.93em;
+  line-height: 1.7;
+}
+.article th {
+  font-family: var(--font-hand);
+  font-weight: 400;
+  font-size: 1.05em;
+  text-align: start;
+  background: var(--band-3);
+}
+.article :is(th, td) {
+  padding: 0.45em 0.75em;
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--guide) 55%, transparent);
+  vertical-align: top;
+}
+.article th[align="center"],
+.article td[align="center"] {
+  text-align: center;
+}
+.article th[align="right"],
+.article td[align="right"] {
+  text-align: right;
+}
+
+/* ---- 图片 ---- */
+.article img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+  border-radius: 8px;
+  box-shadow: var(--card-shadow);
+}
+.article img[role="button"] {
+  cursor: zoom-in;
+}
+
+/* ---- 搜索命中的词 ---- */
+mark,
+.pagefind-ui__result-excerpt mark {
+  background: var(--ask);
+  color: inherit;
+  padding: 0 0.1em;
+  border-radius: 2px;
+}

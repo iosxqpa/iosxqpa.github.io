@@ -1,0 +1,59 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+import config from "@/config";
+
+type Props = {
+  pageTitle: string | [string, string];
+  pageDesc?: string;
+  class?: string;
+};
+
+const { pageTitle, pageDesc, class: className } = Astro.props;
+
+const locale = Astro.currentLocale ?? config.site.lang;
+const backUrl = config.features.showBackButton
+  ? Astro.url.pathname
+  : getRelativeLocaleUrl(locale, "");
+---
+
+<main
+  data-backUrl={backUrl}
+  id="main-content"
+  class:list={["app-layout pb-4", className]}
+>
+  <h1 class="page-title hand">
+    <span class="band tone-0">{pageTitle}</span>
+  </h1>
+  {pageDesc && <p class="page-desc">{pageDesc}</p>}
+  <slot />
+</main>
+
+<style>
+  .page-title {
+    margin-top: 0.4rem;
+    font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.2rem);
+    line-height: 1.4;
+  }
+  .page-title .band {
+    padding-inline: 0.1em;
+  }
+  .page-title .band::before {
+    inset: 0.42em -0.35em 0.02em -0.1em;
+  }
+  .page-desc {
+    margin-top: 0.6rem;
+    margin-bottom: 1.5rem;
+    color: var(--graphite-dim);
+  }
+</style>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const mainContent: HTMLElement | null =
+      document.querySelector("#main-content");
+    const backUrl = mainContent?.dataset?.backurl;
+    if (backUrl) {
+      sessionStorage.setItem("backUrl", backUrl);
+    }
+  });
+</script>

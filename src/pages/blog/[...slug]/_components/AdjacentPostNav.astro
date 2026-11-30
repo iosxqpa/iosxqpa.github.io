@@ -1,0 +1,84 @@
+---
+import IconArrowLeft from "@/assets/icons/IconArrowLeft.svg";
+import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
+import { getPostUrl } from "@/utils/getPostPaths";
+import { useTranslations } from "@/i18n";
+import config from "@/config";
+
+type AdjacentPost = {
+  id: string;
+  title: string;
+  filePath: string | undefined;
+} | null;
+
+type Props = {
+  prevPost: AdjacentPost;
+  nextPost: AdjacentPost;
+};
+
+const { prevPost, nextPost } = Astro.props;
+const locale = Astro.currentLocale ?? config.site.lang;
+const t = useTranslations(locale);
+---
+
+{
+  (prevPost || nextPost) && (
+    <nav
+      data-pagefind-ignore
+      aria-label="上一篇和下一篇"
+      class="adjacent my-10 grid grid-cols-1 gap-5 sm:grid-cols-2"
+    >
+      {prevPost && (
+        <a
+          href={getPostUrl(prevPost.id, prevPost.filePath, locale)}
+          class="adjacent-card sketch-box"
+        >
+          <span class="adjacent-label hand">
+            <IconArrowLeft class="inline-block size-4" aria-hidden="true" />
+            {t.post.previousPost}
+          </span>
+          <span class="adjacent-title">{prevPost.title}</span>
+        </a>
+      )}
+      {nextPost && (
+        <a
+          href={getPostUrl(nextPost.id, nextPost.filePath, locale)}
+          class="adjacent-card sketch-box text-end sm:col-start-2"
+        >
+          <span class="adjacent-label hand justify-end">
+            {t.post.nextPost}
+            <IconArrowRight class="inline-block size-4" aria-hidden="true" />
+          </span>
+          <span class="adjacent-title">{nextPost.title}</span>
+        </a>
+      )}
+    </nav>
+  )
+}
+
+<style>
+  .adjacent-card {
+    --sketch: var(--guide);
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1rem 1.2rem 1.1rem;
+    color: var(--graphite);
+    transition: background-color 0.15s;
+  }
+  .adjacent-card:hover {
+    --sketch: var(--graphite);
+    background: color-mix(in srgb, var(--paper-raised) 70%, transparent);
+  }
+  .adjacent-label {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--graphite-dim);
+    font-size: 1rem;
+  }
+  .adjacent-title {
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+</style>

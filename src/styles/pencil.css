@@ -1,0 +1,167 @@
+/*
+ * 铅笔说明书的几样基本笔画。只有形状，颜色都从 theme.css 的变量来：
+ * 形状是 SVG，当作 mask 用，元素自己的背景色就是笔的颜色，所以亮暗两种模式共用一套形状。
+ *
+ * 线都是「两笔」：一笔实的，一笔淡的、稍微错开，像铅笔来回描过；抖动很小，只是不像尺子画的。
+ * SVG 用 preserveAspectRatio="none" 拉伸到元素大小，vector-effect="non-scaling-stroke" 让线宽不跟着拉伸。
+ */
+:root {
+  /* 横线 */
+  --shape-rule: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 10' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23000' stroke-linecap='round' vector-effect='non-scaling-stroke'%3E%3Cpath d='M1 5.1C70 4.2 140 6 210 4.9S340 4.3 399 5.5' stroke-width='1.5' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M5 6C90 5.3 170 6.5 250 5.4S362 5.1 395 6.1' stroke-width='1' stroke-opacity='.45' vector-effect='non-scaling-stroke'/%3E%3C/g%3E%3C/svg%3E");
+  /* 竖线（引用块左边那道括号） */
+  --shape-rule-v: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 400' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23000' stroke-linecap='round'%3E%3Cpath d='M4.6 2C5.4 80 3.9 170 5 250S4.2 350 5.3 398' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M5.8 6C6.3 90 5.1 190 6 270S5.6 360 6.2 394' stroke-width='1' stroke-opacity='.45' vector-effect='non-scaling-stroke'/%3E%3C/g%3E%3C/svg%3E");
+  /* 色带：边缘有点毛的长条，像撕下来的一条色纸 */
+  --shape-band: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath d='M2.2 4.1 22 2.9 48 3.8 77 2.4 110 3.5 142 2.2 171 3.3 197.6 2.6 198.6 9 197.4 15.5 199 22 197.8 29 198.8 37.4 170 36.6 138 37.9 104 36.8 70 38 36 36.9 1.4 37.6 2.6 30.5 1.2 23.2 2.8 16.4 1.6 9.2Z'/%3E%3C/svg%3E");
+  /* 手画的方框：四条边各自一笔，角上稍微出头 */
+  --shape-box: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23000' stroke-linecap='round'%3E%3Cpath d='M1.2 2.6C60 1.9 140 3.4 198.6 2.2M197.6 1C198.3 35 196.9 68 197.9 98.8M198.8 97.4C140 98.2 62 96.8 1.4 97.8M2.4 99C1.8 62 3.1 30 2.2 1' stroke-width='1.4' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M3 3.1C70 2.6 130 3.6 196 2.8M197 3C197.5 40 196.6 70 197.3 96M196 97C130 97.5 70 96.6 3 97.3M2.9 96C2.5 60 3.3 35 2.7 3' stroke-width='.8' stroke-opacity='.35' vector-effect='non-scaling-stroke'/%3E%3C/g%3E%3C/svg%3E");
+  /* 手画的圆（悬停时圈住按钮、当前页） */
+  --shape-ring: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23000' stroke-linecap='round'%3E%3Cpath d='M58 6C82 8 96 28 94 52S72 95 47 94 5 74 6 48 30 5 56 7 88 22 92 40' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* 手写字：霞鹜文楷只有一个字重，不让浏览器假加粗 */
+.hand {
+  font-family: var(--font-hand);
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0.01em;
+}
+
+/* 一条铅笔横线（页眉下、页脚上、文章分隔） */
+.pencil-rule {
+  display: block;
+  height: 10px;
+  background: var(--rule-color, var(--graphite));
+  mask: var(--shape-rule) center / 100% 100% no-repeat;
+  -webkit-mask: var(--shape-rule) center / 100% 100% no-repeat;
+}
+
+/* 字下面一条淡色带，像视频里步骤名下面那条；--band 决定颜色 */
+.band {
+  position: relative;
+  isolation: isolate;
+}
+.band::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0.18em -0.45em -0.08em -0.4em;
+  background: var(--band, var(--band-0));
+  mask: var(--shape-band) center / 100% 100% no-repeat;
+  -webkit-mask: var(--shape-band) center / 100% 100% no-repeat;
+  /* 色片比线往右下错开一点，不严丝合缝 */
+  translate: 0.08em 0.06em;
+  rotate: -0.5deg;
+}
+
+/* 手画的方框（上一篇 / 下一篇、搜索框、弹出的目录） */
+.sketch-box {
+  position: relative;
+}
+.sketch-box::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  pointer-events: none;
+  background: var(--sketch, var(--graphite));
+  mask: var(--shape-box) center / 100% 100% no-repeat;
+  -webkit-mask: var(--shape-box) center / 100% 100% no-repeat;
+}
+
+/* 标签：一小块平涂色片，右下错开，像橡皮章盖上去 */
+.chip {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15em;
+  padding: 0.05em 0.55em 0.1em;
+  font-family: var(--font-hand);
+  font-weight: 400;
+  font-synthesis: none;
+  color: var(--graphite);
+  line-height: 1.5;
+  white-space: nowrap;
+  transition: translate 0.15s ease;
+}
+.chip::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--band, var(--band-0));
+  border-radius: 3px 5px 4px 6px;
+  translate: 2px 2px;
+  transition: translate 0.15s ease;
+}
+.chip::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  background: var(--graphite);
+  opacity: 0.55;
+  mask: var(--shape-box) center / 100% 100% no-repeat;
+  -webkit-mask: var(--shape-box) center / 100% 100% no-repeat;
+}
+a.chip:hover::before {
+  translate: 0 0;
+}
+.chip-hash {
+  color: var(--graphite-dim);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+}
+
+/* 色带颜色按顺序轮换 */
+.tone-0 {
+  --band: var(--band-0);
+}
+.tone-1 {
+  --band: var(--band-1);
+}
+.tone-2 {
+  --band: var(--band-2);
+}
+.tone-3 {
+  --band: var(--band-3);
+}
+
+/* 铅笔下划线的链接 */
+.pencil-link {
+  text-decoration: none;
+  background-image: var(--link-line);
+  background-repeat: repeat-x;
+  background-position: 0 100%;
+  background-size: 60px 6px;
+  padding-bottom: 0.18em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-color 0.15s ease;
+}
+.pencil-link:hover {
+  background-color: var(--band-0);
+}
+
+/* 编号徽章（SVG 由 src/utils/stepBadge.ts 生成） */
+.step-badge {
+  display: inline-block;
+  flex: none;
+  line-height: 0;
+}
+.step-badge svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* 星爆盖章（首页「先读这篇」） */
+.stamp {
+  display: inline-grid;
+  place-items: center;
+  rotate: -8deg;
+  line-height: 1;
+}
+.stamp > * {
+  grid-area: 1 / 1;
+}

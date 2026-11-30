@@ -1,0 +1,125 @@
+/*
+ * 颜色和字体的唯一来源。别的文件只用这里的变量，不写死颜色。
+ *
+ * 亮色取自视频「铅笔说明书」画风的调色板：
+ * agentvideos 仓库 codews/studioremotion/src/core/theme.ts 里的 `pencil`。
+ * 暗色是同一套角色在深色石墨底上的版本：字和线变成「白铅笔」，色带压暗，保证对比度。
+ */
+
+/* 给 Tailwind v4 注册的设计变量（bg-background、text-foreground 之类） */
+@theme inline {
+  --color-background: var(--paper);
+  --color-foreground: var(--graphite);
+  --color-accent: var(--graphite);
+  --color-accent-foreground: var(--paper);
+  --color-muted: var(--paper-raised);
+  --color-muted-foreground: var(--graphite-dim);
+  --color-border: var(--guide);
+  --font-app: var(--font-body);
+}
+
+:root {
+  /* 字体：手写（步骤名、标题、目录、标签）用霞鹜文楷；正文用系统的思源黑体类无衬线（和视频字幕同一类字）；
+     编号徽章和盖章的数字用 Alfa Slab One；代码用 Maple Mono，中文注释退回系统等宽 / 黑体 */
+  --font-hand: "LXGW WenKai Screen", "LXGW WenKai", "Kaiti SC", "STKaiti", "KaiTi", serif;
+  --font-body: system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB",
+    "Source Han Sans SC", "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei",
+    sans-serif;
+  --font-slab: "Alfa Slab One", var(--font-hand);
+  --font-mono: "Maple Mono", ui-monospace, "SFMono-Regular", "Cascadia Code",
+    "Noto Sans Mono CJK SC", "Microsoft YaHei Mono", monospace;
+}
+
+/* ===== 亮色：暖色纸 + 石墨 ===== */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  --paper: #f2efe9; /* 纸 */
+  --paper-raised: #fbf9f5; /* 压在纸上的小纸片（搜索框、弹出的目录） */
+  --paper-shadow: #e3dcd0; /* 小纸片右下错开的那一块 */
+  --graphite: #2b2724; /* 铅笔线、正文字 */
+  --graphite-dim: #6b635c; /* 次要文字（日期、摘要），在纸上对比度 > 5 */
+  --guide: #a39c94; /* 辅助线、分隔线，只画线不写字 */
+  --blue: #1f6feb; /* 这一屏的结论，只用在当前目录项这类少数地方 */
+  --brick: #c4513a; /* 坏了、错误（404） */
+  --tomato: #e8603c; /* 编号徽章的色片 */
+  --star: #fff4da; /* 徽章后面的纸色星 */
+  --stamp: #f2b83a; /* 星爆盖章 */
+  --ask: #ffe2a0; /* 芥黄淡底：搜索命中的词 */
+  --band-0: #d5e2f1; /* 色带：天蓝 */
+  --band-1: #d6ebd9; /* 薄荷 */
+  --band-2: #e6dcf3; /* 淡紫 */
+  --band-3: #f3e2c4; /* 沙 */
+
+  --device-shadow: #ddd3c4; /* 设备落在纸上的影子 */
+  --phone-screen: #e6dcf3; /* 首页手绘 iPhone 的屏幕色片（SideStore 的淡紫） */
+
+  /* 编号徽章 */
+  --badge-star: var(--star);
+  --badge-line: var(--graphite);
+  --badge-fill: var(--tomato);
+  --badge-num: var(--graphite);
+
+  /* 代码块：压在纸上的深色录屏卡片 */
+  --code-bg: #1e1e1e; /* VS Code Dark+ 的编辑区 */
+  --code-bar: #1b1d22; /* 自己画的标题栏 */
+  --code-bar-text: #8b9099;
+  --code-fg: #d4d4d4;
+  --chalk: #f4f1ea; /* 白铅笔：只画在深色卡片上 */
+  --code-edge: transparent; /* 暗色模式下卡片的白铅笔外框 */
+  --card-shadow: 0 14px 30px rgba(60, 48, 36, 0.16),
+    0 2px 5px rgba(60, 48, 36, 0.1);
+  --inline-code-bg: rgba(43, 39, 36, 0.075);
+
+  /* 链接的铅笔下划线（一段 60px 的抖线横向重复），颜色同 --graphite，60% 不透明 */
+  --link-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='6' viewBox='0 0 60 6'%3E%3Cpath d='M0 3.4C12 2.5 22 4.1 34 3.1S52 2.9 60 3.4' fill='none' stroke='%232b2724' stroke-opacity='.62' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E");
+
+  /* 纸纹：细噪点，深色点，很淡 */
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .17 0 0 0 0 .15 0 0 0 0 .14 0 0 0 -1.1 .62'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.2'/%3E%3C/svg%3E");
+  --paper-mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .3 0 0 0 .9 -.38'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23m)' opacity='.14'/%3E%3C/svg%3E");
+}
+
+/* ===== 暗色：深色石墨底 + 白铅笔 ===== */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --paper: #22201e;
+  --paper-raised: #2c2926;
+  --paper-shadow: #171513;
+  --graphite: #ebe6dd; /* 白铅笔写的字 */
+  --graphite-dim: #b2a99e;
+  --guide: #6f675f;
+  --blue: #6aa5ff; /* 同一个蓝提亮，深底上对比度 > 6 */
+  --brick: #e0775f;
+  --tomato: #e8603c;
+  --star: #fff4da;
+  --stamp: #f2b83a;
+  --ask: #6b5a2c;
+  --band-0: #34404e;
+  --band-1: #33433a;
+  --band-2: #403951;
+  --band-3: #4a3f2e;
+
+  --device-shadow: #191715;
+  --phone-screen: #403951;
+
+  --badge-star: #3b352e;
+  --badge-line: var(--graphite);
+  --badge-fill: var(--tomato);
+  --badge-num: #2b2724;
+
+  --code-bg: #171615;
+  --code-bar: #121110;
+  --code-bar-text: #8b9099;
+  --code-fg: #d4d4d4;
+  --chalk: #f4f1ea;
+  --code-edge: rgba(244, 241, 234, 0.22);
+  --card-shadow: 0 14px 30px rgba(0, 0, 0, 0.35), 0 2px 5px rgba(0, 0, 0, 0.3);
+  --inline-code-bg: rgba(235, 230, 221, 0.1);
+
+  --link-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='6' viewBox='0 0 60 6'%3E%3Cpath d='M0 3.4C12 2.5 22 4.1 34 3.1S52 2.9 60 3.4' fill='none' stroke='%23ebe6dd' stroke-opacity='.6' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E");
+
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .93 0 0 0 0 .9 0 0 0 -1.1 .6'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.1'/%3E%3C/svg%3E");
+  --paper-mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 -.38'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23m)' opacity='.25'/%3E%3C/svg%3E");
+}

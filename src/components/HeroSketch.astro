@@ -1,0 +1,138 @@
+---
+/**
+ * 首页的一张铅笔小画：账号的视觉锤，左边电脑上的编辑器（深色卡片，压在纸上），右边 iPhone，并排在同一张纸上。
+ * 编辑器里白铅笔圈住一行代码，引线连到纸上的手写字，和视频里讲代码的画法一样。
+ * 只用 theme.css 的颜色变量。纯装饰，对读屏隐藏。
+ */
+---
+
+<svg
+  class="hero-sketch"
+  viewBox="0 0 360 262"
+  aria-hidden="true"
+  focusable="false"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <!-- 影子 -->
+  <ellipse cx="112" cy="196" rx="104" ry="6" class="s-shadow"></ellipse>
+  <ellipse cx="288" cy="222" rx="44" ry="5" class="s-shadow"></ellipse>
+
+  <!-- 编辑器：深色卡片 + 自己画的标题栏 -->
+  <rect x="12" y="52" width="196" height="138" rx="7" class="s-card"></rect>
+  <path d="M12 59a7 7 0 0 1 7-7h182a7 7 0 0 1 7 7v11H12z" class="s-bar"></path>
+  <text x="22" y="64.5" class="s-mono">main.swift</text>
+  <!-- 代码行：白铅笔 -->
+  <g class="s-chalk">
+    <path d="M24 86h62M92 86h40"></path>
+    <path d="M24 100h28M58 100h74M138 100h22"></path>
+    <path d="M36 114h50M92 114h56" class="dim"></path>
+    <path d="M36 128h40M82 128h64"></path>
+    <path d="M36 142h88" class="dim"></path>
+    <path d="M24 156h18"></path>
+    <path d="M24 170h54M84 170h30" class="dim"></path>
+  </g>
+  <!-- 白铅笔圈住一行 -->
+  <path
+    d="M80 120c22-5 58-5 72 1 6 4 2 12-12 14-24 3-54 2-64-3-7-4-5-10 6-12 10-2 22-2 30-1"
+    class="s-ring"></path>
+
+  <!-- 引线连到纸上，终点一个小圆点 -->
+  <path d="M150 133c10 18 14 50 8 78" class="s-leader"></path>
+  <circle cx="158" cy="213" r="2.6" class="s-dot"></circle>
+  <text x="96" y="240" class="s-hand">改代码、编译</text>
+
+  <!-- 编译好的东西过去：一根手画的弧线箭头 -->
+  <path d="M176 44c20-22 50-26 68-12" class="s-arrow"></path>
+  <path d="M236 25l9 8-11 3" class="s-arrow"></path>
+
+  <!-- iPhone：屏幕色片往右下错开，压在线下；刘海、侧键、底部横条 -->
+  <rect x="257" y="38" width="64" height="172" rx="10" class="s-screen"
+  ></rect>
+  <g class="s-pencil">
+    <rect x="248" y="28" width="76" height="190" rx="15"></rect>
+    <rect x="249.5" y="29.2" width="74" height="188.4" rx="14.5" class="faint"
+    ></rect>
+    <rect x="254" y="34" width="64" height="178" rx="10"></rect>
+    <path d="M273 34v3a4 4 0 0 0 4 4h18a4 4 0 0 0 4-4v-3"></path>
+    <path d="M246 64v10M246 82v16M246 104v16M326 78v24"></path>
+    <path d="M275 206h22"></path>
+    <!-- 屏幕上的两个 App -->
+    <rect x="264" y="56" width="18" height="18" rx="5"></rect>
+    <rect x="290" y="56" width="18" height="18" rx="5"></rect>
+  </g>
+  <text x="238" y="248" class="s-hand">装进 iPhone</text>
+</svg>
+
+<style>
+  .hero-sketch {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .s-shadow {
+    fill: var(--device-shadow);
+  }
+  .s-card {
+    fill: var(--code-bg);
+    stroke: var(--code-edge);
+    stroke-width: 1;
+  }
+  .s-bar {
+    fill: var(--code-bar);
+  }
+  .s-mono {
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    fill: var(--code-bar-text);
+  }
+  .s-chalk path {
+    fill: none;
+    stroke: var(--chalk);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    opacity: 0.6;
+  }
+  .s-chalk path.dim {
+    opacity: 0.3;
+  }
+  .s-ring {
+    fill: none;
+    stroke: var(--chalk);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+  .s-leader,
+  .s-arrow {
+    fill: none;
+    stroke: var(--graphite);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .s-dot {
+    fill: var(--graphite);
+  }
+  .s-hand {
+    font-family: var(--font-hand);
+    font-size: 18px;
+    fill: var(--graphite);
+  }
+  .s-screen {
+    fill: var(--phone-screen);
+    mix-blend-mode: multiply;
+  }
+  :global([data-theme="dark"]) .s-screen {
+    mix-blend-mode: normal;
+  }
+  .s-pencil > * {
+    fill: none;
+    stroke: var(--graphite);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .s-pencil > .faint {
+    stroke-width: 0.9;
+    opacity: 0.45;
+  }
+</style>

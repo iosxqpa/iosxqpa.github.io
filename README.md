@@ -2,25 +2,44 @@
 
 没有 Mac，在 Windows、Linux 上做 iOS 开发的笔记。地址：https://iosxqpa.github.io/
 
-用 [Astro](https://astro.build/) 的博客模板生成，推到 `main` 后由 GitHub Actions 构建、发布到 GitHub Pages（`.github/workflows/deploy.yml`）。
+基于 [AstroPaper](https://github.com/satnaing/astro-paper)（MIT，许可证见 `LICENSE`）改的：功能沿用它的（搜索、标签、归档、文章旁的大纲、亮暗切换、RSS、sitemap），外观换成我们视频的「铅笔说明书」画风。推到 `main` 后由 GitHub Actions 构建、发布到 GitHub Pages（`.github/workflows/deploy.yml`）。
 
 ```bash
 pnpm install
-pnpm dev       # 本地预览 http://localhost:4321
-pnpm build     # 构建到 dist/
+pnpm dev       # 本地预览 http://localhost:4321（搜索要先 build 一次才有索引）
+pnpm build     # 类型检查 + 构建到 dist/ + 生成 Pagefind 搜索索引
+pnpm preview   # 看构建好的站
 ```
+
+改了 `src/utils/rehypeStepHeadings.ts` 这类处理 Markdown 的插件，本地要先删掉 `node_modules/.astro/` 再 build，不然文章会用缓存里旧的渲染结果（GitHub Actions 每次都是新的，不受影响）。
 
 ## 写文章
 
-一篇一个文件，放 `src/content/blog/<slug>.md`。文件名用英文（小写、连字符），它就是网址：`https://iosxqpa.github.io/blog/<slug>/`，发出去以后不要改名，视频简介里引用的就是这个地址。
+一篇一个文件，放 `src/content/posts/<slug>.md`。文件名用英文（小写、连字符），它就是网址：`https://iosxqpa.github.io/blog/<slug>/`，发出去以后不要改名，视频简介里引用的就是这个地址。
 
 YAML 头：
 
 | 字段 | 说明 |
 |---|---|
 | `title` | 标题 |
-| `description` | 一两句摘要，用在列表页和分享卡片 |
-| `pubDate` | 发布日期，如 `2026-11-30` |
-| `updatedDate` | 发布后改过时写，可选 |
-| `tags` | 标签，可选 |
-| `heroImage` | 题图，可选，相对路径指向 `src/assets/` 里的图 |
+| `description` | 一两句摘要，用在列表页、搜索结果和分享卡片 |
+| `pubDatetime` | 发布日期，如 `2026-11-30`；比构建那天晚的不会出现（按北京时间算） |
+| `modDatetime` | 发布后改过时写，可选；列表按它排序 |
+| `tags` | 标签，可选，`[a, b]` 或块列表都行；网址里保留中文，英文转小写 |
+| `featured` | `true` 时放在首页「先读这篇」，可选 |
+| `draft` | `true` 时不发布，可选 |
+| `hideToc` | `true` 时不显示文章旁的大纲，可选 |
+| `ogImage` | 这篇的分享图，可选；不写用 `public/default-og.png` |
+
+二级标题会自动加上编号徽章（①②③）和一条淡色带：标题里自己写了序号（`## 一、现场`），就用写的序号，序号文字由徽章代替；都没写就按顺序编。没写序号的标题（比如 `## 最后`）不编号。
+
+## 画风
+
+规则来自视频账号的画风规范（铅笔说明书）：
+
+- 颜色和字体只在 `src/styles/theme.css` 里定义（亮色取自视频的 `pencil` 调色板，暗色是同一套角色在深色石墨底上的版本），别处只用变量。
+- 铅笔线、色带、手画方框这些形状在 `src/styles/pencil.css`，文章正文的排版在 `src/styles/article.css`。
+- 编号徽章的 SVG 由 `src/utils/stepBadge.ts` 生成，正文标题、侧边大纲、首页共用。
+- 字体都自托管：手写的地方（标题、步骤名、大纲、标签）用霞鹜文楷屏幕阅读版（按字切片，浏览器只下载用到的字）；正文用系统黑体（思源黑体 / 苹方 / 微软雅黑），和视频字幕同一类字，长文读着不累；编号数字用 Alfa Slab One；代码用 Maple Mono。
+- 蓝色只用在大纲里「当前读到的一节」；砖红只表示错误（404）。
+- 分享图 `public/default-og.png` 是封面画法：左边橙色色块上放大标题，右边纸上放首页那张铅笔小画。

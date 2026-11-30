@@ -1,67 +1,193 @@
 ---
-import { SITE_TITLE } from '../consts';
-import HeaderLink from './HeaderLink.astro';
+import { getRelativeLocaleUrl } from "astro:i18n";
+import IconSunHigh from "@/assets/icons/IconSunHigh.svg";
+import IconSearch from "@/assets/icons/IconSearch.svg";
+import IconMoon from "@/assets/icons/IconMoon.svg";
+import { stripBase, stripLocale } from "@/utils/withBase";
+import { useTranslations } from "@/i18n";
+import config from "@/config";
+
+const { site, features } = config;
+
+const locale = Astro.currentLocale ?? config.site.lang;
+const t = useTranslations(locale);
+
+// 去掉 base 和语言前缀再比较，判断当前在哪个栏目
+const relativePath = stripBase(Astro.url.pathname);
+const currentPath = stripLocale(
+  relativePath.endsWith("/") && relativePath !== "/"
+    ? relativePath.slice(0, -1)
+    : relativePath,
+  locale
+);
+const section = currentPath.split("/").filter(Boolean)[0] ?? "";
+
+// 导航只有三个短词和两个图标，手机上也排得下，不用折叠菜单
+const links = [
+  { key: "blog", label: t.nav.posts },
+  { key: "tags", label: t.nav.tags },
+  ...(features.showArchives ? [{ key: "archives", label: t.nav.archives }] : []),
+];
 ---
 
-<header>
-	<nav>
-		<h2>
-			<a href="/">{SITE_TITLE}</a>
-		</h2>
-		<div class="internal-links">
-			<HeaderLink href="/">文章</HeaderLink>
-		</div>
-		<div class="social-links">
-			<a href="https://github.com/iosxqpa" target="_blank">
-				<span class="sr-only">GitHub</span>
-				<svg viewBox="0 0 16 16" aria-hidden="true" width="32" height="32">
-					<path
-						fill="currentColor"
-						d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"
-					></path>
-				</svg>
-			</a>
-		</div>
-	</nav>
-</header>
-<style>
-	header {
-		margin: 0;
-		padding: 0 1em;
-		background: white;
-		box-shadow: 0 2px 8px rgba(var(--black), 5%);
-	}
-	h2 {
-		margin: 0;
-		font-size: 1em;
-	}
+<a id="skip-to-content" href="#main-content" class="skip-link hand">
+  {t.a11y.skipToContent}
+</a>
 
-	h2 a,
-	h2 a.active {
-		text-decoration: none;
-	}
-	nav {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-	}
-	nav a {
-		padding: 1em 0.5em;
-		color: var(--black);
-		border-bottom: 4px solid transparent;
-		text-decoration: none;
-	}
-	nav a.active {
-		text-decoration: none;
-		border-bottom-color: var(--accent);
-	}
-	.social-links,
-	.social-links a {
-		display: flex;
-	}
-	@media (max-width: 720px) {
-		.social-links {
-			display: none;
-		}
-	}
+<header class="app-layout site-header">
+  <div class="flex items-center justify-between gap-3 pt-6 pb-3 sm:pt-8">
+    <a href={getRelativeLocaleUrl(locale, "")} class="site-title hand">
+      {site.title}
+    </a>
+    <nav aria-label="主导航">
+      <ul class="flex items-center gap-1 sm:gap-2">
+        {
+          links.map(({ key, label }) => (
+            <li>
+              <a
+                href={getRelativeLocaleUrl(locale, key)}
+                class:list={["nav-link hand", { "band tone-0": section === key }]}
+                aria-current={section === key ? "page" : undefined}
+              >
+                {label}
+              </a>
+            </li>
+          ))
+        }
+        {
+          features.search !== false && (
+            <li>
+              <a
+                href={getRelativeLocaleUrl(locale, "search")}
+                class:list={["nav-icon", { "is-current": section === "search" }]}
+                title={t.nav.search}
+                aria-label={t.nav.search}
+                aria-current={section === "search" ? "page" : undefined}
+              >
+                <IconSearch aria-hidden="true" />
+              </a>
+            </li>
+          )
+        }
+        {
+          features.lightAndDarkMode && (
+            <li>
+              <button
+                id="theme-btn"
+                class="nav-icon"
+                title={t.a11y.toggleTheme}
+                aria-label={t.a11y.toggleTheme}
+              >
+                <IconMoon class="theme-icon-moon" aria-hidden="true" />
+                <IconSunHigh class="theme-icon-sun" aria-hidden="true" />
+              </button>
+            </li>
+          )
+        }
+      </ul>
+    </nav>
+  </div>
+  <span class="pencil-rule" aria-hidden="true"></span>
+</header>
+
+<style>
+  .skip-link {
+    position: absolute;
+    inset-inline-start: 1rem;
+    top: -100%;
+    z-index: 60;
+    padding: 0.4rem 0.8rem;
+    background: var(--paper-raised);
+    color: var(--graphite);
+  }
+  .skip-link:focus {
+    top: 1rem;
+  }
+  .site-title {
+    font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.85rem);
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .nav-link {
+    display: block;
+    padding: 0.15rem 0.5rem;
+    font-size: 1.12rem;
+    line-height: 1.6;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+  /* 当前栏目：字下面一条贴身的淡色带 */
+  .nav-link.band::before {
+    inset: 0.55em 0.2em 0.15em 0.25em;
+  }
+  .nav-link:not([aria-current]):hover {
+    background: color-mix(in srgb, var(--band-0) 70%, transparent);
+  }
+  .nav-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    color: var(--graphite);
+  }
+  .nav-icon :global(svg) {
+    width: 1.35rem;
+    height: 1.35rem;
+    stroke-width: 1.7;
+  }
+  /* 悬停 / 当前页：图标外面手画一个圈 */
+  .nav-icon::after {
+    content: "";
+    position: absolute;
+    inset: 0.1rem;
+    background: var(--graphite);
+    opacity: 0;
+    mask: var(--shape-ring) center / 100% 100% no-repeat;
+    -webkit-mask: var(--shape-ring) center / 100% 100% no-repeat;
+    transition: opacity 0.15s;
+  }
+  .nav-icon:hover::after,
+  .nav-icon.is-current::after {
+    opacity: 0.75;
+  }
+  .theme-icon-sun,
+  :global([data-theme="dark"]) .theme-icon-moon {
+    display: none;
+  }
+  :global([data-theme="dark"]) .theme-icon-sun {
+    display: block;
+  }
+  @media (max-width: 380px) {
+    .nav-link {
+      padding-inline: 0.3rem;
+      font-size: 1.05rem;
+    }
+    .nav-icon {
+      width: 2.1rem;
+    }
+  }
 </style>
+
+<script>
+  function handleSkipToContent() {
+    const skipLink = document.getElementById("skip-to-content");
+    if (!skipLink) return;
+    skipLink.addEventListener("click", e => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      const target = document.getElementById("main-content");
+      if (!target) return;
+      target.setAttribute("tabindex", "-1");
+      target.addEventListener("blur", () => target.removeAttribute("tabindex"), {
+        once: true,
+      });
+      target.focus();
+      target.scrollIntoView();
+    });
+  }
+
+  handleSkipToContent();
+  document.addEventListener("astro:after-swap", handleSkipToContent);
+</script>

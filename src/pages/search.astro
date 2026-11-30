@@ -1,0 +1,256 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+import "@pagefind/default-ui/css/ui.css";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Main from "@/components/Main.astro";
+import Footer from "@/components/Footer.astro";
+import { getAssetPath } from "@/utils/withBase";
+import { useTranslations } from "@/i18n";
+import config from "@/config";
+
+const locale = Astro.currentLocale ?? config.site.lang;
+
+// Redirect to 404 page if `search` feature is not enabled
+const notFoundUrl = getRelativeLocaleUrl(locale, "404");
+if (config.features.search !== "pagefind" && notFoundUrl) {
+  return Astro.rewrite(notFoundUrl);
+}
+
+const backUrl = config.features.showBackButton
+  ? `${Astro.url.pathname}`
+  : getRelativeLocaleUrl(locale, "");
+
+const pagefindBundlePath = getAssetPath("pagefind/");
+
+const t = useTranslations(locale);
+---
+
+<Layout title={`${t.pages.searchTitle} | ${config.site.title}`}>
+  <Header />
+
+  <Breadcrumb />
+
+  <Main pageTitle={t.pages.searchTitle} pageDesc={t.pages.searchDesc}>
+    <div
+      id="pagefind-search"
+      transition:persist
+      data-backurl={backUrl}
+      data-bundle-path={pagefindBundlePath}
+    >
+    </div>
+  </Main>
+
+  <Footer />
+</Layout>
+
+<script>
+  function initSearch() {
+    const pageFindSearch: HTMLElement | null =
+      document.querySelector("#pagefind-search");
+
+    if (!pageFindSearch) return;
+
+    const bundlePath = pageFindSearch?.dataset?.bundlePath;
+    if (!bundlePath) return;
+
+    const params = new URLSearchParams(window.location.search);
+
+    const onIdle = window.requestIdleCallback || (cb => setTimeout(cb, 1));
+
+    onIdle(async () => {
+      // @ts-expect-error — Missing types for @pagefind/default-ui package.
+      const { PagefindUI } = await import("@pagefind/default-ui");
+
+      // Display warning in dev mode
+      if (import.meta.env.DEV) {
+        pageFindSearch.innerHTML = `
+            <div class="mb-4 space-y-2 rounded bg-muted p-4">
+              <p><strong>开发模式：</strong>搜索索引是构建时生成的，先跑一次 <code>pnpm build</code> 才能在这里搜。</p>
+            </div>
+          `;
+      }
+
+      // Init pagefind ui
+      const search = new PagefindUI({
+        element: "#pagefind-search",
+        bundlePath,
+        showImages: false,
+        showSubResults: true,
+        // 界面文字：Pagefind 按 <html lang="zh-CN"> 自带中文，这里改几句更口语的
+        translations: {
+          placeholder: "搜文章，比如：心跳、描述文件",
+          zero_results: "没搜到「[SEARCH_TERM]」",
+          many_results: "「[SEARCH_TERM]」搜到 [COUNT] 篇",
+          one_result: "「[SEARCH_TERM]」搜到 1 篇",
+          clear_search: "清空",
+          load_more: "再多看几条",
+        },
+        processTerm: function (term: string) {
+          params.set("q", term); // Update the `q` parameter in the URL
+          history.replaceState(history.state, "", "?" + params.toString()); // Push the new URL without reloading
+
+          const backUrl =
+            pageFindSearch?.dataset?.backurl ?? window.location.pathname;
+          sessionStorage.setItem("backUrl", `${backUrl}?${params.toString()}`);
+
+          return term;
+        },
+      });
+
+      // If search param exists (eg: search?q=astro), trigger search
+      const query = params.get("q");
+      if (query) {
+        search.triggerSearch(query);
+      }
+
+      // Reset search param if search input is cleared
+      const searchInput = document.querySelector(".pagefind-ui__search-input");
+      const clearButton = document.querySelector(".pagefind-ui__search-clear");
+      searchInput?.addEventListener("input", resetSearchParam);
+      clearButton?.addEventListener("click", resetSearchParam);
+
+      function resetSearchParam(e: Event) {
+        if ((e.target as HTMLInputElement)?.value.trim() === "") {
+          history.replaceState(history.state, "", window.location.pathname);
+        }
+      }
+    });
+  }
+
+  document.addEventListener("astro:after-swap", () => {
+    const pagefindSearch = document.querySelector("#pagefind-search");
+
+    // if pagefind search form already exists, don't initialize search component
+    if (pagefindSearch && pagefindSearch.querySelector("form")) return;
+
+    initSearch();
+  });
+  initSearch();
+</script>
+
+<style is:global>
+  /* Pagefind 的搜索框和结果，换成纸和铅笔的样子 */
+  #pagefind-search {
+    --pagefind-ui-scale: 1;
+    --pagefind-ui-font: var(--font-body);
+    --pagefind-ui-text: var(--graphite);
+    --pagefind-ui-background: var(--paper-raised);
+    --pagefind-ui-border: var(--guide);
+    --pagefind-ui-primary: var(--graphite);
+    --pagefind-ui-tag: var(--band-0);
+    --pagefind-ui-border-radius: 6px;
+    --pagefind-ui-border-width: 1px;
+
+    .pagefind-ui__form::before {
+      background-color: var(--graphite-dim);
+      opacity: 0.9;
+    }
+
+    .pagefind-ui__search-input {
+      height: 3.4rem;
+      font-family: var(--font-hand);
+      font-weight: 400;
+      font-size: 1.25rem;
+      color: var(--graphite);
+      background: var(--paper-raised);
+      border: 0;
+      border-radius: 6px;
+      box-shadow:
+        inset 0 0 0 1px color-mix(in srgb, var(--guide) 70%, transparent),
+        3px 3px 0 var(--paper-shadow);
+    }
+    .pagefind-ui__search-input::placeholder {
+      color: var(--graphite-dim);
+      opacity: 1;
+    }
+    .pagefind-ui__search-input:focus-visible {
+      outline: 2px dashed var(--graphite);
+      outline-offset: 3px;
+    }
+    .pagefind-ui__search-clear {
+      background: transparent;
+      color: var(--graphite-dim);
+      font-family: var(--font-hand);
+      font-size: 1rem;
+    }
+
+    .pagefind-ui__message {
+      font-family: var(--font-hand);
+      font-weight: 400;
+      font-size: 1.05rem;
+      color: var(--graphite-dim);
+      padding-block: 1rem 0.5rem;
+    }
+
+    .pagefind-ui__result {
+      position: relative;
+      padding-block: 1.4rem;
+      border-top: 0;
+    }
+    /* 结果之间一条淡铅笔线 */
+    .pagefind-ui__result + .pagefind-ui__result::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      inset-inline: 0;
+      height: 10px;
+      background: var(--guide);
+      opacity: 0.7;
+      mask: var(--shape-rule) center / 100% 100% no-repeat;
+      -webkit-mask: var(--shape-rule) center / 100% 100% no-repeat;
+    }
+    .pagefind-ui__result-title {
+      font-family: var(--font-hand);
+      font-weight: 400;
+      font-size: 1.3rem;
+      line-height: 1.45;
+    }
+    .pagefind-ui__result-title a,
+    .pagefind-ui__result-link {
+      color: var(--graphite);
+      text-decoration: none;
+      background-image: var(--link-line);
+      background-repeat: repeat-x;
+      background-position: 0 100%;
+      background-size: 60px 6px;
+      padding-bottom: 0.12em;
+    }
+    .pagefind-ui__result-title a:hover,
+    .pagefind-ui__result-link:hover {
+      background-color: var(--band-0);
+    }
+    .pagefind-ui__result-excerpt {
+      margin-top: 0.4rem;
+      color: var(--graphite-dim);
+      font-size: 0.95rem;
+      line-height: 1.8;
+    }
+    .pagefind-ui__result-nested {
+      padding-inline-start: 1.2rem;
+    }
+    .pagefind-ui__result-nested .pagefind-ui__result-link {
+      font-family: var(--font-hand);
+      font-size: 1.05rem;
+    }
+    .pagefind-ui__result-nested .pagefind-ui__result-link::before {
+      content: "›";
+      font-family: var(--font-hand);
+      color: var(--graphite-dim);
+    }
+    .pagefind-ui__button {
+      font-family: var(--font-hand);
+      font-weight: 400;
+      font-size: 1.05rem;
+      color: var(--graphite);
+      background: var(--paper-raised);
+      border: 1px solid var(--guide);
+      border-radius: 6px;
+    }
+    mark {
+      background: var(--ask);
+      color: var(--graphite);
+    }
+  }
+</style>

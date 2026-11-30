@@ -1,0 +1,33 @@
+// 博客的站点设置。字段含义见 src/types/config.ts
+import { defineAstroPaperConfig } from "./src/types/config";
+
+export default defineAstroPaperConfig({
+  site: {
+    url: "https://iosxqpa.github.io/",
+    title: "iosxqpa",
+    description: "没有 Mac，在 Windows、Linux 上做 iOS 开发的笔记",
+    author: "iosxqpa",
+    profile: "https://github.com/iosxqpa",
+    // 分享卡片用的图，放在 public/ 里
+    ogImage: "default-og.png",
+    lang: "zh-CN",
+    timezone: "Asia/Shanghai",
+    dir: "ltr",
+  },
+  posts: {
+    perPage: 8,
+    perIndex: 6,
+  },
+  features: {
+    lightAndDarkMode: true,
+    // 动态生成分享图要给 satori 带一份完整的中文字体，太重，关掉；统一用 public/default-og.png
+    dynamicOgImage: false,
+    showArchives: true,
+    showBackButton: true,
+    editPost: { enabled: false },
+    search: "pagefind",
+    toc: true,
+  },
+  socials: [{ name: "github", url: "https://github.com/iosxqpa" }],
+  shareLinks: [],
+});

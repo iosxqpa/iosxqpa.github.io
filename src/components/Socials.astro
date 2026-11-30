@@ -1,0 +1,53 @@
+---
+import config from "@/config";
+
+const { site, socials } = config;
+
+const icons = import.meta.glob<{
+  default: (_props: Record<string, unknown>) => unknown;
+}>("/src/assets/icons/socials/*.svg");
+
+const items = await Promise.all(
+  socials.map(async ({ name, url, linkTitle }) => {
+    const mod = await icons[`/src/assets/icons/socials/${name}.svg`]?.();
+    const Icon = mod?.default;
+    const label = name === "github" ? "GitHub" : name;
+    const title =
+      linkTitle ??
+      (url.startsWith("mailto:") || name === "mail"
+        ? `给 ${site.title} 发邮件`
+        : `${site.title} 在 ${label}`);
+    return { url, title, Icon };
+  })
+);
+---
+
+{
+  items.map(({ url, title, Icon }) =>
+    Icon ? (
+      <a href={url} class="social-icon" title={title} aria-label={title}>
+        <Icon aria-hidden="true" />
+      </a>
+    ) : null
+  )
+}
+
+<style>
+  .social-icon {
+    display: grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    color: var(--graphite-dim);
+  }
+  .social-icon:hover {
+    color: var(--graphite);
+  }
+  .social-icon :global(svg) {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: transparent;
+    stroke: currentColor;
+    stroke-width: 1.7;
+  }
+</style>

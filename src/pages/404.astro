@@ -1,0 +1,60 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { useTranslations } from "@/i18n";
+import config from "@/config";
+
+const locale = Astro.currentLocale ?? config.site.lang;
+const t = useTranslations(locale);
+---
+
+<Layout title={`${t.notFound.title} | ${config.site.title}`}>
+  <Header />
+
+  <main
+    id="main-content"
+    class="app-layout my-1 flex flex-1 items-center justify-center"
+  >
+    <div class="mb-14 flex flex-col items-center justify-center text-center">
+      <h1 class="nf-code">
+        404<span class="nf-cross" aria-hidden="true"></span>
+      </h1>
+      <p class="hand mt-6 text-2xl sm:text-3xl">{t.notFound.message}</p>
+      <a href={getRelativeLocaleUrl(locale, "")} class="hand pencil-link mt-6 text-lg">
+        {t.notFound.goHome}
+      </a>
+      <a href={getRelativeLocaleUrl(locale, "search")} class="hand pencil-link mt-3 text-lg">
+        或者搜一搜
+      </a>
+    </div>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  /* 404：数字用徽章的字体，旁边一个砖红的 ×（砖红只表示坏了） */
+  .nf-code {
+    position: relative;
+    font-family: var(--font-slab);
+    font-weight: 400;
+    font-size: clamp(5rem, 3rem + 8vw, 8rem);
+    line-height: 1;
+    color: var(--graphite);
+  }
+  .nf-cross {
+    position: absolute;
+    top: -0.1em;
+    inset-inline-end: -0.45em;
+    width: 0.42em;
+    height: 0.42em;
+    rotate: 6deg;
+    background: var(--brick);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M6 7c10 9 19 18 28 27M33 6C24 15 15 24 7 33' fill='none' stroke='%23000' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M6 7c10 9 19 18 28 27M33 6C24 15 15 24 7 33' fill='none' stroke='%23000' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+</style>
