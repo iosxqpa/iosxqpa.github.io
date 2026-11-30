@@ -40,10 +40,14 @@ export default {
     page: "第 {{n}} 页",
   },
   home: {
-    heroBand: "没有 Mac",
-    heroRest: "也做 iOS 开发",
-    heroDesc:
-      "签名、证书、侧载、编译：在 Windows、Linux 上能做到哪一步，做的时候卡在哪、怎么查、怎么改，一篇一件事，写清楚。",
+    tagline: "没有 Mac，也做 iOS 开发",
+    intro:
+      "独立开发者，手边没有 Mac。编译、签名、侧载、上架，在 Windows、Linux 上能做到哪一步、卡在哪、怎么查、怎么改，拍成视频，也写成文章，一期一件事。",
+    videos: "看视频",
+    videosDesc: "每期讲一件事：先看原速操作，再停下来一步一步拆开讲。",
+    watchOn: "去看",
+    toolsDesc: "视频和文章里用到的工具。",
+    source: "GitHub",
     byTags: "按标签找",
     rss: "RSS 订阅",
     tools: "用到的工具",

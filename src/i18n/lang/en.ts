@@ -40,10 +40,14 @@ export default {
     page: "Page {{n}}",
   },
   home: {
-    heroBand: "No Mac,",
-    heroRest: "still building for iOS",
-    heroDesc:
-      "Signing, certificates, sideloading and building on Windows and Linux: how far you can get, where it gets stuck, and how to find out why. One post, one problem.",
+    tagline: "No Mac, still building for iOS",
+    intro:
+      "Indie developer without a Mac. Building, signing, sideloading and publishing iOS apps from Windows and Linux: how far you can get, where it gets stuck and how to fix it, as videos and posts, one problem at a time.",
+    videos: "Videos",
+    videosDesc: "One problem per episode: watch it at full speed, then step through it slowly.",
+    watchOn: "Watch",
+    toolsDesc: "The tools used in the videos and posts.",
+    source: "GitHub",
     byTags: "Browse by tag",
     rss: "RSS",
     tools: "Tools",

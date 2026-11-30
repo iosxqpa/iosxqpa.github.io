@@ -17,8 +17,13 @@ const { noMarginTop = false, class: className, ...attrs } = Astro.props;
 const currentYear = new Date().getFullYear();
 const locale = Astro.currentLocale ?? config.site.lang;
 const t = useTranslations(locale);
-// 工具的名字和说明是中文的（src/data/tools.ts），只放在中文页面上
-const showTools = locale === DEFAULT_LANG;
+const isZh = locale === DEFAULT_LANG;
+// 工具的名字中英各一份（src/data/tools.ts）；有源码仓库的，名字后面跟一个「GitHub」
+const tools = TOOLS.map(tool => ({
+  name: isZh ? tool.name : tool.en.name,
+  url: tool.url,
+  github: tool.github,
+}));
 ---
 
 <footer
@@ -27,16 +32,22 @@ const showTools = locale === DEFAULT_LANG;
 >
   <span class="pencil-rule" style="--rule-color: var(--guide)" aria-hidden="true"
   ></span>
-  {
-    showTools && (
-      <p class="footer-tools text-muted-foreground text-sm">
-        {t.footer.tools}
-        {TOOLS.map((tool, i) => (
-          <>{i > 0 && " · "}<a class="pencil-link" href={tool.url} target="_blank" rel="noopener">{tool.name}</a></>
-        ))}
-      </p>
-    )
-  }
+  <p class="footer-tools text-muted-foreground text-sm">
+    {t.footer.tools}
+    {tools.map((tool, i) => (
+      <>
+        {i > 0 && " · "}
+        <a class="pencil-link" href={tool.url} target="_blank" rel="noopener">{tool.name}</a>
+        {tool.github && (
+          <>
+            {isZh ? "（" : " ("}
+            <a class="pencil-link" href={tool.github} target="_blank" rel="noopener">{t.home.source}</a>
+            {isZh ? "）" : ")"}
+          </>
+        )}
+      </>
+    ))}
+  </p>
   <div
     class="flex flex-col items-center justify-between gap-2 py-6 text-sm sm:flex-row"
   >

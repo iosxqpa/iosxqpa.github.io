@@ -3,7 +3,9 @@
 艾欧饲的博客：没有 Mac，在 Windows、Linux 上做 iOS 开发的笔记。地址：https://iosxqpa.github.io/
 
 - 显示的名字「艾欧饲」、网址、作者在 `astro-paper.config.ts`；账号和网址里的 id 是 iosxqpa
-- 首页「用到的工具」和页脚的工具链接在 `src/data/tools.ts`
+- 首页是艾欧饲的个人主页（`src/pages/index.astro`）：一句话介绍和铅笔小画，下面三节：① 看视频 ② 最近写的（最多 4 篇，全部文章在 `/blog/`）③ 用到的工具
+- 发视频的平台（B 站、YouTube）在 `src/data/channels.ts`：首页「看视频」的卡片和页脚的图标都从这里取，图标是 `src/assets/icons/socials/` 里自己画的 SVG
+- 「用到的工具」和页脚的工具链接在 `src/data/tools.ts`，中英文各一份；写了 `github` 的工具名字后面多一个 GitHub 链接
 - 访问统计用 [Umami Cloud](https://umami.is/)（不用 cookie），脚本和 Website ID 在 `src/custom/Head.astro`；只在 `pnpm build` 出来的页面里加载，`pnpm dev` 不加载，只统计 iosxqpa.github.io 上的访问（本地 preview 不算）。要关掉，删掉那个文件里的 `<script>`
 
 基于 [AstroPaper](https://github.com/satnaing/astro-paper)（MIT，许可证见 `LICENSE`）改的：功能沿用它的（搜索、标签、归档（画成一条时间线）、文章旁的大纲、亮暗切换、RSS、sitemap），外观换成我们视频的「铅笔说明书」画风。推到 `main` 后由 GitHub Actions 构建、发布到 GitHub Pages（`.github/workflows/deploy.yml`）。
@@ -30,7 +32,7 @@ YAML 头：
 | `pubDatetime` | 发布日期，如 `2026-11-30`；比构建那天晚的不会出现（按北京时间算） |
 | `modDatetime` | 发布后改过时写，可选；列表按它排序 |
 | `tags` | 标签，可选，`[a, b]` 或块列表都行；网址里保留中文，英文转小写 |
-| `featured` | `true` 时放在首页「先读这篇」，可选 |
+| `featured` | `true` 时在首页「最近写的」里排最前，带一块「先读这篇」标签，可选 |
 | `draft` | `true` 时不发布，可选 |
 | `hideToc` | `true` 时不显示文章旁的大纲，可选 |
 | `ogImage` | 这篇的分享图，可选；不写用 `public/default-og.png` |
@@ -85,7 +87,7 @@ YAML 头：
 
 - `/en/`（英文首页）、`/en/blog/`、`/en/blog/<slug>/`、`/en/tags/`、`/en/tags/<tag>/`、`/en/archives/`；英文文章里写了 `series` 才有 `/en/series/`
 - 这些页面的界面文字是英文（`src/i18n/lang/en.ts`），`<html lang="en">`，日期写成 `Nov 30, 2026`
-- 英文页面上没有搜索（搜索页只有中文的）、没有「用到的工具」（说明是中文的），RSS 只有中文文章
+- 英文首页和中文首页同样的结构，文字是英文（工具、视频平台的英文说明在 `tools.ts`、`channels.ts` 的 `en` 里）；英文页面上没有搜索（搜索页只有中文的），RSS 只有中文文章
 
 加一篇英文文章：
 

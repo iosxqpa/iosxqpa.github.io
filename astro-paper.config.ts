@@ -1,5 +1,6 @@
 // 博客的站点设置。字段含义见 src/types/config.ts
 import { defineAstroPaperConfig } from "./src/types/config";
+import { CHANNELS } from "./src/data/channels";
 
 export default defineAstroPaperConfig({
   site: {
@@ -28,6 +29,10 @@ export default defineAstroPaperConfig({
     search: "pagefind",
     toc: true,
   },
-  socials: [{ name: "github", url: "https://github.com/iosxqpa" }],
+  // 页脚的图标：发视频的平台（src/data/channels.ts）+ GitHub
+  socials: [
+    ...CHANNELS.map(c => ({ name: c.icon, url: c.url })),
+    { name: "github", url: "https://github.com/iosxqpa" },
+  ],
   shareLinks: [],
 });

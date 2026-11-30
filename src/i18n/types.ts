@@ -47,9 +47,17 @@ export interface UIStrings {
     page: string;
   };
   home: {
-    heroBand: string;
-    heroRest: string;
-    heroDesc: string;
+    /** 首页名字下面的一句话 */
+    tagline: string;
+    /** 首页的自我介绍 */
+    intro: string;
+    videos: string;
+    videosDesc: string;
+    /** 视频卡片上的「去看」 */
+    watchOn: string;
+    toolsDesc: string;
+    /** 工具名后面的源码链接 */
+    source: string;
     byTags: string;
     rss: string;
     tools: string;

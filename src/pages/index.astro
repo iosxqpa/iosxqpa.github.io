@@ -1,4 +1,9 @@
 ---
+/**
+ * 首页 = 艾欧饲的个人主页：一句话介绍 + 铅笔小画，然后按说明书的步骤排三节：
+ * ① 看视频（src/data/channels.ts）② 最近写的（文章列表在 /blog/）③ 用到的工具（src/data/tools.ts）。
+ * 英文首页 /en/ 也用这个文件，有英文文章时才生成（src/pages/[lang]/index.astro）。
+ */
 import { getRelativeLocaleUrl } from "astro:i18n";
 import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
 import Layout from "@/layouts/Layout.astro";
@@ -12,26 +17,42 @@ import { stepBadgeSvg } from "@/utils/stepBadge";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
 import { TOOLS } from "@/data/tools";
+import { CHANNELS } from "@/data/channels";
 import { DEFAULT_LANG, getPostsOf } from "@/utils/postLang";
 
-const { posts: postsConfig } = config;
+// 首页最多放几篇文章，更多的去 /blog/
+const HOME_POSTS = 4;
 
 const locale = Astro.currentLocale ?? config.site.lang;
 const t = useTranslations(locale);
-
-const posts = await getPostsOf(locale);
-// 「用到的工具」的说明是中文的（src/data/tools.ts），和中文 RSS 一起只放在中文首页
 const isDefaultLang = locale === DEFAULT_LANG;
-const sortedPosts = getSortedPosts(posts);
-const featuredPosts = sortedPosts.filter(({ data }) => data.featured);
-const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
+
+// 先读这篇（featured）排在前面，再按时间
+const sortedPosts = getSortedPosts(await getPostsOf(locale));
+const homePosts = [
+  ...sortedPosts.filter(({ data }) => data.featured),
+  ...sortedPosts.filter(({ data }) => !data.featured),
+].slice(0, HOME_POSTS);
 const homePath = getRelativeLocaleUrl(locale, "");
-// 「用到的工具」排在前面几节之后，徽章接着编号
-const toolsStep = 1 + (featuredPosts.length > 0 ? 1 : 0) + (recentPosts.length > 0 ? 1 : 0);
-const tagsUrl = getRelativeLocaleUrl(locale, "tags");
+const blogUrl = getRelativeLocaleUrl(locale, "blog");
+
+const icons = import.meta.glob<{
+  default: (_props: Record<string, unknown>) => unknown;
+}>("/src/assets/icons/socials/*.svg", { eager: true });
+const channels = CHANNELS.map(c => ({
+  ...c,
+  label: isDefaultLang ? c.name : c.en.name,
+  text: isDefaultLang ? c.desc : c.en.desc,
+  Icon: icons[`/src/assets/icons/socials/${c.icon}.svg`]?.default,
+}));
+const tools = TOOLS.map(tool => ({
+  ...tool,
+  label: isDefaultLang ? tool.name : tool.en.name,
+  text: isDefaultLang ? tool.desc : tool.en.desc,
+}));
 ---
 
-<Layout description={isDefaultLang ? undefined : t.home.heroDesc}>
+<Layout description={isDefaultLang ? undefined : t.home.intro}>
   <Header />
   <main
     id="main-content"
@@ -42,15 +63,14 @@ const tagsUrl = getRelativeLocaleUrl(locale, "tags");
     <section id="hero" class="hero">
       <div class="hero-text">
         <h1 class="hero-title hand">
-          <span class="band tone-0">{t.home.heroBand}</span><br />{t.home.heroRest}
+          <span class="band tone-0">{config.site.title}</span>
         </h1>
-        <p class="hero-desc">{t.home.heroDesc}</p>
+        <p class="hero-tagline hand">{t.home.tagline}</p>
+        <p class="hero-desc">{t.home.intro}</p>
         <p class="hero-links">
-          <a class="pencil-link" href={getRelativeLocaleUrl(locale, "blog")}
-            >{t.home.allPosts}</a
-          >
+          <a class="pencil-link" href="#videos">{t.home.videos}</a>
           <span aria-hidden="true">·</span>
-          <a class="pencil-link" href={tagsUrl}>{t.home.byTags}</a>
+          <a class="pencil-link" href={blogUrl}>{t.home.allPosts}</a>
           {isDefaultLang && <span aria-hidden="true">·</span>}
           {isDefaultLang && <a class="pencil-link" href={getAssetPath("rss.xml")}>{t.home.rss}</a>}
         </p>
@@ -60,69 +80,87 @@ const tagsUrl = getRelativeLocaleUrl(locale, "tags");
       </div>
     </section>
 
-    {
-      featuredPosts.length > 0 && (
-        <section id="featured" class="home-section">
-          <h2 class="section-title hand">
-            <span class="step-badge" aria-hidden="true" set:html={stepBadgeSvg(1)} />
-            <span class="band tone-3">{t.home.featured}</span>
-          </h2>
-          <ul>
-            {featuredPosts.map(data => (
-              <Card variant="h3" {...data} />
-            ))}
-          </ul>
-        </section>
-      )
-    }
+    <section id="videos" class="home-section">
+      <h2 class="section-title hand">
+        <span class="step-badge" aria-hidden="true" set:html={stepBadgeSvg(1)} />
+        <span class="band tone-0">{t.home.videos}</span>
+      </h2>
+      <p class="section-desc">{t.home.videosDesc}</p>
+      <ul class="channel-list">
+        {
+          channels.map(({ url, label, text, tone, Icon }) => (
+            <li>
+              <a class="channel-card paper-note" href={url} target="_blank" rel="noopener">
+                <span class="channel-icon" style={`--tile: ${tone}`} aria-hidden="true">
+                  {Icon && <Icon />}
+                </span>
+                <span class="channel-body">
+                  <span class="channel-name hand">{label}</span>
+                  <span class="channel-desc">{text}</span>
+                  <span class="channel-go hand">
+                    {t.home.watchOn}
+                    <IconArrowRight class="inline-block size-4" aria-hidden="true" />
+                  </span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
 
     {
-      recentPosts.length > 0 && (
+      homePosts.length > 0 && (
         <section id="recent-posts" class="home-section">
           <h2 class="section-title hand">
-            <span
-              class="step-badge"
-              aria-hidden="true"
-              set:html={stepBadgeSvg(featuredPosts.length > 0 ? 2 : 1)}
-            />
+            <span class="step-badge" aria-hidden="true" set:html={stepBadgeSvg(2)} />
             <span class="band tone-1">{t.home.recentPosts}</span>
           </h2>
           <ul>
-            {recentPosts.slice(0, postsConfig.perIndex).map(data => (
-              <Card variant="h3" {...data} />
+            {homePosts.map(data => (
+              <Card
+                variant="h3"
+                compact
+                showTags={false}
+                label={data.data.featured ? t.home.featured : undefined}
+                {...data}
+              />
             ))}
           </ul>
+          <div class="mt-2">
+            <a class="hand pencil-link text-lg" href={blogUrl}>
+              {t.home.allPosts}
+              <IconArrowRight class="inline-block size-5" aria-hidden="true" />
+            </a>
+          </div>
         </section>
       )
     }
 
-    {
-      sortedPosts.length > postsConfig.perIndex && (
-        <div class="my-8 text-center">
-          <a class="hand pencil-link text-lg" href={getRelativeLocaleUrl(locale, "blog")}>
-            {t.home.allPosts}
-            <IconArrowRight class="inline-block size-5" />
-          </a>
-        </div>
-      )
-    }
-
-    {isDefaultLang && (
     <section id="tools" class="home-section">
       <h2 class="section-title hand">
-        <span class="step-badge" aria-hidden="true" set:html={stepBadgeSvg(toolsStep)} />
+        <span
+          class="step-badge"
+          aria-hidden="true"
+          set:html={stepBadgeSvg(homePosts.length > 0 ? 3 : 2)}
+        />
         <span class="band tone-2">{t.home.tools}</span>
       </h2>
+      <p class="section-desc">{t.home.toolsDesc}</p>
       <ul class="tool-list">
-        {TOOLS.map(tool => (
+        {tools.map(tool => (
           <li>
-            <a class="pencil-link tool-name hand" href={tool.url} target="_blank" rel="noopener">{tool.name}</a>
-            <p class="tool-desc">{tool.desc}</p>
+            <a class="pencil-link tool-name hand" href={tool.url} target="_blank" rel="noopener">{tool.label}</a>
+            {tool.github && (
+              <a class="tool-source" href={tool.github} target="_blank" rel="noopener">
+                {`${tool.label} ${t.home.source}`}
+              </a>
+            )}
+            <p class="tool-desc">{tool.text}</p>
           </li>
         ))}
       </ul>
     </section>
-    )}
   </main>
   <Footer />
 </Layout>
@@ -143,15 +181,20 @@ const tagsUrl = getRelativeLocaleUrl(locale, "tags");
     }
   }
   .hero-title {
-    font-size: clamp(2.1rem, 1.6rem + 2vw, 2.9rem);
-    line-height: 1.35;
-    letter-spacing: 0.02em;
+    font-size: clamp(2.4rem, 1.8rem + 2.4vw, 3.3rem);
+    line-height: 1.25;
+    letter-spacing: 0.04em;
   }
   .hero-title .band::before {
     inset: 0.42em -0.3em 0.02em -0.08em;
   }
+  .hero-tagline {
+    margin-top: 0.6rem;
+    font-size: clamp(1.3rem, 1.15rem + 0.6vw, 1.55rem);
+    line-height: 1.45;
+  }
   .hero-desc {
-    margin-top: 1rem;
+    margin-top: 0.8rem;
     max-width: 30em;
     color: var(--graphite-dim);
     line-height: 1.85;
@@ -179,6 +222,7 @@ const tagsUrl = getRelativeLocaleUrl(locale, "tags");
   }
   .home-section {
     padding-top: 2.5rem;
+    scroll-margin-top: 1rem;
   }
   .section-title {
     display: flex;
@@ -194,6 +238,87 @@ const tagsUrl = getRelativeLocaleUrl(locale, "tags");
   .section-title .band::before {
     inset: 0.3em -0.45em 0 -0.4em;
   }
+  .section-desc {
+    margin-top: 0.5rem;
+    color: var(--graphite-dim);
+    font-size: 0.95rem;
+  }
+
+  /* 视频：两张压在纸上的小纸片，左边一块色片上的平台图标 */
+  .channel-list {
+    display: grid;
+    gap: 1.4rem;
+    margin-top: 1.3rem;
+  }
+  @media (min-width: 40rem) {
+    .channel-list {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .channel-list li {
+    display: flex;
+  }
+  .channel-card {
+    display: flex;
+    flex: 1;
+    gap: 1rem;
+    align-items: flex-start;
+    padding: 1rem 1.1rem 1.05rem;
+    color: var(--graphite);
+    transition: translate 0.15s ease, box-shadow 0.15s ease;
+  }
+  .channel-card:hover {
+    --sketch: var(--graphite);
+    translate: 2px 2px;
+    box-shadow: 3px 4px 0 var(--paper-shadow);
+  }
+  .channel-icon {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    color: var(--graphite);
+  }
+  .channel-icon::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0.35rem 0.2rem 0.25rem 0.35rem;
+    border-radius: 7px 9px 8px 10px;
+    background: var(--tile);
+    translate: 3px 3px;
+  }
+  .channel-icon :global(svg) {
+    width: 2.2rem;
+    height: 2.2rem;
+    stroke-width: 1.6;
+  }
+  .channel-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+  .channel-name {
+    font-size: 1.3rem;
+    line-height: 1.3;
+  }
+  .channel-desc {
+    color: var(--graphite-dim);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+  .channel-go {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: 0.3rem;
+    font-size: 1rem;
+  }
+
   .tool-list {
     display: grid;
     gap: 1.1rem;
@@ -201,6 +326,20 @@ const tagsUrl = getRelativeLocaleUrl(locale, "tags");
   }
   .tool-name {
     font-size: 1.15rem;
+    color: var(--graphite);
+  }
+  /* 源码链接：工具名旁边一个小一号的链接 */
+  .tool-source {
+    margin-inline-start: 0.8rem;
+    color: var(--graphite-dim);
+    font-size: 0.85rem;
+    background-image: var(--link-line);
+    background-repeat: repeat-x;
+    background-position: 0 100%;
+    background-size: 60px 6px;
+    padding-bottom: 0.12em;
+  }
+  .tool-source:hover {
     color: var(--graphite);
   }
   .tool-desc {
