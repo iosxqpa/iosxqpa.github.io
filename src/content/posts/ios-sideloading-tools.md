@@ -7,7 +7,7 @@ series: SideStore 与 iOS 侧载
 seriesOrder: 1
 ---
 
-配套视频讲的是 SideStore 在一些 iOS 16 的手机上为什么会报 InvalidVPN、怎么修好。这篇往前退一步：不经过 App Store 往 iPhone 上装 App，现在有哪些工具，它们各自靠什么原理，免费账号能用到什么程度，以及装 SideStore 时视频里只点到的那几个卡点。
+不经过 App Store 往 iPhone 上装 App，现在有哪些工具，它们各自靠什么原理，免费账号能用到什么程度，以及装 SideStore 时最容易卡住的两处。
 
 ## 签名手机能做，安装不能
 
