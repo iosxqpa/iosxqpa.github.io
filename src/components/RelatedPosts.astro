@@ -1,0 +1,155 @@
+---
+import type { CollectionEntry } from "astro:content";
+import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
+import type { Series } from "@/utils/series";
+import type { RelatedPost } from "@/utils/getRelatedPosts";
+import { getPostUrl } from "@/utils/getPostPaths";
+import { useTranslations, tplStr } from "@/i18n";
+import config from "@/config";
+
+type Props = {
+  post: CollectionEntry<"posts">;
+  series: Series | undefined;
+  related: RelatedPost[];
+};
+
+const { post, series, related } = Astro.props;
+const locale = Astro.currentLocale ?? config.site.lang;
+const t = useTranslations(locale);
+
+// 在合集里时，先给出合集的下一篇（读完一篇最自然的去处）；合集最后一篇就没有
+const seriesIndex = series ? series.posts.findIndex(p => p.id === post.id) : -1;
+const seriesNext =
+  series && seriesIndex >= 0 ? series.posts[seriesIndex + 1] : undefined;
+---
+
+{
+  (seriesNext || related.length > 0) && (
+    <section class="read-next" aria-labelledby="read-next-title" data-pagefind-ignore>
+      <h2 id="read-next-title" class="read-next-title hand">
+        <span class="band tone-1">{t.post.readNext}</span>
+      </h2>
+
+      {seriesNext && series && (
+        <a class="series-next paper-note" href={getPostUrl(seriesNext.id, seriesNext.filePath, locale)}>
+          <span class="series-next-label hand">
+            {tplStr(t.post.seriesNext, { index: seriesIndex + 2 })}
+            <IconArrowRight class="inline-block size-4" aria-hidden="true" />
+          </span>
+          <span class="series-next-title hand">{seriesNext.data.title}</span>
+          <span class="series-next-desc">{series.name}</span>
+        </a>
+      )}
+
+      {related.length > 0 && (
+        <>
+          <h3 class="related-title hand">{t.post.relatedPosts}</h3>
+          <ul class="related-list">
+            {related.map(({ post: p, sharedTags }) => (
+              <li class="related-item">
+                <a class="related-link hand" href={getPostUrl(p.id, p.filePath, locale)}>
+                  {p.data.title}
+                </a>
+                <p class="related-tags">
+                  {t.post.sharedTags}
+                  {sharedTags.map(tag => (
+                    <span class="related-tag">#{tag}</span>
+                  ))}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
+  )
+}
+
+<style>
+  .read-next {
+    margin-top: 2.2rem;
+  }
+  .read-next-title {
+    font-size: 1.35rem;
+    line-height: 1.4;
+  }
+  .read-next-title .band::before {
+    inset: 0.42em -0.4em 0.02em -0.2em;
+  }
+  .series-next {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-top: 1rem;
+    padding: 0.9rem 1.2rem 1rem;
+    color: var(--graphite);
+    transition: translate 0.15s ease, box-shadow 0.15s ease;
+  }
+  .series-next:hover {
+    --sketch: var(--graphite);
+    translate: 2px 2px;
+    box-shadow: 3px 4px 0 var(--paper-shadow);
+  }
+  .series-next-label {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--graphite-dim);
+    font-size: 0.95rem;
+  }
+  .series-next-title {
+    font-size: 1.12rem;
+    line-height: 1.55;
+  }
+  .series-next-desc {
+    color: var(--graphite-dim);
+    font-size: 0.85rem;
+  }
+  .related-title {
+    margin-top: 1.5rem;
+    color: var(--graphite-dim);
+    font-size: 1.05rem;
+  }
+  .related-list {
+    margin-top: 0.3rem;
+    list-style: none;
+  }
+  .related-item {
+    position: relative;
+    padding-block: 0.55rem;
+    padding-inline-start: 1.1rem;
+  }
+  /* 每条前面一个手点的小圆点，和正文列表一样 */
+  .related-item::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0.1rem;
+    top: 1.15rem;
+    width: 0.36em;
+    height: 0.36em;
+    border-radius: 48% 52% 45% 55%;
+    background: var(--graphite);
+    opacity: 0.7;
+  }
+  .related-link {
+    color: var(--graphite);
+    font-size: 1.08rem;
+    line-height: 1.55;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .related-link:hover {
+    background-image: var(--link-line);
+    background-repeat: repeat-x;
+    background-position: 0 100%;
+    background-size: 60px 6px;
+  }
+  .related-tags {
+    margin-top: 0.15rem;
+    color: var(--graphite-dim);
+    font-size: 0.82rem;
+  }
+  .related-tag + .related-tag {
+    margin-inline-start: 0.5em;
+  }
+</style>

@@ -28,6 +28,14 @@ export interface UIStrings {
     seriesProgress: string;
     /** 合集卡上当前这篇旁边的小字 */
     seriesCurrent: string;
+    /** 文章末尾「接着读」一节的标题 */
+    readNext: string;
+    /** 合集里的下一篇，占位符 {{index}} */
+    seriesNext: string;
+    /** 按标签推荐的文章 */
+    relatedPosts: string;
+    /** 推荐文章下面列出的共同标签前面的字 */
+    sharedTags: string;
   };
   pagination: {
     prev: string;

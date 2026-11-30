@@ -17,6 +17,8 @@ import PostToc from "./_components/PostToc.astro";
 import PostEnd from "@/custom/PostEnd.astro";
 import SeriesCard from "@/components/SeriesCard.astro";
 import { getSeriesOf, type Series } from "@/utils/series";
+import RelatedPosts from "@/components/RelatedPosts.astro";
+import { getRelatedPosts, type RelatedPost } from "@/utils/getRelatedPosts";
 import config from "@/config";
 
 export async function getStaticPaths() {
@@ -28,6 +30,7 @@ export async function getStaticPaths() {
     props: {
       post,
       series: getSeriesOf(post, posts),
+      related: getRelatedPosts(post, posts),
       // sortedPosts is newest-first, so "older" (prev) is a higher index
       // and "newer" (next) is a lower index.
       prevPost:
@@ -59,11 +62,12 @@ type AdjacentPost = {
 type Props = {
   post: CollectionEntry<"posts">;
   series: Series | undefined;
+  related: RelatedPost[];
   prevPost: AdjacentPost;
   nextPost: AdjacentPost;
 };
 
-const { post, series, prevPost, nextPost } = Astro.props;
+const { post, series, related, prevPost, nextPost } = Astro.props;
 const locale = Astro.currentLocale ?? config.site.lang;
 
 const {
@@ -170,6 +174,8 @@ const ogImage = ogImageUrl
     <div data-pagefind-ignore>
       <PostEnd {post} />
     </div>
+
+    <RelatedPosts {post} {series} {related} />
 
     <AdjacentPostNav {prevPost} {nextPost} />
   </main>

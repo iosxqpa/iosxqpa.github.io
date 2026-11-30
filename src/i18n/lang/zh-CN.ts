@@ -27,6 +27,10 @@ export default {
     seriesLabel: "合集",
     seriesProgress: "共 {{total}} 篇，这是第 {{index}} 篇",
     seriesCurrent: "正在读",
+    readNext: "接着读",
+    seriesNext: "合集里的下一篇 · 第 {{index}} 篇",
+    relatedPosts: "标签相近的文章",
+    sharedTags: "共同标签：",
   },
   pagination: {
     prev: "上一页",
