@@ -12,11 +12,6 @@ import {
 import { transformerFileName } from "./src/utils/transformers/fileName";
 import { rehypeTableWrapper } from "./src/utils/rehypeTableWrapper";
 import { rehypeStepHeadings } from "./src/utils/rehypeStepHeadings";
-import {
-  CALLOUT_ALIASES,
-  CALLOUT_TITLES,
-  rehypeCalloutLang,
-} from "./src/utils/callouts";
 import config from "./astro-paper.config";
 
 export default defineConfig({
@@ -31,7 +26,7 @@ export default defineConfig({
     }),
   ],
   i18n: {
-    locales: ["zh-CN", "en"],
+    locales: ["zh-CN"],
     defaultLocale: "zh-CN",
     routing: {
       prefixDefaultLocale: false,
@@ -43,20 +38,27 @@ export default defineConfig({
         rehypeHeadingIds,
         // 二级标题前的编号徽章，要在标题 id 生成之后跑，id 不变
         rehypeStepHeadings,
-        // 提示框：> [!NOTE] 之类，标题换成中文，不要图标（标签是手写的字），样式在 article.css；
-        // 英文文章的默认标题由 rehypeCalloutLang 换成英文。标题和别名在 src/utils/callouts.ts
+        // 提示框：> [!NOTE] 之类，标题换成中文，不要图标（标签是手写的字），样式在 article.css
         [
           rehypeCallouts,
           {
             theme: "github",
             showIndicator: false,
-            callouts: Object.fromEntries(
-              Object.entries(CALLOUT_TITLES).map(([type, { zh }]) => [type, { title: zh }])
-            ),
-            aliases: CALLOUT_ALIASES,
+            callouts: {
+              note: { title: "注意" },
+              tip: { title: "提示" },
+              important: { title: "重要" },
+              warning: { title: "警告" },
+              caution: { title: "危险" },
+            },
+            aliases: {
+              note: ["info"],
+              tip: ["hint"],
+              warning: ["attention"],
+              caution: ["danger", "error"],
+            },
           },
         ],
-        rehypeCalloutLang,
         rehypeTableWrapper,
       ],
     }),

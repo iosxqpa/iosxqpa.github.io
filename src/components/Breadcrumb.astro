@@ -43,7 +43,7 @@ if (segments[0] === "blog") {
   // 文章列表：首页 › 文章（第 2 页）
   const page = Number(segments[1] || 1);
   crumbs.push({
-    label: page > 1 ? tplStr(t.pages.crumbPage, { label: t.nav.posts, n: page }) : t.nav.posts,
+    label: page > 1 ? `${t.nav.posts}（${tplStr(t.pagination.page, { n: page })}）` : t.nav.posts,
   });
 } else if (segments[0] === "tags" && segments[1]) {
   // 某个标签：首页 › 标签 › 侧载
@@ -51,9 +51,8 @@ if (segments[0] === "blog") {
   crumbs.push({ label: t.nav.tags, href: getRelativeLocaleUrl(locale, "tags") });
   crumbs.push({
     label:
-      page > 1
-        ? tplStr(t.pages.crumbPage, { label: decodeSegment(segments[1]), n: page })
-        : decodeSegment(segments[1]),
+      decodeSegment(segments[1]) +
+      (page > 1 ? `（${tplStr(t.pagination.page, { n: page })}）` : ""),
   });
 } else if (segments[0] === "series" && segments[1]) {
   // 某个合集：首页 › 合集 › SideStore 与 iOS 侧载
@@ -64,7 +63,7 @@ if (segments[0] === "blog") {
 }
 ---
 
-<nav class="app-layout crumbs mt-6 mb-1" aria-label={t.a11y.breadcrumb}>
+<nav class="app-layout crumbs mt-6 mb-1" aria-label="当前位置">
   <ol class="flex flex-wrap items-center gap-x-1.5">
     <li>
       <a href={getRelativeLocaleUrl(locale, "")}>{t.nav.home}</a>

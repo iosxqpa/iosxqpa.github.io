@@ -32,13 +32,7 @@ function reflect(): void {
     .querySelector("#theme-btn")
     ?.setAttribute(
       "aria-label",
-      document.documentElement.lang.startsWith("en")
-        ? themeValue === DARK
-          ? "Switch to light (now dark)"
-          : "Switch to dark (now light)"
-        : themeValue === DARK
-          ? "切换到亮色（现在是暗色）"
-          : "切换到暗色（现在是亮色）"
+      themeValue === DARK ? "切换到亮色（现在是暗色）" : "切换到暗色（现在是亮色）"
     );
 
   // 安卓浏览器地址栏的颜色跟着纸色

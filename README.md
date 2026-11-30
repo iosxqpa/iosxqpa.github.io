@@ -5,7 +5,7 @@
 - 显示的名字「艾欧饲」、网址、作者在 `astro-paper.config.ts`；账号和网址里的 id 是 iosxqpa
 - 首页是艾欧饲的个人主页（`src/pages/index.astro`）：一句话介绍和铅笔小画，下面三节：① 看视频 ② 最近写的（最多 4 篇，全部文章在 `/blog/`）③ 用到的工具
 - 发视频的平台（B 站、YouTube）在 `src/data/channels.ts`：首页「看视频」的卡片和页脚的图标都从这里取，图标是 `src/assets/icons/socials/` 里自己画的 SVG
-- 「用到的工具」和页脚的工具链接在 `src/data/tools.ts`，中英文各一份；写了 `github` 的工具名字后面多一个 GitHub 链接
+- 「用到的工具」和页脚的工具链接在 `src/data/tools.ts`；写了 `github` 的工具名字后面多一个 GitHub 链接
 - 访问统计用 [Umami Cloud](https://umami.is/)（不用 cookie），脚本和 Website ID 在 `src/custom/Head.astro`；只在 `pnpm build` 出来的页面里加载，`pnpm dev` 不加载，只统计 iosxqpa.github.io 上的访问（本地 preview 不算）。要关掉，删掉那个文件里的 `<script>`
 
 基于 [AstroPaper](https://github.com/satnaing/astro-paper)（MIT，许可证见 `LICENSE`）改的：功能沿用它的（搜索、标签、归档（画成一条时间线）、文章旁的大纲、亮暗切换、RSS、sitemap），外观换成我们视频的「铅笔说明书」画风。推到 `main` 后由 GitHub Actions 构建、发布到 GitHub Pages（`.github/workflows/deploy.yml`）。
@@ -79,30 +79,13 @@ YAML 头：
 | `[!WARNING]`（`[!ATTENTION]`） | 警告 | 沙色底、盖章黄标签 |
 | `[!CAUTION]`（`[!DANGER]`、`[!ERROR]`） | 危险 | 砖红：只给会弄坏东西、丢数据这类 |
 
-标签文字（中、英各一套）和别名在 `src/utils/callouts.ts`，样式在 `src/styles/article.css` 末尾。普通的 `>` 引用块不受影响，还是左边一道铅笔括号。
-
-## 英文版
-
-站点支持英文文章，网址是 `/en/blog/<slug>/`。现在一篇英文文章都没有，所以 `/en/` 下面什么页面都不生成（不会有一堆空页面被搜索引擎收录）；放进第一篇英文文章，下面这些就一起出现：
-
-- `/en/`（英文首页）、`/en/blog/`、`/en/blog/<slug>/`、`/en/tags/`、`/en/tags/<tag>/`、`/en/archives/`；英文文章里写了 `series` 才有 `/en/series/`
-- 这些页面的界面文字是英文（`src/i18n/lang/en.ts`），`<html lang="en">`，日期写成 `Nov 30, 2026`
-- 英文首页和中文首页同样的结构，文字是英文（工具、视频平台的英文说明在 `tools.ts`、`channels.ts` 的 `en` 里）；英文页面上没有搜索（搜索页只有中文的），RSS 只有中文文章
-
-加一篇英文文章：
-
-1. 放在 `src/content/posts/en/<slug>.md`，按目录判断语言，不用写 `lang` 字段。YAML 头和中文文章一样（标题、描述、标签都写英文）
-2. 是某篇中文文章的翻译时，文件名用和中文那篇**一样的 slug**，比如 `src/content/posts/en/sidestore-invalidvpn-heartbeat.md`。两篇的页头会各出现一个切换（中文页上是「EN」，英文页上是「中文」；手机上放在日期那一行），`<head>` 里也会写上 `hreflang`，告诉搜索引擎这是同一篇的两个语言。只有一边有的文章不显示切换
-3. 英文文章的标签、合集、相关文章、上一篇 / 下一篇、时间线都只在英文文章之间算，不和中文的混在一起
-4. 提示框（`> [!NOTE]` 等）在英文文章里自动用英文标签（Note、Tip、Important、Warning、Caution）
-
-代码上：文章语言和网址在 `src/utils/postLang.ts`、`src/utils/getPostPaths.ts`；英文页面在 `src/pages/[lang]/`，每个文件只是引用对应的中文页面、按语言生成路径（`src/utils/staticPaths.ts`），页面本身两种语言共用。要再加一种语言：在 `postLang.ts` 的 `EXTRA_LANGS`、`astro.config.ts` 的 `i18n.locales` 里加上，再在 `src/i18n/lang/` 放一份界面文字。
+标签文字和别名在 `astro.config.ts` 的 `rehypeCallouts` 设置里，样式在 `src/styles/article.css` 末尾。普通的 `>` 引用块不受影响，还是左边一道铅笔括号。
 
 ## 评论
 
 文章最下面（上一篇 / 下一篇后面）是评论区，用 [Giscus](https://giscus.app)：评论存在本仓库的 GitHub Discussions 里，读者用 GitHub 账号登录后留言；一篇文章按网址（pathname）对应一条讨论，第一条评论发出时自动建。
 
-- 参数都在 `src/data/giscus.ts`：仓库、仓库 ID、分类、分类 ID、对应方式、评论框在上还是在下。界面语言按页面走（中文页 `zh-CN`，英文页 `en`）
+- 参数都在 `src/data/giscus.ts`：仓库、仓库 ID、分类、分类 ID、对应方式、评论框在上还是在下。界面语言固定 `zh-CN`
 - 换分类：在 Discussions 里建好新分类，到 giscus.app 填上本仓库、选这个分类，把它生成的 `data-category`、`data-category-id` 两个值抄进 `giscus.ts` 的 `category`、`categoryId`。已有的评论还在旧分类的讨论里，不会自动搬过去
 - 亮暗跟着站点切换（`src/components/Comments.astro` 用 postMessage 通知 giscus 换主题）。主题是 `public/giscus-light.css`、`public/giscus-dark.css`（纸色、石墨字、铅笔框），颜色抄自 `theme.css`，改 `theme.css` 时一起改。giscus 只认公网地址，所以这两个文件只在正式网址 `https://iosxqpa.github.io/` 上用，本地预览时是 giscus 自带的 light / dark
 - 页面组件在 `src/custom/PostEnd.astro`；某些文章不要评论的话，在那里按 `post` 判断

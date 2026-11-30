@@ -1,5 +1,6 @@
 ---
 import type { GetStaticPaths } from "astro";
+import { getCollection } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
@@ -7,13 +8,14 @@ import Main from "@/components/Main.astro";
 import Card from "@/components/Card.astro";
 import Footer from "@/components/Footer.astro";
 import Pagination from "@/components/Pagination.astro";
-import { blogListPaths } from "@/utils/staticPaths";
-import { DEFAULT_LANG } from "@/utils/postLang";
+import { getSortedPosts } from "@/utils/getSortedPosts";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
 
-export const getStaticPaths = (async ({ paginate }) =>
-  blogListPaths(paginate, DEFAULT_LANG)) satisfies GetStaticPaths;
+export const getStaticPaths = (async ({ paginate }) => {
+  const posts = await getCollection("posts", ({ data }) => !data.draft);
+  return paginate(getSortedPosts(posts), { pageSize: config.posts.perPage });
+}) satisfies GetStaticPaths;
 
 const { page } = Astro.props;
 

@@ -2,8 +2,8 @@
 /**
  * 首页 = 艾欧饲的个人主页：一句话介绍 + 铅笔小画，然后按说明书的步骤排三节：
  * ① 看视频（src/data/channels.ts）② 最近写的（文章列表在 /blog/）③ 用到的工具（src/data/tools.ts）。
- * 英文首页 /en/ 也用这个文件，有英文文章时才生成（src/pages/[lang]/index.astro）。
  */
+import { getCollection } from "astro:content";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
 import Layout from "@/layouts/Layout.astro";
@@ -18,17 +18,15 @@ import { useTranslations } from "@/i18n";
 import config from "@/config";
 import { TOOLS } from "@/data/tools";
 import { CHANNELS } from "@/data/channels";
-import { DEFAULT_LANG, getPostsOf } from "@/utils/postLang";
 
 // 首页最多放几篇文章，更多的去 /blog/
 const HOME_POSTS = 4;
 
 const locale = Astro.currentLocale ?? config.site.lang;
 const t = useTranslations(locale);
-const isDefaultLang = locale === DEFAULT_LANG;
 
 // 先读这篇（featured）排在前面，再按时间
-const sortedPosts = getSortedPosts(await getPostsOf(locale));
+const sortedPosts = getSortedPosts(await getCollection("posts"));
 const homePosts = [
   ...sortedPosts.filter(({ data }) => data.featured),
   ...sortedPosts.filter(({ data }) => !data.featured),
@@ -41,18 +39,11 @@ const icons = import.meta.glob<{
 }>("/src/assets/icons/socials/*.svg", { eager: true });
 const channels = CHANNELS.map(c => ({
   ...c,
-  label: isDefaultLang ? c.name : c.en.name,
-  text: isDefaultLang ? c.desc : c.en.desc,
   Icon: icons[`/src/assets/icons/socials/${c.icon}.svg`]?.default,
-}));
-const tools = TOOLS.map(tool => ({
-  ...tool,
-  label: isDefaultLang ? tool.name : tool.en.name,
-  text: isDefaultLang ? tool.desc : tool.en.desc,
 }));
 ---
 
-<Layout description={isDefaultLang ? undefined : t.home.intro}>
+<Layout>
   <Header />
   <main
     id="main-content"
@@ -65,40 +56,43 @@ const tools = TOOLS.map(tool => ({
         <h1 class="hero-title hand">
           <span class="band tone-0">{config.site.title}</span>
         </h1>
-        <p class="hero-tagline hand">{t.home.tagline}</p>
-        <p class="hero-desc">{t.home.intro}</p>
+        <p class="hero-tagline hand">没有 Mac，也做 iOS 开发</p>
+        <p class="hero-desc">
+          独立开发者，手边没有 Mac。编译、签名、侧载、上架，在 Windows、Linux
+          上能做到哪一步、卡在哪、怎么查、怎么改，拍成视频，也写成文章，一期一件事。
+        </p>
         <p class="hero-links">
-          <a class="pencil-link" href="#videos">{t.home.videos}</a>
+          <a class="pencil-link" href="#videos">看视频</a>
           <span aria-hidden="true">·</span>
           <a class="pencil-link" href={blogUrl}>{t.home.allPosts}</a>
-          {isDefaultLang && <span aria-hidden="true">·</span>}
-          {isDefaultLang && <a class="pencil-link" href={getAssetPath("rss.xml")}>{t.home.rss}</a>}
+          <span aria-hidden="true">·</span>
+          <a class="pencil-link" href={getAssetPath("rss.xml")}>RSS 订阅</a>
         </p>
       </div>
       <div class="hero-art">
-        <HeroSketch codeLabel={t.home.sketchCode} phoneLabel={t.home.sketchPhone} />
+        <HeroSketch />
       </div>
     </section>
 
     <section id="videos" class="home-section">
       <h2 class="section-title hand">
         <span class="step-badge" aria-hidden="true" set:html={stepBadgeSvg(1)} />
-        <span class="band tone-0">{t.home.videos}</span>
+        <span class="band tone-0">看视频</span>
       </h2>
-      <p class="section-desc">{t.home.videosDesc}</p>
+      <p class="section-desc">每期讲一件事：先看原速操作，再停下来一步一步拆开讲。</p>
       <ul class="channel-list">
         {
-          channels.map(({ url, label, text, tone, Icon }) => (
+          channels.map(({ url, name, desc, tone, Icon }) => (
             <li>
               <a class="channel-card paper-note" href={url} target="_blank" rel="noopener">
                 <span class="channel-icon" style={`--tile: ${tone}`} aria-hidden="true">
                   {Icon && <Icon />}
                 </span>
                 <span class="channel-body">
-                  <span class="channel-name hand">{label}</span>
-                  <span class="channel-desc">{text}</span>
+                  <span class="channel-name hand">{name}</span>
+                  <span class="channel-desc">{desc}</span>
                   <span class="channel-go hand">
-                    {t.home.watchOn}
+                    去看
                     <IconArrowRight class="inline-block size-4" aria-hidden="true" />
                   </span>
                 </span>
@@ -144,19 +138,19 @@ const tools = TOOLS.map(tool => ({
           aria-hidden="true"
           set:html={stepBadgeSvg(homePosts.length > 0 ? 3 : 2)}
         />
-        <span class="band tone-2">{t.home.tools}</span>
+        <span class="band tone-2">用到的工具</span>
       </h2>
-      <p class="section-desc">{t.home.toolsDesc}</p>
+      <p class="section-desc">视频和文章里用到的工具。</p>
       <ul class="tool-list">
-        {tools.map(tool => (
+        {TOOLS.map(tool => (
           <li>
-            <a class="pencil-link tool-name hand" href={tool.url} target="_blank" rel="noopener">{tool.label}</a>
+            <a class="pencil-link tool-name hand" href={tool.url} target="_blank" rel="noopener">{tool.name}</a>
             {tool.github && (
               <a class="tool-source" href={tool.github} target="_blank" rel="noopener">
-                {`${tool.label} ${t.home.source}`}
+                {`${tool.name} GitHub`}
               </a>
             )}
-            <p class="tool-desc">{tool.text}</p>
+            <p class="tool-desc">{tool.desc}</p>
           </li>
         ))}
       </ul>

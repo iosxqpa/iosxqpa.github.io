@@ -2,7 +2,6 @@
 import config from "@/config";
 
 const { site, socials } = config;
-const isZh = (Astro.currentLocale ?? site.lang) === site.lang;
 
 const icons = import.meta.glob<{
   default: (_props: Record<string, unknown>) => unknown;
@@ -13,16 +12,12 @@ const items = await Promise.all(
     const mod = await icons[`/src/assets/icons/socials/${name}.svg`]?.();
     const Icon = mod?.default;
     const label =
-      ({ github: "GitHub", youtube: "YouTube", bilibili: isZh ? "B 站" : "Bilibili" } as Record<string, string>)[name] ?? name;
+      ({ github: "GitHub", youtube: "YouTube", bilibili: "B 站" } as Record<string, string>)[name] ?? name;
     const title =
       linkTitle ??
       (url.startsWith("mailto:") || name === "mail"
-        ? isZh
-          ? `给 ${site.title} 发邮件`
-          : `Email ${site.title}`
-        : isZh
-          ? `${site.title} 在 ${label}`
-          : `${site.title} on ${label}`);
+        ? `给 ${site.title} 发邮件`
+        : `${site.title} 在 ${label}`);
     return { url, title, Icon };
   })
 );

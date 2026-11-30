@@ -5,12 +5,8 @@
  */
 import { GISCUS } from "@/data/giscus";
 import { useTranslations } from "@/i18n";
-import config from "@/config";
 
-const locale = Astro.currentLocale ?? config.site.lang;
-const t = useTranslations(locale);
-// giscus 的界面语言：中文页 zh-CN，英文页 en
-const giscusLang = locale === "en" ? "en" : "zh-CN";
+const t = useTranslations(Astro.currentLocale);
 ---
 
 <section class="comments" aria-labelledby="comments-title" data-pagefind-ignore>
@@ -21,7 +17,6 @@ const giscusLang = locale === "en" ? "en" : "zh-CN";
   <div
     class="giscus"
     data-giscus-mount
-    data-lang={giscusLang}
     data-config={JSON.stringify(GISCUS)}
   >
   </div>
@@ -97,7 +92,7 @@ const giscusLang = locale === "en" ? "en" : "zh-CN";
       "data-emit-metadata": "0",
       "data-input-position": config.inputPosition,
       "data-theme": currentTheme(config),
-      "data-lang": box.dataset.lang ?? "zh-CN",
+      "data-lang": "zh-CN",
       "data-loading": "lazy",
     };
     for (const [k, v] of Object.entries(attrs)) s.setAttribute(k, v);

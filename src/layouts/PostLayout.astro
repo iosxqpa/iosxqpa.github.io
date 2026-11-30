@@ -1,7 +1,6 @@
 ---
 import Layout from "./Layout.astro";
 import config from "@/config";
-import type { Translation } from "@/utils/staticPaths";
 
 type Props = {
   title?: string;
@@ -10,39 +9,17 @@ type Props = {
   canonicalURL?: string;
   pubDatetime?: Date;
   modDatetime?: Date | null;
-  /** 这篇在别的语言里的版本；有的话 head 里写 hreflang，让搜索引擎知道是同一篇 */
-  translations?: Translation[];
 };
 
 const { site } = config;
 
-const {
-  title,
-  description,
-  ogImage,
-  canonicalURL,
-  pubDatetime,
-  modDatetime,
-  translations = [],
-} = Astro.props;
-
-const locale = Astro.currentLocale ?? site.lang;
-const alternates =
-  translations.length > 0
-    ? [
-        { lang: locale, href: new URL(Astro.url.pathname, Astro.site).href },
-        ...translations.map(tr => ({
-          lang: tr.lang,
-          href: new URL(tr.url, Astro.site).href,
-        })),
-      ]
-    : [];
+const { title, description, ogImage, canonicalURL, pubDatetime, modDatetime } =
+  Astro.props;
 
 const structuredData = {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
   headline: title ?? site.title,
-  inLanguage: locale,
   image: ogImage,
   ...(pubDatetime && { datePublished: pubDatetime.toISOString() }),
   ...(modDatetime && { dateModified: modDatetime.toISOString() }),
@@ -83,12 +60,6 @@ const structuredDataJson = JSON.stringify(structuredData).replace(
           content={modDatetime.toISOString()}
         />
       )
-    }
-
-    {
-      alternates.map(({ lang, href }) => (
-        <link rel="alternate" hreflang={lang} href={href} />
-      ))
     }
 
     <script

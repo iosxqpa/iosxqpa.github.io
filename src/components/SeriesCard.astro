@@ -42,7 +42,7 @@ const seriesUrl = getRelativeLocaleUrl(locale, `series/${series.slug}/`);
         ) : (
           <li class="series-item">
             <span class="num-ring">{i + 1}</span>
-            <a class="series-item-title" href={getPostUrl(p.id, p.filePath)}>
+            <a class="series-item-title" href={getPostUrl(p.id, p.filePath, locale)}>
               {p.data.title}
             </a>
           </li>

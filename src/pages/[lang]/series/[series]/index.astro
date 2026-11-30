@@ -1,9 +1,0 @@
----
-// /en/series/<合集>/：页面和中文共用（src/pages/series/[series]/index.astro）
-import Page from "../../../series/[series]/index.astro";
-import { forExtraLangs, seriesPaths } from "@/utils/staticPaths";
-
-export const getStaticPaths = () => forExtraLangs(seriesPaths);
----
-
-<Page {...Astro.props} />
