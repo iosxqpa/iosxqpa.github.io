@@ -50,7 +50,7 @@ export default {
     postsDesc: "写过的全部文章，新的在前。",
 
     archivesTitle: "归档",
-    archivesDesc: "按年月排的全部文章。",
+    archivesDesc: "全部文章排成一条时间线，新的在上。",
 
     searchTitle: "搜索",
     searchDesc: "搜文章的标题和正文，中文词就行，比如「心跳」「描述文件」。",

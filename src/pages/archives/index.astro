@@ -9,9 +9,11 @@ import Header from "@/components/Header.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import Main from "@/components/Main.astro";
 import Footer from "@/components/Footer.astro";
-import Card from "@/components/Card.astro";
+import Tag from "@/components/Tag.astro";
 import { postFilter } from "@/utils/postFilter";
 import { resolveTimezone } from "@/utils/resolveTimezone";
+import { getPostUrl } from "@/utils/getPostPaths";
+import { slugifyStr } from "@/utils/slugify";
 import { getPostsByGroupCondition } from "./_utils/getPostsByGroupCondition";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
@@ -31,14 +33,43 @@ const t = useTranslations(locale);
 
 const posts = await getCollection("posts");
 const filteredPosts = posts.filter(postFilter);
-const monthLabel = (month: string | number) => `${Number(month)} 月`;
 
-// Group by the calendar day the post's byline shows (see Datetime.astro),
-// not by the build machine's local zone.
+// 按文章署名上显示的那一天分组（见 Datetime.astro），不按构建机器的时区
 const publishDate = (post: CollectionEntry<"posts">) =>
   dayjs(post.data.pubDatetime).tz(
     resolveTimezone(post.data.timezone ?? config.site.timezone)
   );
+
+const byNewest = (a: CollectionEntry<"posts">, b: CollectionEntry<"posts">) =>
+  b.data.pubDatetime.getTime() - a.data.pubDatetime.getTime();
+
+// 年 → 月 → 文章，都是新的在上
+const years = Object.entries(
+  getPostsByGroupCondition(filteredPosts, post => publishDate(post).year())
+)
+  .sort(([a], [b]) => Number(b) - Number(a))
+  .map(([year, yearPosts]) => ({
+    year,
+    count: yearPosts.length,
+    months: Object.entries(
+      getPostsByGroupCondition(yearPosts, post => publishDate(post).month() + 1)
+    )
+      .sort(([a], [b]) => Number(b) - Number(a))
+      .map(([month, monthPosts]) => {
+        const sorted = [...monthPosts].sort(byNewest);
+        return {
+          month: Number(month),
+          // 同一天的几篇：第一篇的节点是日期徽章，后面的只点一个小圆点
+          posts: sorted.map((post, i) => ({
+            post,
+            day: publishDate(post).date(),
+            firstOfDay:
+              i === 0 ||
+              publishDate(sorted[i - 1]).date() !== publishDate(post).date(),
+          })),
+        };
+      }),
+  }));
 ---
 
 <Layout title={`${t.pages.archivesTitle} | ${config.site.title}`}>
@@ -47,58 +78,261 @@ const publishDate = (post: CollectionEntry<"posts">) =>
   <Breadcrumb />
 
   <Main pageTitle={t.pages.archivesTitle} pageDesc={t.pages.archivesDesc}>
-    {
-      Object.entries(
-        getPostsByGroupCondition(filteredPosts, post =>
-          publishDate(post).year()
-        )
-      )
-        .sort(([yearA], [yearB]) => Number(yearB) - Number(yearA))
-        .map(([year, yearGroup]) => (
-          <div class="archive-year">
-            <h2 class="hand text-2xl">
-              <span class="font-(family-name:--font-slab)">{year}</span>{" 年 "}
-              <span class="text-muted-foreground text-base">{`· ${yearGroup.length} 篇`}</span>
+    <div class="timeline">
+      {
+        years.map(({ year, count, months }) => (
+          <section class="tl-year" aria-label={`${year} 年`}>
+            <h2 class="tl-year-head hand">
+              <span class="tl-year-node" aria-hidden="true" />
+              <span class="tl-year-num">{year}</span>
+              <span>年</span>
+              <span class="tl-count">{`· ${count} 篇`}</span>
             </h2>
-            {Object.entries(
-              getPostsByGroupCondition(
-                yearGroup,
-                post => publishDate(post).month() + 1
-              )
-            )
-              .sort(([monthA], [monthB]) => Number(monthB) - Number(monthA))
-              .map(([month, monthGroup]) => (
-                <div class="flex flex-col sm:flex-row sm:gap-6">
-                  <div class="hand mt-6 min-w-20 text-lg sm:mt-8">
-                    <span class="band tone-3 month-band">{monthLabel(month)}</span>
-                  </div>
-                  <ul class="min-w-0 flex-1">
-                    {monthGroup
-                      .sort(
-                        (a, b) =>
-                          Math.floor(
-                            new Date(b.data.pubDatetime).getTime() / 1000
-                          ) -
-                          Math.floor(
-                            new Date(a.data.pubDatetime).getTime() / 1000
-                          )
-                      )
-                      .map(data => (
-                        <Card variant="h3" showTags={false} {...data} />
-                      ))}
-                  </ul>
-                </div>
-              ))}
-          </div>
+            {months.map(({ month, posts: monthPosts }) => (
+              <section class="tl-month" aria-label={`${year} 年 ${month} 月`}>
+                <h3 class="tl-month-head hand">
+                  <span class="tl-month-node" aria-hidden="true" />
+                  <span class:list={["band", `tone-${(month - 1) % 4}`]}>
+                    {`${month} 月`}
+                  </span>
+                  <span class="tl-count">{`${monthPosts.length} 篇`}</span>
+                </h3>
+                <ol class="tl-posts">
+                  {monthPosts.map(({ post, day, firstOfDay }) => (
+                    <li class="tl-post">
+                      {firstOfDay ? (
+                        <span
+                          class:list={["tl-day", `tone-${(month - 1) % 4}`]}
+                          aria-hidden="true"
+                        >
+                          <span class="tl-day-num">{day}</span>
+                        </span>
+                      ) : (
+                        <span class="tl-dot" aria-hidden="true" />
+                      )}
+                      <p class="tl-date">
+                        <time datetime={publishDate(post).toISOString()}>
+                          {`${month} 月 ${day} 日`}
+                        </time>
+                      </p>
+                      <a
+                        class="tl-title hand"
+                        href={getPostUrl(post.id, post.filePath, locale)}
+                      >
+                        {post.data.title}
+                      </a>
+                      {post.data.tags.length > 0 && (
+                        <ul class="tl-tags">
+                          {post.data.tags.slice(0, 3).map(tag => (
+                            <Tag tag={slugifyStr(tag)} tagName={tag} size="sm" />
+                          ))}
+                        </ul>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ))}
+          </section>
         ))
-    }
+      }
+    </div>
   </Main>
 
   <Footer />
 </Layout>
 
 <style>
-  .month-band::before {
-    inset-inline-start: -0.1em;
+  /*
+   * 时间轴：左边一根铅笔竖线（两笔，和引用块的括号同一个形状），
+   * 年是线上一个手画的圈，月是一小笔刻度加一段色带，每篇文章一个节点：
+   * 一天的第一篇是日期徽章（纸片 + 往右下错开的色片 + 铅笔圈 + 日子），同一天后面的只点一个小圆点。
+   */
+  .timeline {
+    --axis: 1.15rem; /* 竖线离左边的距离 */
+    --indent: 3.4rem; /* 文字离左边的距离 */
+    position: relative;
+    margin-top: 1.5rem;
+    padding-bottom: 1.5rem;
+  }
+  .timeline::before {
+    content: "";
+    position: absolute;
+    top: 0.9rem;
+    bottom: 0.6rem;
+    inset-inline-start: calc(var(--axis) - 5px);
+    width: 10px;
+    background: var(--graphite);
+    opacity: 0.75;
+    mask: var(--shape-rule-v) center / 100% 100% no-repeat;
+    -webkit-mask: var(--shape-rule-v) center / 100% 100% no-repeat;
+  }
+  .tl-year + .tl-year {
+    margin-top: 2.6rem;
+  }
+  .tl-year-head,
+  .tl-month-head {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    padding-inline-start: var(--indent);
+  }
+  .tl-year-head {
+    font-size: 1.6rem;
+    line-height: 1.4;
+  }
+  .tl-year-num {
+    font-family: var(--font-slab);
+    font-size: 1.1em;
+    letter-spacing: 0.02em;
+  }
+  .tl-count {
+    color: var(--graphite-dim);
+    font-family: var(--font-hand);
+    font-size: 1rem;
+  }
+  /* 年：线上一个手画的大圈，里面纸色把竖线断开，中间一个实心点 */
+  .tl-year-node {
+    position: absolute;
+    top: 50%;
+    inset-inline-start: calc(var(--axis) - 0.95rem);
+    width: 1.9rem;
+    height: 1.9rem;
+    translate: 0 -50%;
+    border-radius: 50%;
+    background: var(--paper);
+  }
+  .tl-year-node::before {
+    content: "";
+    position: absolute;
+    inset: 0.5rem;
+    border-radius: 48% 52% 45% 55%;
+    background: var(--graphite);
+  }
+  .tl-year-node::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--graphite);
+    mask: var(--shape-ring) center / 100% 100% no-repeat;
+    -webkit-mask: var(--shape-ring) center / 100% 100% no-repeat;
+  }
+
+  .tl-month {
+    margin-top: 1.4rem;
+  }
+  .tl-month-head {
+    font-size: 1.2rem;
+    line-height: 1.6;
+  }
+  .tl-month-head .band::before {
+    inset: 0.5em -0.35em 0.05em -0.2em;
+  }
+  .tl-month-head .tl-count {
+    margin-inline-start: 0.35rem;
+    font-size: 0.92rem;
+  }
+  /* 月：线上一小笔横着的刻度 */
+  .tl-month-node {
+    position: absolute;
+    top: 50%;
+    inset-inline-start: calc(var(--axis) - 0.6rem);
+    width: 1.2rem;
+    height: 10px;
+    translate: 0 -50%;
+    background: var(--graphite);
+    mask: var(--shape-rule) center / 100% 100% no-repeat;
+    -webkit-mask: var(--shape-rule) center / 100% 100% no-repeat;
+  }
+
+  .tl-posts {
+    margin-top: 0.3rem;
+  }
+  .tl-post {
+    position: relative;
+    padding-block: 0.9rem 0.7rem;
+    padding-inline-start: var(--indent);
+  }
+  .tl-day {
+    position: absolute;
+    top: 0.8rem;
+    inset-inline-start: calc(var(--axis) - 1.05rem);
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 50%;
+    background: var(--paper-raised);
+    isolation: isolate;
+  }
+  .tl-day::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0.2rem;
+    border-radius: 48% 52% 45% 55%;
+    background: var(--band);
+    translate: 2px 2px;
+  }
+  .tl-day::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    background: var(--graphite);
+    mask: var(--shape-ring) center / 100% 100% no-repeat;
+    -webkit-mask: var(--shape-ring) center / 100% 100% no-repeat;
+  }
+  .tl-day-num {
+    font-family: var(--font-slab);
+    font-size: 0.82rem;
+    line-height: 1;
+    color: var(--graphite);
+  }
+  .tl-dot {
+    position: absolute;
+    top: 1.5rem;
+    inset-inline-start: calc(var(--axis) - 0.3rem);
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 48% 52% 45% 55%;
+    background: var(--graphite);
+    box-shadow: 0 0 0 3px var(--paper);
+  }
+
+  .tl-date {
+    color: var(--graphite-dim);
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .tl-title {
+    display: inline;
+    color: var(--graphite);
+    font-size: clamp(1.12rem, 1.04rem + 0.35vw, 1.25rem);
+    line-height: 1.55;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .tl-title:hover {
+    background-image: var(--link-line);
+    background-repeat: repeat-x;
+    background-position: 0 100%;
+    background-size: 60px 6px;
+  }
+  .tl-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.6rem;
+    margin-top: 0.55rem;
+  }
+
+  @media (max-width: 40rem) {
+    .timeline {
+      --axis: 0.95rem;
+      --indent: 2.75rem;
+    }
+    .tl-year-head {
+      font-size: 1.4rem;
+    }
   }
 </style>
