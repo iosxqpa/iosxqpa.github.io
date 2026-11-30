@@ -176,13 +176,15 @@ const ogImage = ogImageUrl
 
     <ShareLinks />
 
-    <div data-pagefind-ignore>
-      <PostEnd {post} />
-    </div>
 
     <RelatedPosts {post} {series} {related} />
 
     <AdjacentPostNav {prevPost} {nextPost} />
+
+    <!-- 评论区放在最后：先给出接着读、上一篇 / 下一篇，再是评论 -->
+    <div data-pagefind-ignore>
+      <PostEnd {post} />
+    </div>
   </main>
   <Footer />
 </PostLayout>

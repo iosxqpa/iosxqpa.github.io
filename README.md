@@ -98,6 +98,15 @@ YAML 头：
 
 代码上：文章语言和网址在 `src/utils/postLang.ts`、`src/utils/getPostPaths.ts`；英文页面在 `src/pages/[lang]/`，每个文件只是引用对应的中文页面、按语言生成路径（`src/utils/staticPaths.ts`），页面本身两种语言共用。要再加一种语言：在 `postLang.ts` 的 `EXTRA_LANGS`、`astro.config.ts` 的 `i18n.locales` 里加上，再在 `src/i18n/lang/` 放一份界面文字。
 
+## 评论
+
+文章最下面（上一篇 / 下一篇后面）是评论区，用 [Giscus](https://giscus.app)：评论存在本仓库的 GitHub Discussions 里，读者用 GitHub 账号登录后留言；一篇文章按网址（pathname）对应一条讨论，第一条评论发出时自动建。
+
+- 参数都在 `src/data/giscus.ts`：仓库、仓库 ID、分类、分类 ID、对应方式、评论框在上还是在下。界面语言按页面走（中文页 `zh-CN`，英文页 `en`）
+- 换分类：在 Discussions 里建好新分类，到 giscus.app 填上本仓库、选这个分类，把它生成的 `data-category`、`data-category-id` 两个值抄进 `giscus.ts` 的 `category`、`categoryId`。已有的评论还在旧分类的讨论里，不会自动搬过去
+- 亮暗跟着站点切换（`src/components/Comments.astro` 用 postMessage 通知 giscus 换主题）。主题是 `public/giscus-light.css`、`public/giscus-dark.css`（纸色、石墨字、铅笔框），颜色抄自 `theme.css`，改 `theme.css` 时一起改。giscus 只认公网地址，所以这两个文件只在正式网址 `https://iosxqpa.github.io/` 上用，本地预览时是 giscus 自带的 light / dark
+- 页面组件在 `src/custom/PostEnd.astro`；某些文章不要评论的话，在那里按 `post` 判断
+
 ## 画风
 
 规则来自视频账号的画风规范（铅笔说明书）：

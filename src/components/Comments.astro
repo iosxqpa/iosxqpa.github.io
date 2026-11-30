@@ -1,0 +1,121 @@
+---
+/**
+ * 文章底部的评论区：Giscus（评论存在 GitHub Discussions，参数在 src/data/giscus.ts）。
+ * iframe 由下面的脚本按当前亮暗插入；站点切换亮暗时用 postMessage 让 giscus 换主题。
+ */
+import { GISCUS } from "@/data/giscus";
+import { useTranslations } from "@/i18n";
+import config from "@/config";
+
+const locale = Astro.currentLocale ?? config.site.lang;
+const t = useTranslations(locale);
+// giscus 的界面语言：中文页 zh-CN，英文页 en
+const giscusLang = locale === "en" ? "en" : "zh-CN";
+---
+
+<section class="comments" aria-labelledby="comments-title" data-pagefind-ignore>
+  <h2 id="comments-title" class="comments-title hand">
+    <span class="band tone-3">{t.post.comments}</span>
+  </h2>
+  <p class="comments-note">{t.post.commentsNote}</p>
+  <div
+    class="giscus"
+    data-giscus-mount
+    data-lang={giscusLang}
+    data-config={JSON.stringify(GISCUS)}
+  >
+  </div>
+</section>
+
+<style>
+  .comments {
+    margin-top: 3rem;
+  }
+  .comments-title {
+    font-size: 1.35rem;
+    line-height: 1.4;
+  }
+  .comments-title .band::before {
+    inset: 0.42em -0.4em 0.02em -0.2em;
+  }
+  .comments-note {
+    margin-top: 0.4rem;
+    margin-bottom: 1.2rem;
+    color: var(--graphite-dim);
+    font-size: 0.88rem;
+  }
+  .giscus {
+    min-height: 10rem;
+  }
+</style>
+
+<script>
+  type GiscusConfig = {
+    repo: string;
+    repoId: string;
+    category: string;
+    categoryId: string;
+    mapping: string;
+    strict: string;
+    reactionsEnabled: string;
+    inputPosition: string;
+    siteHost: string;
+    themes: { light: string; dark: string };
+  };
+
+  const ORIGIN = "https://giscus.app";
+
+  function currentTheme(cfg: GiscusConfig): string {
+    const dark = document.documentElement.dataset.theme === "dark";
+    // 自定义主题只在正式网址上用，本地预览用 giscus 自带的
+    if (location.hostname === cfg.siteHost) {
+      return dark ? cfg.themes.dark : cfg.themes.light;
+    }
+    return dark ? "dark" : "light";
+  }
+
+  let config: GiscusConfig | null = null;
+
+  function mount() {
+    const box = document.querySelector<HTMLElement>("[data-giscus-mount]");
+    if (!box || box.dataset.mounted) return;
+    box.dataset.mounted = "1";
+    config = JSON.parse(box.dataset.config ?? "{}") as GiscusConfig;
+
+    const s = document.createElement("script");
+    s.src = `${ORIGIN}/client.js`;
+    s.async = true;
+    s.crossOrigin = "anonymous";
+    const attrs: Record<string, string> = {
+      "data-repo": config.repo,
+      "data-repo-id": config.repoId,
+      "data-category": config.category,
+      "data-category-id": config.categoryId,
+      "data-mapping": config.mapping,
+      "data-strict": config.strict,
+      "data-reactions-enabled": config.reactionsEnabled,
+      "data-emit-metadata": "0",
+      "data-input-position": config.inputPosition,
+      "data-theme": currentTheme(config),
+      "data-lang": box.dataset.lang ?? "zh-CN",
+      "data-loading": "lazy",
+    };
+    for (const [k, v] of Object.entries(attrs)) s.setAttribute(k, v);
+    box.appendChild(s);
+  }
+
+  // 站点切换亮暗（theme.ts 改 <html data-theme>）时，通知 giscus 的 iframe 换主题
+  new MutationObserver(() => {
+    const frame = document.querySelector<HTMLIFrameElement>("iframe.giscus-frame");
+    if (!frame?.contentWindow || !config) return;
+    frame.contentWindow.postMessage(
+      { giscus: { setConfig: { theme: currentTheme(config) } } },
+      ORIGIN
+    );
+  }).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme"],
+  });
+
+  document.addEventListener("astro:page-load", mount);
+</script>

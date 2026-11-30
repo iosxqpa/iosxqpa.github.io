@@ -33,6 +33,8 @@ export default {
     seriesNext: "合集里的下一篇 · 第 {{index}} 篇",
     relatedPosts: "标签相近的文章",
     sharedTags: "共同标签：",
+    comments: "评论",
+    commentsNote: "用 GitHub 账号登录就能留言，留言存在本站仓库的 Discussions 里。",
   },
   pagination: {
     prev: "上一页",

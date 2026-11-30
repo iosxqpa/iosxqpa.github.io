@@ -40,6 +40,9 @@ export interface UIStrings {
     relatedPosts: string;
     /** 推荐文章下面列出的共同标签前面的字 */
     sharedTags: string;
+    /** 评论区的标题和说明 */
+    comments: string;
+    commentsNote: string;
   };
   pagination: {
     prev: string;

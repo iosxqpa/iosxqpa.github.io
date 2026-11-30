@@ -1,0 +1,143 @@
+/*
+ * Giscus 评论区的亮色主题：纸色底、石墨字、铅笔框，和站点画风一致。
+ * 颜色照抄 src/styles/theme.css 的亮色（giscus 在 iframe 里，读不到站点的变量），改 theme.css 时这里一起改。
+ * 变量名沿用 giscus 自带主题（基于 GitHub Primer，MIT License, Copyright (c) 2018 GitHub Inc.），
+ * 代码高亮（prettylights）的颜色照搬 giscus 的 light 主题。
+ * 只在正式网址上加载（https://iosxqpa.github.io/giscus-light.css），见 src/data/giscus.ts。
+ */
+main {
+  color-scheme: light;
+  --color-prettylights-syntax-comment: #6e7781;
+  --color-prettylights-syntax-constant: #0550ae;
+  --color-prettylights-syntax-entity: #8250df;
+  --color-prettylights-syntax-storage-modifier-import: #24292f;
+  --color-prettylights-syntax-entity-tag: #116329;
+  --color-prettylights-syntax-keyword: #cf222e;
+  --color-prettylights-syntax-string: #0a3069;
+  --color-prettylights-syntax-variable: #953800;
+  --color-prettylights-syntax-brackethighlighter-unmatched: #82071e;
+  --color-prettylights-syntax-invalid-illegal-text: #f6f8fa;
+  --color-prettylights-syntax-invalid-illegal-bg: #82071e;
+  --color-prettylights-syntax-carriage-return-text: #f6f8fa;
+  --color-prettylights-syntax-carriage-return-bg: #cf222e;
+  --color-prettylights-syntax-string-regexp: #116329;
+  --color-prettylights-syntax-markup-list: #3b2300;
+  --color-prettylights-syntax-markup-heading: #0550ae;
+  --color-prettylights-syntax-markup-italic: #24292f;
+  --color-prettylights-syntax-markup-bold: #24292f;
+  --color-prettylights-syntax-markup-deleted-text: #82071e;
+  --color-prettylights-syntax-markup-deleted-bg: #ffebe9;
+  --color-prettylights-syntax-markup-inserted-text: #116329;
+  --color-prettylights-syntax-markup-inserted-bg: #dafbe1;
+  --color-prettylights-syntax-markup-changed-text: #953800;
+  --color-prettylights-syntax-markup-changed-bg: #ffd8b5;
+  --color-prettylights-syntax-markup-ignored-text: #eaeef2;
+  --color-prettylights-syntax-markup-ignored-bg: #0550ae;
+  --color-prettylights-syntax-meta-diff-range: #8250df;
+  --color-prettylights-syntax-brackethighlighter-angle: #57606a;
+  --color-prettylights-syntax-sublimelinter-gutter-mark: #8c959f;
+  --color-prettylights-syntax-constant-other-reference-link: #0a3069;
+  --color-btn-text: #2b2724;
+  --color-btn-bg: #fbf9f5;
+  --color-btn-border: #a39c94;
+  --color-btn-shadow: none;
+  --color-btn-inset-shadow: none;
+  --color-btn-hover-bg: #f3e2c4;
+  --color-btn-hover-border: #2b2724;
+  --color-btn-active-bg: #f3e2c4;
+  --color-btn-active-border: #2b2724;
+  --color-btn-selected-bg: #f3e2c4;
+  --color-btn-primary-text: #f2efe9;
+  --color-btn-primary-bg: #2b2724;
+  --color-btn-primary-border: #2b2724;
+  --color-btn-primary-shadow: none;
+  --color-btn-primary-inset-shadow: none;
+  --color-btn-primary-hover-bg: #6b635c;
+  --color-btn-primary-hover-border: #6b635c;
+  --color-btn-primary-selected-bg: #6b635c;
+  --color-btn-primary-selected-shadow: none;
+  --color-btn-primary-disabled-text: #f2efe9;
+  --color-btn-primary-disabled-bg: #a39c94;
+  --color-btn-primary-disabled-border: #a39c94;
+  --color-action-list-item-default-hover-bg: #f3e2c4;
+  --color-segmented-control-bg: #f2efe9;
+  --color-segmented-control-button-bg: #fbf9f5;
+  --color-segmented-control-button-selected-border: #a39c94;
+  --color-fg-default: #2b2724;
+  --color-fg-muted: #6b635c;
+  --color-fg-subtle: #6b635c;
+  --color-canvas-default: #fbf9f5;
+  --color-canvas-overlay: #fbf9f5;
+  --color-canvas-inset: #f2efe9;
+  --color-canvas-subtle: #f2efe9;
+  --color-border-default: #a39c94;
+  --color-border-muted: #a39c94;
+  --color-neutral-muted: #f3e2c4;
+  --color-accent-fg: #2b2724;
+  --color-accent-emphasis: #2b2724;
+  --color-accent-muted: #d5e2f1;
+  --color-accent-subtle: #d5e2f1;
+  --color-success-fg: #2b2724;
+  --color-attention-fg: #6b635c;
+  --color-attention-muted: #ffe2a0;
+  --color-attention-subtle: #ffe2a0;
+  --color-danger-fg: #c4513a;
+  --color-danger-muted: #c4513a;
+  --color-danger-subtle: #f2efe9;
+  --color-primer-shadow-inset: none;
+  --color-social-reaction-bg-hover: #d5e2f1;
+  --color-social-reaction-bg-reacted-hover: #d5e2f1;
+  font-family: system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Source Han Sans SC", "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+}
+
+main .pagination-loader-container {
+  background-image: url(https://github.com/images/modules/pulls/progressive-disclosure-line.svg);
+}
+main .gsc-loading-image {
+  background-image: url(https://github.githubassets.com/images/mona-loading-default.gif);
+}
+
+/* 铅笔框：边框用辅助线的颜色，略粗一点，圆角四个角不一样大，像手画的 */
+main .gsc-comment-box,
+main .gsc-comment > div:first-child {
+  border: 1.5px solid #a39c94;
+  border-radius: 4px 9px 5px 8px;
+}
+main .gsc-comment-box-tabs {
+  background: #f2efe9;
+  border-bottom: 1.5px solid #a39c94;
+}
+main .gsc-comment-box-textarea,
+main .gsc-comment-box-preview {
+  background: #fbf9f5;
+  border-color: #a39c94;
+  border-radius: 3px 6px 4px 5px;
+}
+main .btn,
+main .gsc-direction-btn,
+main .gsc-reactions-button {
+  border-radius: 4px 7px 5px 6px;
+}
+main .gsc-comment-author-avatar img,
+main .gsc-reply-author-avatar img {
+  outline: 1.5px solid #a39c94;
+  outline-offset: 1px;
+}
+main .gsc-reactions-count,
+main .gsc-header {
+  color: #6b635c;
+}
+/* 链接：石墨色加下划线，不用 GitHub 的蓝；按钮样子的链接不加 */
+main a {
+  color: #2b2724;
+  text-decoration: underline;
+  text-decoration-color: #a39c94;
+  text-underline-offset: 3px;
+}
+main a.btn {
+  text-decoration: none;
+}
+main .btn-primary,
+main a.btn-primary {
+  color: #f2efe9;
+}

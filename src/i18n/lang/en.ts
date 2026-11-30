@@ -33,6 +33,8 @@ export default {
     seriesNext: "Next in this series · Part {{index}}",
     relatedPosts: "Posts with similar tags",
     sharedTags: "Shared tags:",
+    comments: "Comments",
+    commentsNote: "Sign in with GitHub to comment. Comments are stored in this site's GitHub Discussions.",
   },
   pagination: {
     prev: "Prev",
