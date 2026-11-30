@@ -41,7 +41,6 @@ export default {
   },
   home: {
     socialLinks: "在别处",
-    featured: "先读这篇",
     recentPosts: "最近写的",
     allPosts: "全部文章",
   },

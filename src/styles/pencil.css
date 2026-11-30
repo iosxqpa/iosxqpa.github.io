@@ -155,17 +155,6 @@ a.chip:hover::before {
   overflow: visible;
 }
 
-/* 星爆盖章（首页「先读这篇」） */
-.stamp {
-  display: inline-grid;
-  place-items: center;
-  rotate: -8deg;
-  line-height: 1;
-}
-.stamp > * {
-  grid-area: 1 / 1;
-}
-
 /* 小圆圈编号（合集里的第几篇）：纸片 + 铅笔圈 + 徽章字体的数字；.is-filled 时印上往右下错开的色片（--band） */
 .num-ring {
   position: relative;
