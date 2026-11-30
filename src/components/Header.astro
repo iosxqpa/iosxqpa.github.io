@@ -1,5 +1,7 @@
 ---
 import { getRelativeLocaleUrl } from "astro:i18n";
+import { Image } from "astro:assets";
+import avatar from "@/assets/avatar.jpg";
 import IconSunHigh from "@/assets/icons/IconSunHigh.svg";
 import IconSearch from "@/assets/icons/IconSearch.svg";
 import IconMoon from "@/assets/icons/IconMoon.svg";
@@ -21,6 +23,8 @@ const currentPath = stripLocale(
   locale
 );
 const section = currentPath.split("/").filter(Boolean)[0] ?? "";
+// 首页的头像和站名画在页面里（名片），导航栏左边就空着，不重复
+const isHome = section === "";
 
 // 导航只有四个短词和两个图标，手机上也排得下，不用折叠菜单
 const links = [
@@ -36,10 +40,27 @@ const links = [
 </a>
 
 <header class="app-layout site-header">
-  <div class="flex items-center justify-between gap-3 pt-6 pb-3 sm:pt-8">
+  <div
+    class:list={[
+      "flex items-center gap-3 pt-6 pb-3 sm:pt-8",
+      isHome ? "justify-end" : "justify-between",
+    ]}
+  >
+    {!isHome && (
     <a href={getRelativeLocaleUrl(locale, "")} class="site-title hand">
-      {site.title}
+      <Image
+        src={avatar}
+        alt=""
+        width={34}
+        height={34}
+        densities={[1, 2, 3]}
+        format="webp"
+        class="site-avatar"
+        loading="eager"
+      />
+      <span class="site-name">{site.title}</span>
     </a>
+    )}
     <nav aria-label="主导航">
       <ul class="flex items-center gap-0.5 sm:gap-2">
         {
@@ -105,10 +126,21 @@ const links = [
     top: 1rem;
   }
   .site-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.85rem);
     line-height: 1.2;
     letter-spacing: 0.02em;
     white-space: nowrap;
+  }
+  /* 站名前的小圆头像，外面一道淡铅笔线 */
+  .site-avatar {
+    flex: none;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1.5px var(--paper), 0 0 0 2.5px var(--guide);
   }
   .nav-link {
     display: block;
@@ -160,34 +192,41 @@ const links = [
   :global([data-theme="dark"]) .theme-icon-sun {
     display: block;
   }
-  /* 手机上四个词加两个图标要排进一行：收紧字距和图标宽度 */
+  /* 手机上头像、站名、四个词加两个图标要排进一行：收紧字距、图标宽度，头像小一点 */
   @media (max-width: 430px) {
+    .site-title {
+      gap: 0.35rem;
+      font-size: 1.35rem;
+    }
+    .site-avatar {
+      width: 1.75rem;
+      height: 1.75rem;
+    }
     .nav-link {
-      padding-inline: 0.28rem;
+      padding-inline: 0.22rem;
       font-size: 1.05rem;
     }
     .nav-icon {
-      width: 2.05rem;
+      width: 1.85rem;
     }
   }
-  @media (max-width: 360px) {
+  /* 再窄（小屏手机）：站名只留头像，字给读屏软件读 */
+  @media (max-width: 374px) {
+    .site-name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .site-avatar {
+      width: 2rem;
+      height: 2rem;
+    }
     .nav-link {
-      padding-inline: 0.18rem;
+      padding-inline: 0.2rem;
       font-size: 1rem;
-    }
-    .nav-icon {
-      width: 1.9rem;
-    }
-  }
-  @media (max-width: 340px) {
-    .site-title {
-      font-size: 1.3rem;
-    }
-    .nav-link {
-      padding-inline: 0.12rem;
-    }
-    .nav-icon {
-      width: 1.8rem;
     }
   }
 </style>

@@ -3,10 +3,11 @@
 艾欧饲的博客：没有 Mac，在 Windows、Linux 上做 iOS 开发的笔记。地址：https://iosxqpa.github.io/
 
 - 显示的名字「艾欧饲」、网址、作者在 `astro-paper.config.ts`；账号和网址里的 id 是 iosxqpa
-- 首页是一张名片（`src/pages/index.astro`），电脑上一屏看完：大标题「没有 Mac，也做 iOS 开发」、一段介绍和铅笔小画（站名只在导航栏，网页标题还是站名），下面按组列链接（视频、iOS 开发工具），左边手写组名，右边每行「名字 —— 一句说明 →」。首页不列文章，文章从导航栏的「文章」（`/blog/`）进，RSS 在页脚
+- 首页是一张名片（`src/pages/index.astro`），电脑上一屏看完：头像和站名、大标题「没有 Mac，也做 iOS 开发」、一段介绍和铅笔小画（首页的导航栏不放头像和站名，别的页面导航栏左上角是头像加站名；网页标题还是站名），下面按组列链接（视频、iOS 开发工具），左边手写组名，右边每行「名字 —— 一句说明 →」。首页不列文章，文章从导航栏的「文章」（`/blog/`）进，RSS 在页脚
 - 发视频的平台（B 站、YouTube）在 `src/data/channels.ts`：首页「视频」那一组和页脚的图标都从这里取，图标是 `src/assets/icons/socials/` 里自己画的 SVG
 - 首页「iOS 开发工具」那一组在 `src/data/tools.ts`；写了 `github` 的工具名字后面多一个 GitHub 小链接
 - 页脚只有版权和 RSS、B 站、YouTube、GitHub 四个图标
+- 头像 `src/assets/avatar.jpg`：从作者给的 1200×1200 原图里裁出以人物为中心的正方形（x 400–900、y 440–940，右上的竖排字不要），页面上由 Astro 的 `<Image>` 按用到的尺寸输出 webp。用在两处：首页名片（大圆头像，外面一圈铅笔圆）和其他页面导航栏站名前的小圆头像
 - 访问统计用 [Umami Cloud](https://umami.is/)（不用 cookie），脚本和 Website ID 在 `src/custom/Head.astro`；只在 `pnpm build` 出来的页面里加载，`pnpm dev` 不加载，只统计 iosxqpa.github.io 上的访问（本地 preview 不算）。要关掉，删掉那个文件里的 `<script>`
 
 基于 [AstroPaper](https://github.com/satnaing/astro-paper)（MIT，许可证见 `LICENSE`）改的：功能沿用它的（搜索、标签、归档（画成一条时间线）、文章旁的大纲、亮暗切换、RSS、sitemap），外观换成我们视频的「铅笔说明书」画风。推到 `main` 后由 GitHub Actions 构建、发布到 GitHub Pages（`.github/workflows/deploy.yml`）。

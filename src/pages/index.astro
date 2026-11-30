@@ -1,10 +1,13 @@
 ---
 /**
- * 首页是一张名片：上面大标题「没有 Mac，也做 iOS 开发」和一段介绍，旁边那张铅笔小画（站名在导航栏左上角，不重复写）；
+ * 首页是一张名片：头像、站名、大标题「没有 Mac，也做 iOS 开发」和一段介绍，旁边那张铅笔小画
+ * （首页的导航栏不放头像和站名，见 Header.astro）；
  * 下面按组列链接（视频、iOS 开发工具），左边手写组名，右边每行「名字 —— 一句说明 →」。
  * 链接的内容在 src/data/channels.ts、src/data/tools.ts。文章在导航栏的「文章」（/blog/），RSS 在页脚。
  */
 import { getRelativeLocaleUrl } from "astro:i18n";
+import { Image } from "astro:assets";
+import avatar from "@/assets/avatar.jpg";
 import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
@@ -57,9 +60,25 @@ const groups: { name: string; tone: number; rows: Row[] }[] = [
   >
     <section class="hero" aria-label="介绍">
       <div class="hero-text">
-        <h1 class="hero-title hand">
-          <span class="band tone-0">没有 Mac，</span><br />也做 iOS 开发
-        </h1>
+        <div class="hero-head">
+          <span class="hero-avatar">
+            <Image
+              src={avatar}
+              alt={`${config.site.title}的头像`}
+              width={112}
+              height={112}
+              densities={[1, 2, 3]}
+              format="webp"
+              loading="eager"
+            />
+          </span>
+          <div>
+            <p class="hero-name hand">{config.site.title}</p>
+            <h1 class="hero-title hand">
+              <span class="band tone-0">没有 Mac，</span><br />也做 iOS 开发
+            </h1>
+          </div>
+        </div>
         <p class="hero-desc">
           独立开发者。在 Windows、Linux 上编译、签名、侧载、上架 iOS
           App，踩过的坑拍成视频、写成文章。
@@ -122,13 +141,65 @@ const groups: { name: string; tone: number; rows: Row[] }[] = [
   }
   @media (min-width: 46rem) {
     .hero {
-      grid-template-columns: 1fr 17rem;
+      grid-template-columns: 1fr 14.5rem;
       gap: 2rem;
-      padding-top: 1.5rem;
+      padding-top: 2.6rem;
     }
   }
+  /* 头像在大标题左边：圆形，外面一圈手画的铅笔圆，右下错开一块淡紫色片（和右边小画里的手机屏幕同色） */
+  .hero-head {
+    display: flex;
+    align-items: center;
+    gap: 1.4rem;
+  }
+  .hero-avatar {
+    position: relative;
+    isolation: isolate;
+    flex: none;
+    width: 6rem;
+    height: 6rem;
+  }
+  .hero-avatar::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--phone-screen);
+    translate: 6px 6px;
+  }
+  .hero-avatar::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+    background: var(--graphite);
+    mask: var(--shape-ring) center / 100% 100% no-repeat;
+    -webkit-mask: var(--shape-ring) center / 100% 100% no-repeat;
+    pointer-events: none;
+  }
+  .hero-avatar :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+  }
+  @media (max-width: 40rem) {
+    .hero-head {
+      gap: 1.1rem;
+    }
+    .hero-avatar {
+      width: 5rem;
+      height: 5rem;
+    }
+  }
+  .hero-name {
+    color: var(--graphite);
+    font-size: 1.3rem;
+    line-height: 1.4;
+    letter-spacing: 0.06em;
+  }
   .hero-title {
-    font-size: clamp(2.1rem, 1.6rem + 2vw, 2.9rem);
+    font-size: clamp(2.1rem, 1.6rem + 2vw, 2.7rem);
     line-height: 1.35;
     letter-spacing: 0.02em;
   }
@@ -142,7 +213,7 @@ const groups: { name: string; tone: number; rows: Row[] }[] = [
     line-height: 1.85;
   }
   .hero-art {
-    max-width: 17rem;
+    max-width: 14.5rem;
   }
   @media (max-width: 45.99rem) {
     .hero-art {
@@ -154,8 +225,8 @@ const groups: { name: string; tone: number; rows: Row[] }[] = [
   /* ---- 下面：分组的链接 ---- */
   .link-groups {
     display: grid;
-    gap: 1rem;
-    margin-top: 1.6rem;
+    gap: 1.4rem;
+    margin-top: 2.2rem;
   }
   /* 宽屏：左边一列手写组名，右边一列链接 */
   .link-group {
