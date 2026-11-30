@@ -38,7 +38,27 @@ export default defineConfig({
         rehypeHeadingIds,
         // 二级标题前的编号徽章，要在标题 id 生成之后跑，id 不变
         rehypeStepHeadings,
-        rehypeCallouts,
+        // 提示框：> [!NOTE] 之类，标题换成中文，不要图标（标签是手写的字），样式在 article.css
+        [
+          rehypeCallouts,
+          {
+            theme: "github",
+            showIndicator: false,
+            callouts: {
+              note: { title: "注意" },
+              tip: { title: "提示" },
+              important: { title: "重要" },
+              warning: { title: "警告" },
+              caution: { title: "危险" },
+            },
+            aliases: {
+              note: ["info"],
+              tip: ["hint"],
+              warning: ["attention"],
+              caution: ["danger", "error"],
+            },
+          },
+        ],
         rehypeTableWrapper,
       ],
     }),

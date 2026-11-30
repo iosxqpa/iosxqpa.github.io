@@ -2,7 +2,6 @@
 @import "./theme.css";
 @import "./pencil.css";
 @import "./article.css";
-@import "rehype-callouts/theme/obsidian";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 

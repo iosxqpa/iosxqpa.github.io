@@ -352,3 +352,129 @@ mark,
   padding: 0 0.1em;
   border-radius: 2px;
 }
+
+/* ---- 提示框（> [!NOTE] 之类，rehype-callouts 生成）：贴在纸上的一张便签 ----
+ * 纸片底色带一点这一类的颜色，右下错开一块浅纸色，手画边框，稍微歪一点像贴上去的；
+ * 左上角一小块手写标签压在边框上（平涂色片 + 铅笔框）。
+ * 颜色：注意 天蓝、提示 薄荷、重要 淡紫、警告 沙底 + 盖章黄标签；砖红只给「危险」。
+ */
+.article .callout {
+  --note-tint: var(--band-0);
+  --note-label: var(--band-0);
+  --note-label-text: var(--graphite);
+  --sketch: var(--guide);
+  position: relative;
+  isolation: isolate;
+  margin-block: 2.1em 1.6em;
+  padding: 0.95em 1.2em 1em;
+  background: color-mix(in srgb, var(--note-tint) 32%, var(--paper-raised));
+  box-shadow: 4px 5px 0 var(--paper-shadow);
+  rotate: -0.2deg;
+}
+.article .callout::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  pointer-events: none;
+  background: var(--sketch);
+  mask: var(--shape-box) center / 100% 100% no-repeat;
+  -webkit-mask: var(--shape-box) center / 100% 100% no-repeat;
+}
+.article .callout[data-callout="tip"] {
+  --note-tint: var(--band-1);
+  --note-label: var(--band-1);
+}
+.article .callout[data-callout="important"] {
+  --note-tint: var(--band-2);
+  --note-label: var(--band-2);
+}
+.article .callout[data-callout="warning"] {
+  --note-tint: var(--band-3);
+  --note-label: var(--stamp);
+  --note-label-text: var(--badge-num);
+}
+.article .callout[data-callout="caution"] {
+  --note-tint: var(--brick);
+  --note-label: var(--brick);
+  --note-label-text: var(--paper-raised);
+  --sketch: var(--brick);
+  background: color-mix(in srgb, var(--brick) 9%, var(--paper-raised));
+}
+
+/* 标签：在文档流里，用负的上边距提到边框上 */
+.article .callout-title {
+  position: relative;
+  z-index: 1; /* 压在便签的边框线上面 */
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  width: fit-content;
+  max-width: 100%;
+  margin: -1.95em 0 0.55em -0.35em;
+  padding: 0.05em 0.65em 0.1em;
+  color: var(--note-label-text);
+  font-family: var(--font-hand);
+  font-weight: 400;
+  font-synthesis: none;
+  font-size: 1.02rem;
+  line-height: 1.5;
+  list-style: none;
+  rotate: -1.2deg;
+}
+.article .callout-title::-webkit-details-marker {
+  display: none;
+}
+.article .callout-title::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--note-label);
+  border-radius: 3px 5px 4px 6px;
+  translate: 2px 2px;
+}
+.article .callout-title::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  background: var(--graphite);
+  opacity: 0.6;
+  mask: var(--shape-box) center / 100% 100% no-repeat;
+  -webkit-mask: var(--shape-box) center / 100% 100% no-repeat;
+}
+.article .callout-title-text {
+  font-weight: 400;
+}
+.article .callout-content {
+  overflow-x: auto;
+  line-height: 1.8;
+}
+.article .callout-content > * + * {
+  margin-top: 0.8em;
+}
+
+/* 能折叠的（> [!NOTE]- 标题）：标签就是开关，旁边一个小箭头 */
+.article .callout[data-collapsible="true"] > .callout-title {
+  cursor: pointer;
+}
+.article .callout[data-collapsible="true"]:not([open]) {
+  padding-bottom: 0.45em;
+}
+.article .callout[data-collapsible="true"]:not([open]) > .callout-title {
+  margin-bottom: 0;
+}
+.article .callout-fold-icon {
+  display: flex;
+  align-items: center;
+}
+.article .callout-fold-icon svg {
+  width: 0.9em;
+  height: 0.9em;
+  rotate: -90deg;
+  transition: rotate 0.12s ease;
+}
+.article .callout[open] > .callout-title .callout-fold-icon svg {
+  rotate: 0deg;
+}
