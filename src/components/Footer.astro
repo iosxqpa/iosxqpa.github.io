@@ -4,7 +4,6 @@ import IconRss from "@/assets/icons/IconRss.svg";
 import Socials from "./Socials.astro";
 import { getAssetPath } from "@/utils/withBase";
 import config from "@/config";
-import { TOOLS } from "@/data/tools";
 
 type Props = {
   noMarginTop?: boolean;
@@ -21,20 +20,6 @@ const currentYear = new Date().getFullYear();
 >
   <span class="pencil-rule" style="--rule-color: var(--guide)" aria-hidden="true"
   ></span>
-  <p class="footer-tools text-muted-foreground text-sm">
-    工具：{TOOLS.map((tool, i) => (
-      <>
-        {i > 0 && " · "}
-        <a class="pencil-link" href={tool.url} target="_blank" rel="noopener">{tool.name}</a>
-        {/* 有源码仓库的，名字后面跟一个「GitHub」 */}
-        {tool.github && (
-          <>
-            （<a class="pencil-link" href={tool.github} target="_blank" rel="noopener">GitHub</a>）
-          </>
-        )}
-      </>
-    ))}
-  </p>
   <div
     class="flex flex-col items-center justify-between gap-2 py-6 text-sm sm:flex-row"
   >
@@ -61,14 +46,6 @@ const currentYear = new Date().getFullYear();
 <style>
   .site-footer {
     padding-top: 3rem;
-  }
-  .footer-tools {
-    padding-top: 1.5rem;
-    text-align: center;
-    line-height: 2;
-  }
-  .footer-tools a {
-    white-space: nowrap;
   }
   .footer-icon {
     display: grid;

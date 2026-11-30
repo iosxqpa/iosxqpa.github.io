@@ -1,46 +1,50 @@
 ---
 /**
- * 首页 = 艾欧饲的个人主页：一句话介绍 + 铅笔小画，然后按说明书的步骤排三节：
- * ① 看视频（src/data/channels.ts）② 最近写的（文章列表在 /blog/）③ 用到的工具（src/data/tools.ts）。
+ * 首页是一张名片：上面大标题「没有 Mac，也做 iOS 开发」和一段介绍，旁边那张铅笔小画（站名在导航栏左上角，不重复写）；
+ * 下面按组列链接（视频、iOS 开发工具），左边手写组名，右边每行「名字 —— 一句说明 →」。
+ * 链接的内容在 src/data/channels.ts、src/data/tools.ts。文章在导航栏的「文章」（/blog/），RSS 在页脚。
  */
-import { getCollection } from "astro:content";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
-import Card from "@/components/Card.astro";
 import HeroSketch from "@/components/HeroSketch.astro";
-import { getSortedPosts } from "@/utils/getSortedPosts";
-import { getAssetPath } from "@/utils/withBase";
-import { stepBadgeSvg } from "@/utils/stepBadge";
-import { useTranslations } from "@/i18n";
 import config from "@/config";
 import { TOOLS } from "@/data/tools";
 import { CHANNELS } from "@/data/channels";
 
-// 首页最多放几篇文章，更多的去 /blog/
-const HOME_POSTS = 4;
-
 const locale = Astro.currentLocale ?? config.site.lang;
-const t = useTranslations(locale);
-
-// 先读这篇（featured）排在前面，再按时间
-const sortedPosts = getSortedPosts(await getCollection("posts"));
-const homePosts = [
-  ...sortedPosts.filter(({ data }) => data.featured),
-  ...sortedPosts.filter(({ data }) => !data.featured),
-].slice(0, HOME_POSTS);
 const homePath = getRelativeLocaleUrl(locale, "");
-const blogUrl = getRelativeLocaleUrl(locale, "blog");
 
-const icons = import.meta.glob<{
-  default: (_props: Record<string, unknown>) => unknown;
-}>("/src/assets/icons/socials/*.svg", { eager: true });
-const channels = CHANNELS.map(c => ({
-  ...c,
-  Icon: icons[`/src/assets/icons/socials/${c.icon}.svg`]?.default,
-}));
+type Row = {
+  name: string;
+  desc: string;
+  url: string;
+  /** 站外链接在新标签页打开 */
+  external?: boolean;
+  /** 名字旁边的小链接（KXBuild 的 GitHub） */
+  extra?: { label: string; url: string };
+};
+
+const groups: { name: string; tone: number; rows: Row[] }[] = [
+  {
+    name: "视频",
+    tone: 0,
+    rows: CHANNELS.map(c => ({ name: c.name, desc: c.desc, url: c.url, external: true })),
+  },
+  {
+    name: "iOS 开发工具",
+    tone: 1,
+    rows: TOOLS.map(tool => ({
+      name: tool.name,
+      desc: tool.desc,
+      url: tool.url,
+      external: true,
+      extra: tool.github ? { label: "GitHub", url: tool.github } : undefined,
+    })),
+  },
+];
 ---
 
 <Layout>
@@ -51,22 +55,14 @@ const channels = CHANNELS.map(c => ({
     data-home-path={homePath}
     class="app-layout"
   >
-    <section id="hero" class="hero">
+    <section class="hero" aria-label="介绍">
       <div class="hero-text">
         <h1 class="hero-title hand">
-          <span class="band tone-0">{config.site.title}</span>
+          <span class="band tone-0">没有 Mac，</span><br />也做 iOS 开发
         </h1>
-        <p class="hero-tagline hand">没有 Mac，也做 iOS 开发</p>
         <p class="hero-desc">
-          独立开发者，手边没有 Mac。编译、签名、侧载、上架，在 Windows、Linux
-          上能做到哪一步、卡在哪、怎么查、怎么改，拍成视频，也写成文章，一期一件事。
-        </p>
-        <p class="hero-links">
-          <a class="pencil-link" href="#videos">看视频</a>
-          <span aria-hidden="true">·</span>
-          <a class="pencil-link" href={blogUrl}>{t.home.allPosts}</a>
-          <span aria-hidden="true">·</span>
-          <a class="pencil-link" href={getAssetPath("rss.xml")}>RSS 订阅</a>
+          独立开发者。在 Windows、Linux 上编译、签名、侧载、上架 iOS
+          App，踩过的坑拍成视频、写成文章。
         </p>
       </div>
       <div class="hero-art">
@@ -74,272 +70,216 @@ const channels = CHANNELS.map(c => ({
       </div>
     </section>
 
-    <section id="videos" class="home-section">
-      <h2 class="section-title hand">
-        <span class="step-badge" aria-hidden="true" set:html={stepBadgeSvg(1)} />
-        <span class="band tone-0">看视频</span>
-      </h2>
-      <p class="section-desc">每期讲一件事：先看原速操作，再停下来一步一步拆开讲。</p>
-      <ul class="channel-list">
-        {
-          channels.map(({ url, name, desc, tone, Icon }) => (
-            <li>
-              <a class="channel-card paper-note" href={url} target="_blank" rel="noopener">
-                <span class="channel-icon" style={`--tile: ${tone}`} aria-hidden="true">
-                  {Icon && <Icon />}
-                </span>
-                <span class="channel-body">
-                  <span class="channel-name hand">{name}</span>
-                  <span class="channel-desc">{desc}</span>
-                  <span class="channel-go hand">
-                    去看
-                    <IconArrowRight class="inline-block size-4" aria-hidden="true" />
-                  </span>
-                </span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </section>
-
-    {
-      homePosts.length > 0 && (
-        <section id="recent-posts" class="home-section">
-          <h2 class="section-title hand">
-            <span class="step-badge" aria-hidden="true" set:html={stepBadgeSvg(2)} />
-            <span class="band tone-1">{t.home.recentPosts}</span>
-          </h2>
-          <ul>
-            {homePosts.map(data => (
-              <Card
-                variant="h3"
-                compact
-                showTags={false}
-                label={data.data.featured ? t.home.featured : undefined}
-                {...data}
-              />
-            ))}
-          </ul>
-          <div class="mt-2">
-            <a class="hand pencil-link text-lg" href={blogUrl}>
-              {t.home.allPosts}
-              <IconArrowRight class="inline-block size-5" aria-hidden="true" />
-            </a>
-          </div>
-        </section>
-      )
-    }
-
-    <section id="tools" class="home-section">
-      <h2 class="section-title hand">
-        <span
-          class="step-badge"
-          aria-hidden="true"
-          set:html={stepBadgeSvg(homePosts.length > 0 ? 3 : 2)}
-        />
-        <span class="band tone-2">用到的工具</span>
-      </h2>
-      <p class="section-desc">视频和文章里用到的工具。</p>
-      <ul class="tool-list">
-        {TOOLS.map(tool => (
-          <li>
-            <a class="pencil-link tool-name hand" href={tool.url} target="_blank" rel="noopener">{tool.name}</a>
-            {tool.github && (
-              <a class="tool-source" href={tool.github} target="_blank" rel="noopener">
-                {`${tool.name} GitHub`}
-              </a>
-            )}
-            <p class="tool-desc">{tool.desc}</p>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <div class="link-groups">
+      {
+        groups.map(group => (
+          <section class="link-group" aria-labelledby={`group-${group.tone}`}>
+            <h2 id={`group-${group.tone}`} class="group-name hand">
+              <span class:list={["band", `tone-${group.tone}`]}>{group.name}</span>
+            </h2>
+            <ul class="link-rows">
+              {group.rows.map(row => (
+                <li class="link-row">
+                  <a
+                    class="row-link hand"
+                    href={row.url}
+                    {...(row.external ? { target: "_blank", rel: "noopener" } : {})}
+                  >
+                    {row.name}
+                  </a>
+                  {row.extra && (
+                    <a
+                      class="row-extra"
+                      href={row.extra.url}
+                      target="_blank"
+                      rel="noopener"
+                      aria-label={`${row.name} 的 ${row.extra.label}`}
+                    >
+                      {row.extra.label}
+                    </a>
+                  )}
+                  <span class="row-dash" aria-hidden="true">——</span>
+                  <span class="row-desc">{row.desc}</span>
+                  <IconArrowRight class="row-arrow" aria-hidden="true" />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
   </main>
   <Footer />
 </Layout>
 
 <style>
+  /* ---- 上面：名字、一句话、介绍，右边铅笔小画 ---- */
   .hero {
     display: grid;
-    gap: 1.5rem;
+    gap: 1.2rem;
     align-items: center;
-    padding-top: 2.5rem;
-    padding-bottom: 1rem;
+    padding-top: 1.8rem;
   }
   @media (min-width: 46rem) {
     .hero {
-      grid-template-columns: 1fr 20rem;
+      grid-template-columns: 1fr 17rem;
       gap: 2rem;
-      padding-top: 3.5rem;
+      padding-top: 1.5rem;
     }
   }
   .hero-title {
-    font-size: clamp(2.4rem, 1.8rem + 2.4vw, 3.3rem);
-    line-height: 1.25;
-    letter-spacing: 0.04em;
+    font-size: clamp(2.1rem, 1.6rem + 2vw, 2.9rem);
+    line-height: 1.35;
+    letter-spacing: 0.02em;
   }
   .hero-title .band::before {
     inset: 0.42em -0.3em 0.02em -0.08em;
   }
-  .hero-tagline {
-    margin-top: 0.6rem;
-    font-size: clamp(1.3rem, 1.15rem + 0.6vw, 1.55rem);
-    line-height: 1.45;
-  }
   .hero-desc {
-    margin-top: 0.8rem;
-    max-width: 30em;
+    margin-top: 0.9rem;
+    max-width: 26em;
     color: var(--graphite-dim);
     line-height: 1.85;
   }
-  .hero-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-    margin-top: 1rem;
-    font-family: var(--font-hand);
-    font-size: 1.08rem;
-    color: var(--graphite-dim);
-  }
-  .hero-links a {
-    color: var(--graphite);
-  }
   .hero-art {
-    max-width: 24rem;
+    max-width: 17rem;
   }
   @media (max-width: 45.99rem) {
     .hero-art {
-      max-width: 17rem;
+      max-width: 15rem;
       margin-inline: auto;
     }
   }
-  .home-section {
-    padding-top: 2.5rem;
-    scroll-margin-top: 1rem;
+
+  /* ---- 下面：分组的链接 ---- */
+  .link-groups {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.6rem;
   }
-  .section-title {
-    display: flex;
-    align-items: center;
-    gap: 0.55em;
-    font-size: 1.45rem;
-    line-height: 1.4;
+  /* 宽屏：左边一列手写组名，右边一列链接 */
+  .link-group {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 1rem;
+    align-items: start;
   }
-  .section-title .step-badge {
-    width: 1.7em;
-    height: 1.7em;
+  .group-name {
+    padding-top: 0.55rem;
+    font-size: 1.15rem;
+    line-height: 1.5;
   }
-  .section-title .band::before {
-    inset: 0.3em -0.45em 0 -0.4em;
-  }
-  .section-desc {
-    margin-top: 0.5rem;
-    color: var(--graphite-dim);
-    font-size: 0.95rem;
+  .group-name .band::before {
+    inset: 0.5em -0.35em 0.05em -0.2em;
   }
 
-  /* 视频：两张压在纸上的小纸片，左边一块色片上的平台图标 */
-  .channel-list {
-    display: grid;
-    gap: 1.4rem;
-    margin-top: 1.3rem;
+  /* 每行一个链接，行间一道淡铅笔线；整行都能点（名字的链接撑满整行），旁边的小链接压在上面。
+     名字不折行，说明太长时在自己那一格里折行 */
+  .link-rows {
+    list-style: none;
   }
-  @media (min-width: 40rem) {
-    .channel-list {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-  .channel-list li {
-    display: flex;
-  }
-  .channel-card {
-    display: flex;
-    flex: 1;
-    gap: 1rem;
-    align-items: flex-start;
-    padding: 1rem 1.1rem 1.05rem;
-    color: var(--graphite);
-    transition: translate 0.15s ease, box-shadow 0.15s ease;
-  }
-  .channel-card:hover {
-    --sketch: var(--graphite);
-    translate: 2px 2px;
-    box-shadow: 3px 4px 0 var(--paper-shadow);
-  }
-  .channel-icon {
+  .link-row {
     position: relative;
-    isolation: isolate;
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 3rem;
-    height: 3rem;
-    color: var(--graphite);
+    display: flex;
+    align-items: baseline;
+    column-gap: 0.6rem;
+    padding: 0.5rem 2rem 0.5rem 0.4rem;
+    transition: background-color 0.15s;
   }
-  .channel-icon::before {
+  .link-row + .link-row::before {
     content: "";
     position: absolute;
-    z-index: -1;
-    inset: 0.35rem 0.2rem 0.25rem 0.35rem;
-    border-radius: 7px 9px 8px 10px;
-    background: var(--tile);
-    translate: 3px 3px;
+    top: -5px;
+    inset-inline: 0;
+    height: 10px;
+    background: var(--guide);
+    opacity: 0.6;
+    mask: var(--shape-rule) center / 100% 100% no-repeat;
+    -webkit-mask: var(--shape-rule) center / 100% 100% no-repeat;
   }
-  .channel-icon :global(svg) {
-    width: 2.2rem;
-    height: 2.2rem;
-    stroke-width: 1.6;
+  .link-row:hover {
+    background: color-mix(in srgb, var(--band-0) 45%, transparent);
   }
-  .channel-body {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    min-width: 0;
+  .row-link,
+  .row-extra,
+  .row-dash {
+    flex: none;
   }
-  .channel-name {
-    font-size: 1.3rem;
-    line-height: 1.3;
-  }
-  .channel-desc {
-    color: var(--graphite-dim);
-    font-size: 0.9rem;
+  .row-link {
+    color: var(--graphite);
+    font-size: 1.12rem;
     line-height: 1.6;
   }
-  .channel-go {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    margin-top: 0.3rem;
-    font-size: 1rem;
+  .row-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
   }
-
-  .tool-list {
-    display: grid;
-    gap: 1.1rem;
-    margin-top: 1.2rem;
+  .row-link:focus-visible {
+    outline: none;
   }
-  .tool-name {
-    font-size: 1.15rem;
-    color: var(--graphite);
+  .row-link:focus-visible::after {
+    outline: 2px dashed var(--graphite);
+    outline-offset: -2px;
   }
-  /* 源码链接：工具名旁边一个小一号的链接 */
-  .tool-source {
-    margin-inline-start: 0.8rem;
+  .row-extra {
+    position: relative;
+    z-index: 1;
     color: var(--graphite-dim);
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     background-image: var(--link-line);
     background-repeat: repeat-x;
     background-position: 0 100%;
     background-size: 60px 6px;
-    padding-bottom: 0.12em;
+    padding-bottom: 0.1em;
   }
-  .tool-source:hover {
+  .row-extra:hover {
     color: var(--graphite);
   }
-  .tool-desc {
-    margin-top: 0.2rem;
+  .row-dash {
+    color: var(--guide);
+    letter-spacing: -0.1em;
+  }
+  .row-desc {
+    min-width: 0;
     color: var(--graphite-dim);
-    font-size: 0.95rem;
+    font-size: 0.93rem;
+    line-height: 1.6;
+  }
+  .row-arrow {
+    position: absolute;
+    top: 50%;
+    inset-inline-end: 0.4rem;
+    width: 1.1rem;
+    height: 1.1rem;
+    translate: 0 -50%;
+    color: var(--graphite-dim);
+    transition: translate 0.15s ease;
+  }
+  .link-row:hover .row-arrow {
+    color: var(--graphite);
+    translate: 3px -50%;
+  }
+
+  /* 手机：组名放到每组上方，单列；说明换到名字下面一行，不要破折号 */
+  @media (max-width: 40rem) {
+    .link-group {
+      grid-template-columns: 1fr;
+      gap: 0.2rem;
+    }
+    .group-name {
+      padding-top: 0;
+    }
+    .link-row {
+      flex-wrap: wrap;
+    }
+    .row-dash {
+      display: none;
+    }
+    .row-desc {
+      flex-basis: 100%;
+      font-size: 0.9rem;
+    }
   }
 </style>
 

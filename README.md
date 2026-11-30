@@ -3,9 +3,10 @@
 艾欧饲的博客：没有 Mac，在 Windows、Linux 上做 iOS 开发的笔记。地址：https://iosxqpa.github.io/
 
 - 显示的名字「艾欧饲」、网址、作者在 `astro-paper.config.ts`；账号和网址里的 id 是 iosxqpa
-- 首页是艾欧饲的个人主页（`src/pages/index.astro`）：一句话介绍和铅笔小画，下面三节：① 看视频 ② 最近写的（最多 4 篇，全部文章在 `/blog/`）③ 用到的工具
-- 发视频的平台（B 站、YouTube）在 `src/data/channels.ts`：首页「看视频」的卡片和页脚的图标都从这里取，图标是 `src/assets/icons/socials/` 里自己画的 SVG
-- 「用到的工具」和页脚的工具链接在 `src/data/tools.ts`；写了 `github` 的工具名字后面多一个 GitHub 链接
+- 首页是一张名片（`src/pages/index.astro`），电脑上一屏看完：大标题「没有 Mac，也做 iOS 开发」、一段介绍和铅笔小画（站名只在导航栏，网页标题还是站名），下面按组列链接（视频、iOS 开发工具），左边手写组名，右边每行「名字 —— 一句说明 →」。首页不列文章，文章从导航栏的「文章」（`/blog/`）进，RSS 在页脚
+- 发视频的平台（B 站、YouTube）在 `src/data/channels.ts`：首页「视频」那一组和页脚的图标都从这里取，图标是 `src/assets/icons/socials/` 里自己画的 SVG
+- 首页「iOS 开发工具」那一组在 `src/data/tools.ts`；写了 `github` 的工具名字后面多一个 GitHub 小链接
+- 页脚只有版权和 RSS、B 站、YouTube、GitHub 四个图标
 - 访问统计用 [Umami Cloud](https://umami.is/)（不用 cookie），脚本和 Website ID 在 `src/custom/Head.astro`；只在 `pnpm build` 出来的页面里加载，`pnpm dev` 不加载，只统计 iosxqpa.github.io 上的访问（本地 preview 不算）。要关掉，删掉那个文件里的 `<script>`
 
 基于 [AstroPaper](https://github.com/satnaing/astro-paper)（MIT，许可证见 `LICENSE`）改的：功能沿用它的（搜索、标签、归档（画成一条时间线）、文章旁的大纲、亮暗切换、RSS、sitemap），外观换成我们视频的「铅笔说明书」画风。推到 `main` 后由 GitHub Actions 构建、发布到 GitHub Pages（`.github/workflows/deploy.yml`）。
@@ -34,7 +35,7 @@ YAML 头：
 | `pubDatetime` | 发布日期，如 `2026-11-30`；比构建那天晚的不会出现（按北京时间算） |
 | `modDatetime` | 发布后改过时写，可选；列表按它排序 |
 | `tags` | 标签，可选，`[a, b]` 或块列表都行；网址里保留中文，英文转小写 |
-| `featured` | `true` 时在首页「最近写的」里排最前，带一块「先读这篇」标签，可选 |
+| `featured` | `true` 标记为推荐的文章，可选；首页现在不列文章，暂时没有地方显示它 |
 | `draft` | `true` 时不发布，可选 |
 | `hideToc` | `true` 时不显示文章旁的大纲，可选 |
 | `ogImage` | 这篇的分享图，可选；不写用 `public/default-og.png` |
@@ -98,7 +99,7 @@ YAML 头：
 
 - 颜色和字体只在 `src/styles/theme.css` 里定义（亮色取自视频的 `pencil` 调色板，暗色是同一套角色在深色石墨底上的版本），别处只用变量。
 - 铅笔线、色带、手画方框这些形状在 `src/styles/pencil.css`，文章正文的排版在 `src/styles/article.css`。
-- 编号徽章的 SVG 由 `src/utils/stepBadge.ts` 生成，正文标题、侧边大纲、首页共用。
+- 编号徽章的 SVG 由 `src/utils/stepBadge.ts` 生成，正文标题和侧边大纲共用。
 - 字体都自托管：手写的地方（标题、步骤名、大纲、标签）用霞鹜文楷屏幕阅读版（按字切片，浏览器只下载用到的字）；正文用系统黑体（思源黑体 / 苹方 / 微软雅黑），和视频字幕同一类字，长文读着不累；编号数字用 Alfa Slab One；代码用 Maple Mono。
 - 蓝色只用在大纲里「当前读到的一节」；砖红只表示错误（404）。
 - 分享图 `public/default-og.png` 是封面画法：左边橙色色块上放大标题，右边纸上放首页那张铅笔小画。
