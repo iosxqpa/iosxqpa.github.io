@@ -1,6 +1,6 @@
 ---
 title: 能力、Entitlement 与扩展：侧载的 App 为什么装上了，有的功能却不能用
-description: 自己签名、侧载 App 时，常见的情况不是装不上，而是装上之后小组件空白、推送收不到、VPN 起不来。这篇讲 Capability、Entitlement、App Extension 分别是什么，从后台勾选到手机上放行要经过哪几步，扩展为什么要单独算 App ID，免费账号会被挡在哪里，以及怎么查出一个项目到底需要哪些能力。
+description: 自己签名、侧载 App 时，常见的情况不是装不上，而是装上之后小组件空白、推送收不到、VPN 起不来。这篇讲 Capability、Entitlement、App Extension 分别是什么，从后台勾选到手机上放行要经过哪几步，扩展为什么要单独算 App ID，免费账号会被挡在哪里，怎么查出一个项目到底需要哪些能力，以及少了能力和扩展 App 会怎样。
 tags: [iOS开发, 没有Mac, iOS签名, Entitlement, Capability, App Extension, 描述文件, 侧载, 免费开发者账号, kxbuild]
 pubDatetime: 2026-11-30
 series: SideStore 与 iOS 侧载
@@ -60,15 +60,15 @@ grep -oE '[A-Za-z0-9_]+\.appex' <工程>.xcodeproj/project.pbxproj | sort -u
 
 第一道门：这个功能需不需要 capability。大多数功能不需要。网络请求、本地通知、相机相册定位（写好用途说明即可）、本地存储和 App 自己的 keychain、微信或 GitHub 这类第三方登录、音视频播放、WebView、后台音频播放，都不用在后台勾任何开关。一个纯本地工具、一个联网客户端、一个游戏，免费账号完全能跑起来。
 
-第二道门：账号类型拿不拿得到。凡是要在后台给 App ID 勾开关的，免费账号基本都拿不到，Xcode 会直接报个人开发团队不支持这项能力。受影响的是：服务器推送（极光、FCM 这类第三方推送在 iOS 上最终也走 APNs，一样不行）、App Groups、Associated Domains（也就是 Universal Links）、iCloud 和 CloudKit、通过 Apple 登录、内购、HealthKit、HomeKit、Apple Pay，以及和自己的扩展共用 keychain 访问组的 Keychain Sharing。
+第二道门：账号类型拿不拿得到。Apple 的能力对照表里，免费账号能在 App ID 上开的只有 9 项：App Groups、Keychain Sharing、Background Modes、Data Protection、HealthKit、HomeKit、Maps（不含路线规划）、已经废弃的 Inter-App Audio，以及给智能硬件配网的 Wireless Accessory Configuration。表外还有个别能力免费账号也能开，比如 iloader 装 SideStore 时会打开的增大内存上限。其余的 Xcode 会直接报个人开发团队不支持。常用的里面拿不到的有：服务器推送（极光、FCM 这类第三方推送在 iOS 上最终也走 APNs，一样不行）、iCloud 和 CloudKit、Associated Domains（也就是 Universal Links 和网站密码自动填充）、通过 Apple 登录、内购、Apple Pay、Game Center，以及 Personal VPN 和 Network Extensions，后两项是 VPN、代理类 App 的主功能。
 
 第三道门：App ID 类型允不允许。推送、iCloud、App Groups、通过 Apple 登录、内购、HealthKit、Apple Pay、Personal VPN 这些能力强制要求显式 App ID，通配符 App ID（形如 `com.example.*`）用不了。对免费账号来说这道门无所谓，因为免费账号本来就创建不了通配符 App ID，每装一个 App 都是拿它确切的 Bundle ID 注册一个显式 App ID。
 
-再叠加上免费账号的配额：同时最多持有 10 个 App ID，每个从创建起 7 天后过期，没有删除入口，只能等。扩展要单独算 App ID，于是带小组件的 App 一装就吃掉两个。小组件的情况最绕：它能签、能装，但绝大多数小组件要通过 App Groups 从主 App 读数据，而免费账号拿不到 App Groups，结果就是装上了却显示不出内容。只有完全不依赖主 App 数据的小组件才正常。这也是侧载工具普遍提供「移除 App 扩展」选项、并且在免费账号下一般建议打开的原因：省配额，而且留着多半也是坏的。侧载工具给 Bundle ID 加后缀同样会吃配额，每个新后缀就是一个新的显式 App ID。
+再叠加上免费账号的配额：同时最多持有 10 个 App ID，每个从创建起 7 天后过期，没有删除入口，只能等。扩展要单独算 App ID，于是带小组件的 App 一装就吃掉两个。小组件的情况最绕：App Groups 免费账号能开，但 group 名全苹果唯一，作者的 `group.xxx` 已经被作者注册了，签名时只能在自己的团队下另注册一个。SideStore 这类工具就是这么做的：注册一个「原 group 名 + 你的 Team ID」的新 group，签进主 App 和扩展，再把新名字写进 `Info.plist` 的 `ALTAppGroups`。可大多数 App 在代码里写死了原来的 group 名，拿这个名字去取共享目录，取到的是空，小组件读不到主 App 的数据，装上了也显示不出内容。少数作者为重签做了准备，先读 `ALTAppGroups`，读不到才用自己的 group，这样的小组件就能正常显示；完全不依赖主 App 数据的小组件也不受影响。再加上配额紧，侧载工具普遍提供「移除 App 扩展」选项，免费账号下一般建议打开：省配额，而且留着多半也是坏的。侧载工具给 Bundle ID 加后缀同样会吃配额，每个新后缀就是一个新的显式 App ID。
 
 还有一个表里看不出来的后果：重签别人的 App 时，App ID 前面的 Team ID 会换成自己的。原来绑定原开发者 Team ID 的东西，比如 Universal Links 的关联文件、共享 keychain 访问组，就对不上了。
 
-所以免费账号的墙不在能不能装上，而在装上之后哪些功能是坏的，坏掉的恰好是推送、小组件数据、Universal Links、iCloud 这几样。
+所以免费账号的墙不在能不能装上，而在装上之后哪些功能是坏的：推送、Universal Links、iCloud、通过 Apple 登录这几样一定坏，小组件多半因为 group 名对不上而空白。
 
 ## 付费账号：大多数能力自助开启
 
@@ -106,9 +106,21 @@ openssl smime -inform der -verify -noverify -in profile.mobileprovision
 
 想把这类项目换成自己的标识签名，工程写法差别很大。Mornye 把 group 名做成变量 `$(PLAYER_WIDGET_APP_GROUP)`，三份 entitlements 都引用它，换成自己的 group 只改一处。StosVPN 更进一步，提供了 `CodeSigning.xcconfig.sample`，复制成 `CodeSigning.xcconfig`，填上自己的 Team 和 Bundle ID 前缀即可，完全不碰工程文件。反过来，如果 group 名在代码里硬编码了好几处，换的时候就只能逐个去找。
 
+## 少了能力和扩展，App 会怎样
+
+能力签不进去、扩展被移除之后，系统的行为是固定的：取 App Group 目录返回空，读写共享 keychain 组返回 -34018，注册推送报缺少 `aps-environment`，初始化 CloudKit 直接抛异常；被移除的扩展，入口就不出现。但 App 最后是照常用、少一个功能、用到某处崩，还是一打开就崩，是作者的代码决定的。同一项能力，在这个 App 里可有可无，在那个 App 里是启动的前提。
+
+pixez-flutter 属于处理得当的一类。它的 App Group 只用来给小组件共享插画数据，代码里取不到共享目录就跳过。不签名编译、再用通配描述文件签名，两个 bundle 都没有 App Group，主 App 一切正常；小组件能加到桌面，但是黑的，点一下只会打开 App 首页。把小组件扩展整个删掉，App 照常用，只是没有小组件。
+
+反过来的写法也很常见：把数据库放在 App Group 目录里、启动时就打开；用强制解包处理取不到共享目录的情况；登录令牌存在共享 keychain 组里，读不到就一直退回登录页。这类 App 少了能力，轻则某个功能一用就崩，重则打开就闪退。还有一类 App 的主功能本身就在扩展里，比如 VPN、输入法、广告拦截，去掉扩展后只剩一个设置界面。
+
+所以拿到一个项目，先查清它要哪些能力，再到源码里搜对应的调用，比如 `containerURL(forSecurityApplicationGroupIdentifier`、`kSecAttrAccessGroup`、`CKContainer`、`registerForRemoteNotifications`，看取不到时怎么处理、是不是一启动就调用。读代码只能估计，最准的还是装上把每个功能点一遍，同时看设备日志里有没有缺少 entitlement 的报错。
+
 ## 暂时签不了的时候
 
-如果只想先确认 App 本体能编、能跑，不必一开始就把所有 App ID 配齐。用 kxbuild 编译时传 `-D CODE_SIGNING_ALLOWED=NO` 可以完全不签名，产出的 `.app` 能验证编译和链接是否通过，但装不进手机。要装进手机，可以在签名时把签不了的扩展摘掉，主 App 照常签，侧载工具里的「移除 App 扩展」做的就是这件事。代价是扩展的功能没了，小组件空白、VPN 隧道起不来，适合先把主体跑通，再回头补能力。
+如果只想先确认 App 本体能编、能跑，不必一开始就把所有 App ID 配齐。用 kxbuild 编译时传 `-D CODE_SIGNING_ALLOWED=NO`，编译阶段不签名，也就不拿工程里的 `.entitlements` 去和描述文件比对；编出来再用 kxsign 签名，它按 Bundle ID 给每个 bundle 挑描述文件，entitlements 只写描述文件里有的。用一份通配描述文件签，主 App 和所有扩展都能签上、装上，但工程要的能力会被悄悄丢掉，不报错。
+
+不想要某个扩展，就在签名前把它从包里删掉，侧载工具里的「移除 App 扩展」做的就是这件事。kxsign 的 `--strip-unsignable` 只移除找不到匹配描述文件的扩展，有通配描述文件时一个都不会移除。代价是相应的功能没了，小组件空白、VPN 隧道起不来，会坏到什么程度看上一节。适合先把主体跑通，再回头补能力。
 
 说到底，签名这一套里真正起作用的是 entitlement：后台的勾选框是它的开关，描述文件是它的授权快照，扩展是另一个要单独授权的身份。功能坏了，先看它属于哪一类能力，再看是哪一道门挡住的，比反复重签有用得多。
 
@@ -117,5 +129,6 @@ openssl smime -inform der -verify -noverify -in profile.mobileprovision
 - [Apple Developer Forums: Do I need to request Packet Tunnel Provider entitlement from Apple?](https://developer.apple.com/forums/thread/816045)
 - [Apple Developer Forums: Network Extension Framework Entitlements](https://developer.apple.com/forums/thread/67613)
 - [Apple Developer Forums: How to get approval for content-filter entitlement](https://developer.apple.com/forums/thread/835776)
+- [Supported capabilities (iOS)](https://developer.apple.com/help/account/reference/supported-capabilities-ios/)
 - [App Store Connect API: BundleIdCapability](https://developer.apple.com/documentation/appstoreconnectapi/bundleidcapability)
 - [会员资格对比](https://developer.apple.com/cn/support/compare-memberships/)
