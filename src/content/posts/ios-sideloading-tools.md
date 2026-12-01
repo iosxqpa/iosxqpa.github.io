@@ -2,7 +2,7 @@
 title: iOS 侧载工具的分类、原理和限制，以及装 SideStore 最容易卡住的地方
 description: 不经过 App Store 把 App 装进 iPhone，有 AltStore、SideStore、Sideloadly、LiveContainer、TrollStore 等工具。这篇讲它们各自怎么解决「安装」这一步、免费 Apple 账号的墙在哪、过期怎么续，以及装 SideStore 时最常卡住的两处：LocalDevVPN 的 IP 和 Anisette 登录。没有 Mac 也能走，Windows、Linux 都能用。
 tags: [iOS侧载, SideStore, AltStore, LiveContainer, iloader, LocalDevVPN, Anisette, 免费Apple账号, iOS签名, 没有Mac]
-pubDatetime: 2026-11-30
+publishedAt: 2026-11-30
 series: SideStore 与 iOS 侧载
 seriesOrder: 1
 ---

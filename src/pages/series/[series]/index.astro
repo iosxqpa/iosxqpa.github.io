@@ -45,8 +45,8 @@ const t = useTranslations(locale);
             <span class:list={["num-ring is-filled", `tone-${i % 4}`]}>{i + 1}</span>
             <div class="min-w-0">
               <Datetime
-                pubDatetime={post.data.pubDatetime}
-                modDatetime={post.data.modDatetime}
+                publishedAt={post.data.publishedAt}
+                updatedAt={post.data.updatedAt}
                 timezone={post.data.timezone}
               />
               <a class="series-step-link" href={getPostUrl(post.id, post.filePath, locale)}>

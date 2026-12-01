@@ -12,8 +12,8 @@ const posts = defineCollection({
   schema: ({ image }) =>
     z.object({
       author: z.string().default(config.site.author),
-      pubDatetime: z.date(),
-      modDatetime: z.date().optional().nullable(),
+      publishedAt: z.date(),
+      updatedAt: z.date().optional().nullable(),
       title: z.string(),
       draft: z.boolean().optional(),
       tags: z.array(z.string()).default([]),

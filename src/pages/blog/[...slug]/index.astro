@@ -75,8 +75,8 @@ const {
   description,
   ogImage: initOgImage,
   canonicalURL,
-  pubDatetime,
-  modDatetime,
+  publishedAt,
+  updatedAt,
   timezone,
   tags,
   hideToc,
@@ -118,8 +118,8 @@ const ogImage = ogImageUrl
   description={description}
   ogImage={ogImage}
   canonicalURL={canonicalURL}
-  pubDatetime={pubDatetime}
-  modDatetime={modDatetime}
+  publishedAt={publishedAt}
+  updatedAt={updatedAt}
 >
   <Header />
 
@@ -133,7 +133,7 @@ const ogImage = ogImageUrl
     <header class="post-head">
       <h1 class="post-title hand">{title}</h1>
       <p class="post-meta">
-        <Datetime {pubDatetime} {modDatetime} {timezone} size="lg" />
+        <Datetime {publishedAt} {updatedAt} {timezone} size="lg" />
         <span aria-hidden="true">·</span>
         <span>约 {readMinutes} 分钟读完</span>
       </p>

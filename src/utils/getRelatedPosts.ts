@@ -31,8 +31,8 @@ export function getRelatedPosts(post: Post, posts: Post[], limit = 3): RelatedPo
     .sort(
       (a, b) =>
         b.sharedTags.length - a.sharedTags.length ||
-        (b.post.data.modDatetime ?? b.post.data.pubDatetime).getTime() -
-          (a.post.data.modDatetime ?? a.post.data.pubDatetime).getTime()
+        (b.post.data.updatedAt ?? b.post.data.publishedAt).getTime() -
+          (a.post.data.updatedAt ?? a.post.data.publishedAt).getTime()
     )
     .slice(0, limit);
 }

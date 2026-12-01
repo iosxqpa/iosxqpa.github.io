@@ -2,7 +2,7 @@
 title: 让 AI 用 kxbuild 改编 SideStore：InvalidVPN、心跳和工程默认在 Mac 上编译的问题
 description: 在一些 iOS 16 的 iPhone 上，SideStore 续签会报 InvalidVPN。从日志、对照实验和上游讨论一路查下来，原因是手机要求走网络连进来的「电脑」一直回心跳，而 SideStore 没回。没有 Mac，我把源码交给 AI，让它用 kxbuild 加上心跳、编出主程序，换进官方 ipa，续签就好了。这篇写清楚怎么查、怎么改、编译时卡在哪，以及怎么把续签逻辑改成认自己的 Bundle ID。kxbuild 在 Windows、Linux 上都能用
 tags: [SideStore, InvalidVPN, iOS 16, 心跳, 侧载, kxbuild, 没有Mac, AI编程, iOS开发, 交叉编译]
-pubDatetime: 2026-11-30
+publishedAt: 2026-11-30
 series: SideStore 与 iOS 侧载
 seriesOrder: 4
 ---

@@ -7,13 +7,13 @@ type Props = {
   description?: string;
   ogImage?: string;
   canonicalURL?: string;
-  pubDatetime?: Date;
-  modDatetime?: Date | null;
+  publishedAt?: Date;
+  updatedAt?: Date | null;
 };
 
 const { site } = config;
 
-const { title, description, ogImage, canonicalURL, pubDatetime, modDatetime } =
+const { title, description, ogImage, canonicalURL, publishedAt, updatedAt } =
   Astro.props;
 
 const structuredData = {
@@ -21,8 +21,8 @@ const structuredData = {
   "@type": "BlogPosting",
   headline: title ?? site.title,
   image: ogImage,
-  ...(pubDatetime && { datePublished: pubDatetime.toISOString() }),
-  ...(modDatetime && { dateModified: modDatetime.toISOString() }),
+  ...(publishedAt && { datePublished: publishedAt.toISOString() }),
+  ...(updatedAt && { dateModified: updatedAt.toISOString() }),
   author: [
     {
       "@type": "Person",
@@ -46,18 +46,18 @@ const structuredDataJson = JSON.stringify(structuredData).replace(
     <meta property="og:type" content="article" />
 
     {
-      pubDatetime && (
+      publishedAt && (
         <meta
           property="article:published_time"
-          content={pubDatetime.toISOString()}
+          content={publishedAt.toISOString()}
         />
       )
     }
     {
-      modDatetime && (
+      updatedAt && (
         <meta
           property="article:modified_time"
-          content={modDatetime.toISOString()}
+          content={updatedAt.toISOString()}
         />
       )
     }

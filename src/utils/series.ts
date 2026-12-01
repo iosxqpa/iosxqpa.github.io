@@ -21,8 +21,8 @@ function byReadingOrder(a: Post, b: Post) {
   const oa = a.data.seriesOrder ?? Number.POSITIVE_INFINITY;
   const ob = b.data.seriesOrder ?? Number.POSITIVE_INFINITY;
   if (oa !== ob) return oa - ob;
-  const ta = a.data.pubDatetime.getTime();
-  const tb = b.data.pubDatetime.getTime();
+  const ta = a.data.publishedAt.getTime();
+  const tb = b.data.publishedAt.getTime();
   if (ta !== tb) return ta - tb;
   return a.data.title.localeCompare(b.data.title, "zh-CN");
 }
@@ -40,7 +40,7 @@ export function getAllSeries(posts: Post[]): Series[] {
   }
   const latest = (s: Series) =>
     Math.max(
-      ...s.posts.map(p => (p.data.modDatetime ?? p.data.pubDatetime).getTime())
+      ...s.posts.map(p => (p.data.updatedAt ?? p.data.publishedAt).getTime())
     );
   return [...groups.values()]
     .map(s => ({ ...s, posts: s.posts.sort(byReadingOrder) }))

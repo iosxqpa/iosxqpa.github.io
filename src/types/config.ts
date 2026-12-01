@@ -28,7 +28,7 @@ interface PostsConfig {
   perIndex?: number;
   /**
    * @deprecated No longer has any effect. Publishing is day-granular: a post is
-   * listed from the start of its `pubDatetime` day in the site timezone, so
+   * listed from the start of its `publishedAt` day in the site timezone, so
    * there is no sub-day boundary left for a margin to cover. Safe to remove.
    */
   scheduledPostMargin?: number;

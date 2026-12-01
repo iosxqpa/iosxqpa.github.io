@@ -36,12 +36,12 @@ const filteredPosts = posts.filter(postFilter);
 
 // 按文章署名上显示的那一天分组（见 Datetime.astro），不按构建机器的时区
 const publishDate = (post: CollectionEntry<"posts">) =>
-  dayjs(post.data.pubDatetime).tz(
+  dayjs(post.data.publishedAt).tz(
     resolveTimezone(post.data.timezone ?? config.site.timezone)
   );
 
 const byNewest = (a: CollectionEntry<"posts">, b: CollectionEntry<"posts">) =>
-  b.data.pubDatetime.getTime() - a.data.pubDatetime.getTime();
+  b.data.publishedAt.getTime() - a.data.publishedAt.getTime();
 
 // 年 → 月 → 文章，都是新的在上
 const years = Object.entries(

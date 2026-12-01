@@ -12,7 +12,7 @@ tags:
   - App上架
   - AppUploader
   - kxbuild
-pubDatetime: 2026-11-30
+publishedAt: 2026-11-30
 series: SideStore 与 iOS 侧载
 seriesOrder: 2
 ---

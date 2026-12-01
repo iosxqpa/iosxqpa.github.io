@@ -12,23 +12,23 @@ dayjs.extend(timezone);
 type Props = {
   class?: string;
   size?: "sm" | "lg";
-  pubDatetime: string | Date;
+  publishedAt: string | Date;
   timezone?: string;
-  modDatetime?: string | Date | null;
+  updatedAt?: string | Date | null;
 };
 
 const {
-  pubDatetime,
-  modDatetime,
+  publishedAt,
+  updatedAt,
   class: className = "",
   timezone: postTimezone,
 } = Astro.props;
 
 const t = useTranslations(Astro.currentLocale);
 
-const isModified = modDatetime && modDatetime > pubDatetime;
+const isModified = updatedAt && updatedAt > publishedAt;
 
-const datetime = dayjs(isModified ? modDatetime : pubDatetime).tz(
+const datetime = dayjs(isModified ? updatedAt : publishedAt).tz(
   resolveTimezone(postTimezone ?? config.site.timezone)
 );
 
