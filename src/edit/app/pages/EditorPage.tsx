@@ -37,7 +37,7 @@ import {
 import { columnsOf, platformName } from "@/edit/app/lib/publish";
 import { langName, listHref, postHref } from "@/edit/app/lib/route";
 import { useStore } from "@/edit/app/lib/store";
-import { cn } from "@/edit/app/lib/utils";
+import { cn, toggleOn } from "@/edit/app/lib/utils";
 import {
   deletePost,
   openPost,
@@ -281,9 +281,17 @@ function Editor({
           }}
           aria-label="显示哪几栏"
         >
-          <ToggleGroupItem value="meta">属性</ToggleGroupItem>
-          <ToggleGroupItem value="body">正文</ToggleGroupItem>
-          {isZh && <ToggleGroupItem value="preview">预览</ToggleGroupItem>}
+          <ToggleGroupItem value="meta" className={toggleOn}>
+            属性
+          </ToggleGroupItem>
+          <ToggleGroupItem value="body" className={toggleOn}>
+            正文
+          </ToggleGroupItem>
+          {isZh && (
+            <ToggleGroupItem value="preview" className={toggleOn}>
+              预览
+            </ToggleGroupItem>
+          )}
         </ToggleGroup>
         <span className="flex-1" />
         {statusLabel.text && (

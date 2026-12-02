@@ -4,6 +4,7 @@ import {
 } from "@/edit/app/components/ui/toggle-group";
 import { langName } from "@/edit/app/lib/route";
 import { useStore } from "@/edit/app/lib/store";
+import { toggleOn } from "@/edit/app/lib/utils";
 
 /** 切换语言。href 给出每个语言要去的地方，返回 null 表示这篇没有这个语言 */
 export function LangSwitch({
@@ -31,6 +32,7 @@ export function LangSwitch({
         <ToggleGroupItem
           key={l}
           value={l}
+          className={toggleOn}
           disabled={!href(l)}
           title={href(l) ? undefined : "这篇还没有这个语言的版本"}
         >
