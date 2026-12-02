@@ -78,6 +78,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [state, reload]
   );
 
+  const setDirty = useCallback((check: () => boolean) => {
+    dirty.current = check;
+  }, []);
+  const isDirty = useCallback(() => dirty.current(), []);
+
   if (error) return <p className="text-destructive p-8">读取失败：{error}</p>;
   if (!state) return null;
 
@@ -87,10 +92,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         state,
         reload,
         mutatePublish,
-        setDirty: check => {
-          dirty.current = check;
-        },
-        isDirty: () => dirty.current(),
+        setDirty,
+        isDirty,
       }}
     >
       {children}
