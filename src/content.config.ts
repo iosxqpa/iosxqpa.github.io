@@ -3,12 +3,16 @@ import { z } from "astro/zod";
 import { glob } from "astro/loaders";
 import config from "@/config";
 
-// 文章放这里，一篇一个 .md 文件，文件名就是网址里的 slug（/blog/<slug>/）
+// 文章放这里，一篇一个 .md 文件，文件名就是网址里的 slug（/blog/<slug>/）。
+// 别的语言版本是同一个目录里的 <slug>.<语言>.md（比如 .en.md），不进站点；图片放 .imgs/ 子目录
 export const BLOG_PATH = "src/content/posts";
 
 // YAML 头的字段，说明见 README.md
 const posts = defineCollection({
-  loader: glob({ pattern: "**/[^_]*.{md,mdx}", base: `./${BLOG_PATH}` }),
+  loader: glob({
+    pattern: ["**/[^_]*.{md,mdx}", "!**/*.*.{md,mdx}"],
+    base: `./${BLOG_PATH}`,
+  }),
   schema: ({ image }) =>
     z.object({
       author: z.string().default(config.site.author),
