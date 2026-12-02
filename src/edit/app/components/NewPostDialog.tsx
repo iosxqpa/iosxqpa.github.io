@@ -24,7 +24,7 @@ import {
   SelectValue,
 } from "@/edit/app/components/ui/select";
 import { Textarea } from "@/edit/app/components/ui/textarea";
-import { createPost } from "@/edit/client/api";
+import { createPost } from "@/edit/app/lib/api";
 import { langName, postHref } from "@/edit/app/lib/route";
 import { useStore } from "@/edit/app/lib/store";
 import { DEFAULT_LANG } from "@/edit/types";

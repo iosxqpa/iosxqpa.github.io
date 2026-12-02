@@ -66,7 +66,7 @@ function Routes() {
   return <ListPage key={route.lang} lang={route.lang} />;
 }
 
-/** 编辑模式的 React 版。迁移中：页面一页一页从 src/edit/client 搬过来 */
+/** 编辑模式的页面：文章列表、一篇文章、图片 */
 export default function App() {
   return (
     <TooltipProvider>

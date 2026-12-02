@@ -9,7 +9,7 @@ import type {
   PostMeta,
   PublishData,
   PublishState,
-} from "../types";
+} from "@/edit/types";
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`/_edit-api${path}`, init);

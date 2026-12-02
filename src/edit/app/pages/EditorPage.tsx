@@ -44,7 +44,7 @@ import {
   renamePost,
   savePost,
   uploadImage,
-} from "@/edit/client/api";
+} from "@/edit/app/lib/api";
 import { DEFAULT_LANG, type PostInfo, type PostMeta } from "@/edit/types";
 
 const PANES_KEY = "edit-panes";

@@ -55,7 +55,7 @@ import {
   listImages,
   renameImage,
   uploadImage,
-} from "@/edit/client/api";
+} from "@/edit/app/lib/api";
 import { DEFAULT_LANG, type ImageInfo } from "@/edit/types";
 
 const STEM = "[A-Za-z0-9][A-Za-z0-9_\\-]*";

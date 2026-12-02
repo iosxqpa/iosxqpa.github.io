@@ -109,7 +109,7 @@ PUBLISH_RECORDS=../somewhere/records.json
 | `records[].platform`     | 平台的 `id`，只在从地址认不出平台时写（比如还没有地址）                                           |
 | `records[].status`       | 不写是发出去了；`rejected` 审核不通过，算还没发；`rejected_repeatedly` 审核多次不通过，不再算没发 |
 
-代码在 `src/edit/`：`integration.ts` 注入页面和接口，`server/` 读写文件（页面和命令行共用），`client/` 是页面，`cli.ts` 是命令行。
+代码在 `src/edit/`：`integration.ts` 注入页面和接口，`server/` 读写文件（页面和命令行共用），`app/` 是页面，`cli.ts` 是命令行，`entryLink.ts` 是各页面左下角的「编辑」按钮。
 
 页面在 `src/edit/app/`，用 React 和 [shadcn/ui](https://ui.shadcn.com)（`components.json`，Radix 版的 nova 风格）写，只在 `pnpm dev` 时加载 React，站点本身不用它，构建产物里也没有：
 

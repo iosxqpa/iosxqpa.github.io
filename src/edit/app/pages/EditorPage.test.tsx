@@ -2,11 +2,11 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import * as api from "@/edit/client/api";
+import * as api from "@/edit/app/lib/api";
 import { state } from "@/edit/test/fixtures";
 import App from "../App";
 
-vi.mock("@/edit/client/api", () => ({
+vi.mock("@/edit/app/lib/api", () => ({
   getState: vi.fn(),
   openPost: vi.fn(),
   savePost: vi.fn(),

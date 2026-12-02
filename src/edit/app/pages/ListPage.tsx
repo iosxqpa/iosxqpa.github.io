@@ -42,7 +42,7 @@ import {
 } from "@/edit/app/lib/publish";
 import { langName, listHref, postHref, today } from "@/edit/app/lib/route";
 import { useStore } from "@/edit/app/lib/store";
-import { patchPost, reorderSeries } from "@/edit/client/api";
+import { patchPost, reorderSeries } from "@/edit/app/lib/api";
 import { cn } from "@/edit/app/lib/utils";
 import { DEFAULT_LANG, type Platform, type PostInfo } from "@/edit/types";
 

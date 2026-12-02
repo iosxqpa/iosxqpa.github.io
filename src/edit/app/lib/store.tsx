@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { toast } from "sonner";
-import { getState, savePublish } from "@/edit/client/api";
+import { getState, savePublish } from "@/edit/app/lib/api";
 import type { EditState, PublishData } from "@/edit/types";
 
 type Store = {

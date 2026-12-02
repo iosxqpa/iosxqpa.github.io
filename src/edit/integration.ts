@@ -22,16 +22,11 @@ export default function editMode(): AstroIntegration {
         if (command !== "dev") return;
         injectRoute({
           pattern: "/_edit",
-          entrypoint: new URL("src/edit/page.astro", config.root),
-        });
-        // React 版，迁移期间和旧版并存，搬完换到 /_edit
-        injectRoute({
-          pattern: "/_edit-next",
           entrypoint: new URL("src/edit/app/page.astro", config.root),
         });
         // 每个页面左下角的「编辑」入口
         const entryLink = fileURLToPath(
-          new URL("src/edit/client/entryLink.ts", config.root)
+          new URL("src/edit/entryLink.ts", config.root)
         );
         injectScript("page", `import ${JSON.stringify(entryLink)};`);
       },
