@@ -33,7 +33,7 @@ seriesOrder: 1
 | [imaNNeo/fl_chart/example](https://github.com/imaNNeo/fl_chart) | 图表 | `77cbd37` | 3.47.2 | 1 |  | [`fl_chart`](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/fl_chart) |
 | [fleaflet/flutter_map/example](https://github.com/fleaflet/flutter_map) | 地图 | `2461d1e` | 3.47.2 | 1 |  | [`flutter_map`](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/flutter_map) |
 | [localsend/localsend/app](https://github.com/localsend/localsend) | 局域网互传文件 | `44f48f1` | 3.47.2 | 2 | 带 Rust、带扩展 | [`localsend`](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/localsend) |
-| [flutter/games/templates/endless_runner](https://github.com/flutter/games) | 跑酷小游戏 | `e3ba3c5` | 3.47.2 | 1 |  | [`games-endless_runner`](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/games-endless_runner) |
+| [flutter/games/samples/crossword](https://github.com/flutter/games) | 填字游戏 | `e3ba3c5` | 3.47.2 | 1 |  | [`games-crossword`](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/games-crossword) |
 | [flutter/games/templates/card](https://github.com/flutter/games) | 纸牌小游戏 | `e3ba3c5` | 3.47.2 | 1 |  | [`games-card`](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/games-card) |
 | [flutter/samples/simple_shader](https://github.com/flutter/samples) | 着色器演示 | `a5bccd2` | 3.50.0 | 2 |  | [`samples-simple_shader`](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/samples-simple_shader) |
 | [hungps/flutter_pokedex](https://github.com/hungps/flutter_pokedex) | 宝可梦图鉴 | `7e2b6d4` | 3.47.2 | 4 |  | [`flutter_pokedex`](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/flutter_pokedex) |
@@ -52,6 +52,11 @@ seriesOrder: 1
 | [rustdesk/rustdesk/flutter](https://github.com/rustdesk/rustdesk) | 远程桌面 | `e78e6ab` | 3.47.2 | 3 | 带 Rust | [`rustdesk`](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/rustdesk) |
 
 24 个里 13 个一次就过，11 个改了才过。
+
+另外两点：
+
+- 同一个仓库里的跑酷小游戏 `templates/endless_runner` 也编过了、能玩，但它只能横屏，没放进这张表。
+- flutter/samples 的旅行规划示例，原来的图片地址（`storage.googleapis.com/tripedia-images/`）已经失效，返回 403；补丁里换成了 picsum.photos 的免费风景照，所以图片和地名不对应。
 
 ## 没编成的
 
