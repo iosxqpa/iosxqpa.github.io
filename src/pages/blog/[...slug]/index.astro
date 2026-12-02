@@ -25,7 +25,23 @@ export async function getStaticPaths() {
   const posts = await getCollection("posts");
   const sortedPosts = getSortedPosts(posts);
 
-  return sortedPosts.map((post, index) => ({
+  // 草稿不进列表，但 pnpm dev 时按网址能打开，给编辑页（/_edit）预览用
+  const drafts = import.meta.env.DEV
+    ? posts
+        .filter(post => post.data.draft)
+        .map(post => ({
+          params: { slug: getPostSlug(post.id, post.filePath) },
+          props: {
+            post,
+            series: getSeriesOf(post, posts),
+            related: getRelatedPosts(post, posts),
+            prevPost: null,
+            nextPost: null,
+          },
+        }))
+    : [];
+
+  const published = sortedPosts.map((post, index) => ({
     params: { slug: getPostSlug(post.id, post.filePath) },
     props: {
       post,
@@ -51,6 +67,8 @@ export async function getStaticPaths() {
           : null,
     },
   }));
+
+  return [...published, ...drafts];
 }
 
 type AdjacentPost = {
@@ -170,7 +188,6 @@ const ogImage = ogImageUrl
     }
 
     <ShareLinks />
-
 
     <RelatedPosts {post} {series} {related} />
 
@@ -309,10 +326,7 @@ const ogImage = ogImageUrl
       overlay = document.createElement("div");
       overlay.setAttribute("role", "dialog");
       overlay.setAttribute("aria-modal", "true");
-      overlay.setAttribute(
-        "aria-label",
-        alt ? `看大图：${alt}` : "看大图"
-      );
+      overlay.setAttribute("aria-label", alt ? `看大图：${alt}` : "看大图");
       overlay.className =
         "fixed inset-0 z-50 flex cursor-zoom-out items-center justify-center bg-black/70 backdrop-blur-sm opacity-0 transition-opacity duration-200 motion-reduce:transition-none";
 
