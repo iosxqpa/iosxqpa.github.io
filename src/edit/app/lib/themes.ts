@@ -1,6 +1,5 @@
-// 编辑页的主题：shadcn 默认，加上 themes/generate.ts 从 tweakcn 取的几个
+// 编辑页的主题：themes/generate.ts 从 tweakcn 取的几个，默认 Claude
 export const THEMES = [
-  { id: "", name: "默认" },
   { id: "claude", name: "Claude" },
   { id: "vercel", name: "Vercel" },
   { id: "supabase", name: "Supabase" },
@@ -9,14 +8,18 @@ export const THEMES = [
 ] as const;
 
 export const THEME_KEY = "edit-theme";
+export const DEFAULT_THEME = "claude";
 
 export function applyTheme(id: string) {
-  if (id) document.documentElement.dataset.theme = id;
-  else delete document.documentElement.dataset.theme;
+  document.documentElement.dataset.theme = id;
   localStorage.setItem(THEME_KEY, id);
 }
 
-export const currentTheme = () => localStorage.getItem(THEME_KEY) ?? "";
+/** 存着的主题；没存过或者存的已经不在列表里了，用默认的 */
+export const currentTheme = () => {
+  const saved = localStorage.getItem(THEME_KEY);
+  return THEMES.some(t => t.id === saved) ? saved! : DEFAULT_THEME;
+};
 
 // ---- 亮暗色：html 上有 dark 类就是暗色；不选时跟随系统 ----
 

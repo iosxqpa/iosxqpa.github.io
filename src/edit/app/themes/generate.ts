@@ -1,5 +1,6 @@
 // 从 tweakcn（https://tweakcn.com）取主题，生成 themes.css，编辑页右上角可以切换。
-// 加一个主题：在 THEMES 里加上 tweakcn 的主题名，再跑 node src/edit/app/themes/generate.ts
+// 加一个主题：在 THEMES 里加上 tweakcn 的主题名，再跑 node src/edit/app/themes/generate.ts；
+// 然后把它加进 ../lib/themes.ts 的列表和 ../page.astro 开头那段脚本
 import { writeFile } from "node:fs/promises";
 
 export const THEMES = ["claude", "vercel", "supabase", "caffeine", "notebook"];

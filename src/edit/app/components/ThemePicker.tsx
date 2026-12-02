@@ -17,12 +17,9 @@ import {
   THEMES,
 } from "@/edit/app/lib/themes";
 
-// Select 的值不能是空字符串，默认主题用这个占位
-const DEFAULT = "default";
-
 /** 右上角：选主题、切亮暗 */
 export function ThemePicker() {
-  const [theme, setTheme] = useState(currentTheme() || DEFAULT);
+  const [theme, setTheme] = useState(currentTheme);
   const [mode, setMode] = useState(currentMode);
   const dark = mode === "dark";
 
@@ -32,7 +29,7 @@ export function ThemePicker() {
         value={theme}
         onValueChange={value => {
           setTheme(value);
-          applyTheme(value === DEFAULT ? "" : value);
+          applyTheme(value);
         }}
       >
         <SelectTrigger size="sm" aria-label="主题">
@@ -41,7 +38,7 @@ export function ThemePicker() {
         <SelectContent>
           <SelectGroup>
             {THEMES.map(t => (
-              <SelectItem key={t.id || DEFAULT} value={t.id || DEFAULT}>
+              <SelectItem key={t.id} value={t.id}>
                 {t.name}
               </SelectItem>
             ))}

@@ -115,7 +115,7 @@ PUBLISH_RECORDS=../somewhere/records.json
 
 - shadcn 的组件在 `src/edit/app/components/ui/`，用 `pnpm dlx shadcn@latest add <组件>` 加，保持生成时的样子（不过 Prettier），方便以后和上游对比
 - 样式在 `src/edit/app/styles.css`，只在编辑页加载；站点的 Tailwind 不扫 `src/edit/`
-- 右上角可以换主题和亮暗色。主题取自 [tweakcn](https://tweakcn.com)，在 `src/edit/app/themes/generate.ts` 里加主题名，跑 `node src/edit/app/themes/generate.ts` 重新生成 `themes.css`
+- 右上角可以换主题和亮暗色，默认 Claude。主题取自 [tweakcn](https://tweakcn.com)，在 `src/edit/app/themes/generate.ts` 里加主题名，跑 `node src/edit/app/themes/generate.ts` 重新生成 `themes.css`，再加进 `src/edit/app/lib/themes.ts` 的列表和 `page.astro` 开头那段脚本
 - 测试：`pnpm test`（Vitest）。服务端的测试在 node 里跑，页面的测试在文件开头写 `// @vitest-environment jsdom`，用 Testing Library
 
 ## 写文章

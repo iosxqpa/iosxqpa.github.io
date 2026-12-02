@@ -17,8 +17,10 @@ import "./styles.css";
     <script is:inline>
       try {
         const root = document.documentElement;
+        // 主题默认 Claude；存的主题不在 themes.css 里（比如以前的「默认」）也用 Claude
         const theme = localStorage.getItem("edit-theme");
-        if (theme) root.dataset.theme = theme;
+        const known = ["claude", "vercel", "supabase", "caffeine", "notebook"];
+        root.dataset.theme = known.includes(theme) ? theme : "claude";
         const mode = localStorage.getItem("edit-color-mode");
         const dark = mode
           ? mode === "dark"
