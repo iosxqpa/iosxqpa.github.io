@@ -6,6 +6,7 @@ import { currentMode } from "@/edit/app/lib/themes";
 import { imagesHref, parseRoute } from "@/edit/app/lib/route";
 import { StoreProvider, useStore } from "@/edit/app/lib/store";
 import { EditorPage } from "@/edit/app/pages/EditorPage";
+import { ImagesPage } from "@/edit/app/pages/ImagesPage";
 import { ListPage } from "@/edit/app/pages/ListPage";
 
 // 文件一变，开发服务器会让所有打开的页面整页刷新。编辑页不能跟着刷：没保存的修改、
@@ -53,7 +54,7 @@ function Routes() {
   }, [key, reload]);
   if (!state.langs.includes(route.lang))
     return <p className="text-destructive p-8">没有这个语言：{route.lang}</p>;
-  // 迁移中：还没搬过来的页面先去旧版
+  if (route.images) return <ImagesPage />;
   if (route.slug)
     return (
       <EditorPage
@@ -61,16 +62,6 @@ function Routes() {
         lang={route.lang}
         slug={route.slug}
       />
-    );
-  if (route.images)
-    return (
-      <p className="text-muted-foreground p-8">
-        这一页还没搬过来，先用
-        <a className="underline" href={`/_edit${location.hash}`}>
-          旧版
-        </a>
-        。
-      </p>
     );
   return <ListPage key={route.lang} lang={route.lang} />;
 }
