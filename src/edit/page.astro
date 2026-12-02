@@ -1,0 +1,24 @@
+---
+// 编辑模式的页面，只在 pnpm dev 时由 src/edit/integration.ts 注入到 /_edit
+import "lxgw-wenkai-screen-webfont/lxgwwenkaigbscreen.css";
+import "@fontsource/maple-mono/latin-400.css";
+import "@/styles/global.css";
+import "./client/edit.css";
+---
+
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>编辑</title>
+  </head>
+  <body>
+    <div id="edit-app" class="edit-ui"></div>
+    <script>
+      import "./client/main";
+    </script>
+  </body>
+</html>

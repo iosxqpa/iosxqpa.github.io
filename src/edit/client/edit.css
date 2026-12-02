@@ -1,0 +1,763 @@
+/* 编辑模式（/_edit）的样式。颜色和字体只用 src/styles/theme.css 里的变量。
+   .edit-ui 加在页面的根元素和弹窗上 */
+
+.edit-ui {
+  font-size: 14px;
+  line-height: 1.5;
+  --edit-line: color-mix(in srgb, var(--guide) 45%, transparent);
+}
+.edit-ui [hidden] {
+  display: none !important;
+}
+.edit-ui h1 {
+  font: 600 22px var(--font-hand);
+  margin: 0;
+}
+.edit-ui h2 {
+  font: 600 16px var(--font-hand);
+  margin: 0 0 8px;
+}
+.edit-ui .note {
+  font-size: 12px;
+  color: var(--graphite-dim);
+}
+.edit-ui .nowrap {
+  white-space: nowrap;
+}
+.edit-ui .spacer {
+  flex: 1;
+}
+.edit-ui .slug {
+  font: 12px var(--font-mono);
+  color: var(--graphite-dim);
+  word-break: break-all;
+}
+.edit-ui .lacks {
+  font-size: 12px;
+  color: var(--brick);
+}
+.edit-ui .fatal {
+  padding: 32px;
+  color: var(--brick);
+}
+.edit-ui .fatal a {
+  color: var(--graphite);
+  text-decoration: underline;
+}
+
+.edit-ui input:not([type="checkbox"]),
+.edit-ui textarea,
+.edit-ui select {
+  width: 100%;
+  padding: 6px 9px;
+  font: inherit;
+  color: var(--graphite);
+  background: var(--paper-raised);
+  border: 1px solid var(--edit-line);
+  border-radius: 6px;
+}
+.edit-ui textarea {
+  resize: vertical;
+}
+.edit-ui input[readonly] {
+  opacity: 0.6;
+}
+.edit-ui input:focus,
+.edit-ui textarea:focus,
+.edit-ui select:focus {
+  outline: 2px solid var(--blue);
+  outline-offset: -1px;
+}
+
+.edit-ui button {
+  padding: 5px 13px;
+  font: inherit;
+  color: var(--graphite);
+  background: var(--paper-raised);
+  border: 1px solid var(--edit-line);
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.edit-ui button:hover {
+  border-color: var(--graphite);
+}
+.edit-ui button.primary {
+  color: var(--paper);
+  background: var(--graphite);
+  border-color: var(--graphite);
+}
+.edit-ui button.primary:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.edit-ui button.danger {
+  color: var(--brick);
+}
+.edit-ui button.small {
+  padding: 0 7px;
+  font-size: 12px;
+  color: var(--graphite-dim);
+  background: transparent;
+  border-color: transparent;
+}
+.edit-ui button.small:hover {
+  border-color: var(--edit-line);
+  color: var(--graphite);
+}
+
+.edit-ui .field {
+  margin-bottom: 14px;
+  flex: 1;
+  min-width: 0;
+}
+.edit-ui .field > label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  color: var(--graphite-dim);
+}
+.edit-ui .hint {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--graphite-dim);
+}
+.edit-ui .row {
+  display: flex;
+  gap: 12px;
+}
+.edit-ui .checks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.edit-ui .checks input {
+  margin-right: 4px;
+}
+
+/* ---- 列表 ---- */
+.edit-ui .list {
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 24px;
+}
+.edit-ui .toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+}
+.edit-ui .toolbar h1 {
+  margin-right: 8px;
+}
+.edit-ui .toolbar .filter {
+  margin-left: auto;
+}
+.edit-ui .summary {
+  margin: 8px 0 14px;
+  color: var(--graphite-dim);
+}
+.edit-ui .table-wrap {
+  overflow-x: auto;
+  background: var(--paper-raised);
+  border: 1px solid var(--edit-line);
+  border-radius: 10px;
+}
+.edit-ui table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.edit-ui th,
+.edit-ui td {
+  padding: 8px 11px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--edit-line);
+}
+.edit-ui tbody tr:last-child td {
+  border-bottom: 0;
+}
+.edit-ui th {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.edit-ui th .note {
+  font-weight: 400;
+}
+.edit-ui th .no-links {
+  color: var(--brick);
+}
+.edit-ui th button.platform {
+  padding: 0;
+  font-weight: 600;
+  background: transparent;
+  border: 0;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+/* 合集是目录：一行目录名，下面缩进的是它的文章 */
+.edit-ui tr.series td {
+  padding: 6px 11px;
+  background: color-mix(in srgb, var(--band-3) 55%, transparent);
+}
+.edit-ui tr.series .fold {
+  padding: 0 6px 0 0;
+  background: transparent;
+  border: 0;
+  margin-right: 10px;
+}
+.edit-ui tr.series .arrow {
+  display: inline-block;
+  width: 18px;
+  color: var(--graphite-dim);
+}
+.edit-ui tr.series .series-name {
+  font: 600 16px var(--font-hand);
+}
+.edit-ui .col-title {
+  min-width: 300px;
+  max-width: 440px;
+}
+.edit-ui .title-line {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.edit-ui tr.in-series .title-line {
+  padding-left: 10px;
+}
+.edit-ui a.title {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.edit-ui .drag {
+  cursor: grab;
+  color: var(--guide);
+  user-select: none;
+  padding: 0 2px;
+  line-height: 1.4;
+  font-size: 16px;
+}
+.edit-ui .drag:hover {
+  color: var(--graphite);
+}
+.edit-ui .order {
+  min-width: 1.4em;
+  font: 14px var(--font-slab);
+  color: var(--graphite-dim);
+  text-align: center;
+}
+.edit-ui tr.dragging {
+  opacity: 0.4;
+}
+.edit-ui tr.drop-before td {
+  box-shadow: inset 0 3px 0 var(--blue);
+}
+.edit-ui tr.drop-after td {
+  box-shadow: inset 0 -3px 0 var(--blue);
+}
+
+.edit-ui select.state {
+  width: auto;
+  padding: 2px 6px;
+  border-radius: 99px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.edit-ui select.state.live {
+  background: var(--band-1);
+}
+.edit-ui select.state.draft {
+  background: var(--band-3);
+}
+
+/* 各平台的发布情况 */
+.edit-ui td.cell {
+  min-width: 112px;
+}
+.edit-ui td.cell.ok {
+  background: color-mix(in srgb, var(--band-1) 55%, transparent);
+}
+.edit-ui td.cell.missing,
+.edit-ui td.cell.rejected {
+  background: color-mix(in srgb, var(--brick) 11%, transparent);
+}
+.edit-ui td.cell.gave-up {
+  background: color-mix(in srgb, var(--guide) 22%, transparent);
+}
+.edit-ui .record {
+  display: flex;
+  gap: 4px;
+  align-items: baseline;
+  white-space: nowrap;
+}
+.edit-ui .record a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.edit-ui .record.rejected > :first-child {
+  color: var(--brick);
+  font-weight: 600;
+}
+.edit-ui .record.rejected_repeatedly > :first-child {
+  color: var(--graphite-dim);
+  font-weight: 600;
+}
+.edit-ui .records button.add {
+  width: 100%;
+  padding: 3px 8px;
+  color: var(--brick);
+  background: transparent;
+  border: 1px dashed var(--brick);
+}
+
+/* ---- 一篇文章 ---- */
+.edit-ui .editor {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+.edit-ui .editor header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--edit-line);
+}
+.edit-ui .editor header a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+.edit-ui .toggles {
+  display: inline-flex;
+  margin-left: 12px;
+}
+.edit-ui .toggles button {
+  border-radius: 0;
+  margin-left: -1px;
+  padding: 3px 12px;
+  color: var(--graphite-dim);
+}
+.edit-ui .toggles button:first-child {
+  border-radius: 6px 0 0 6px;
+}
+.edit-ui .toggles button:last-child {
+  border-radius: 0 6px 6px 0;
+}
+.edit-ui .toggles button.on {
+  color: var(--graphite);
+  background: var(--band-0);
+}
+.edit-ui .panes {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.edit-ui .pane {
+  min-width: 0;
+  border-right: 1px solid var(--edit-line);
+}
+.edit-ui .pane:last-child {
+  border-right: 0;
+}
+.edit-ui .meta-pane {
+  width: 400px;
+  flex: none;
+  padding: 16px 16px 28px;
+  overflow-y: auto;
+}
+.edit-ui .meta-pane:only-child,
+.edit-ui .meta-pane:has(~ [hidden]):not(:has(~ .pane:not([hidden]))) {
+  width: auto;
+  flex: 1;
+  max-width: 720px;
+}
+.edit-ui .body-pane {
+  flex: 1.1;
+  overflow: hidden;
+  background: var(--paper-raised);
+}
+.edit-ui .preview-pane {
+  flex: 1;
+  border: 0;
+  background: var(--paper);
+}
+.edit-ui details {
+  margin-bottom: 14px;
+}
+.edit-ui summary {
+  cursor: pointer;
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: var(--graphite-dim);
+}
+
+.edit-ui .tags-input {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px;
+  background: var(--paper-raised);
+  border: 1px solid var(--edit-line);
+  border-radius: 6px;
+  cursor: text;
+}
+.edit-ui .tags-input:focus-within {
+  outline: 2px solid var(--blue);
+  outline-offset: -1px;
+}
+.edit-ui .tags-input .chips {
+  display: contents;
+}
+.edit-ui .tags-input input {
+  flex: 1;
+  min-width: 140px;
+  padding: 1px 4px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+}
+.edit-ui .tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 2px 0 9px;
+  background: var(--band-0);
+  border-radius: 99px;
+  white-space: nowrap;
+}
+.edit-ui .tag-chip button {
+  padding: 0 5px;
+  border: 0;
+  background: transparent;
+  color: var(--graphite-dim);
+}
+
+.edit-ui .post-publish {
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--edit-line);
+}
+.edit-ui .post-publish:empty {
+  display: none;
+}
+.edit-ui .platform-row {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 4px 0;
+}
+.edit-ui .platform-name {
+  width: 5em;
+  flex: none;
+  color: var(--graphite-dim);
+}
+.edit-ui .platform-row .records {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  align-items: baseline;
+}
+.edit-ui .platform-row .records button.add {
+  width: auto;
+  padding: 0 10px;
+}
+
+.edit-ui .status {
+  font-size: 12px;
+  color: var(--graphite-dim);
+}
+.edit-ui .status.dirty {
+  color: var(--graphite);
+}
+.edit-ui .status.ok {
+  color: var(--graphite);
+  background: var(--band-1);
+  padding: 1px 8px;
+  border-radius: 99px;
+}
+.edit-ui .status.error {
+  color: var(--brick);
+}
+
+/* ---- 弹窗 ---- */
+dialog.edit-dialog {
+  width: min(540px, 92vw);
+  margin: auto;
+  padding: 18px 20px;
+  color: var(--graphite);
+  background: var(--paper);
+  border: 1px solid var(--edit-line);
+  border-radius: 12px;
+}
+dialog.edit-dialog::backdrop {
+  background: color-mix(in srgb, var(--graphite) 35%, transparent);
+}
+dialog.edit-dialog .sub {
+  margin: -4px 0 12px;
+  font-size: 12px;
+  color: var(--graphite-dim);
+  word-break: break-all;
+}
+dialog.edit-dialog .dialog-error {
+  color: var(--brick);
+  font-size: 12px;
+  min-height: 1.5em;
+}
+dialog.edit-dialog .buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+/* ---- 拖过、还没保存的顺序 ---- */
+.edit-ui tr.moved .col-title {
+  background: color-mix(in srgb, var(--ask) 45%, transparent);
+}
+.edit-ui .was {
+  margin-top: 1px;
+  padding: 0 7px;
+  font-size: 12px;
+  white-space: nowrap;
+  background: var(--ask);
+  border-radius: 99px;
+}
+.edit-ui .pending {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  padding: 3px 12px 3px 4px;
+  background: var(--ask);
+  border-radius: 8px;
+}
+
+/* ---- 多语言 ---- */
+.edit-ui .lang-switch {
+  margin-left: 0;
+}
+.edit-ui .lang-switch .toggle {
+  margin-left: -1px;
+  padding: 3px 12px;
+  color: var(--graphite-dim);
+  text-decoration: none;
+  white-space: nowrap;
+  background: var(--paper-raised);
+  border: 1px solid var(--edit-line);
+}
+.edit-ui .lang-switch .toggle:first-child {
+  border-radius: 6px 0 0 6px;
+}
+.edit-ui .lang-switch .toggle:last-child {
+  border-radius: 0 6px 6px 0;
+}
+.edit-ui .lang-switch .toggle.on {
+  color: var(--graphite);
+  background: var(--band-0);
+}
+.edit-ui .lang-switch .toggle.missing {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.edit-ui .zh-title {
+  font-size: 12px;
+  color: var(--graphite-dim);
+}
+.edit-ui textarea.title-input {
+  font-weight: 600;
+  font-size: 15px;
+  resize: none;
+}
+
+/* ---- 删除、导航 ---- */
+.edit-ui button.small.danger {
+  color: var(--brick);
+}
+.edit-ui button.danger-fill {
+  background: var(--brick);
+  border-color: var(--brick);
+}
+.edit-ui .toolbar .nav-link,
+.edit-ui .toolbar .back {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---- 改名、删除前的确认 ---- */
+dialog.plan-dialog {
+  width: min(760px, 94vw);
+}
+dialog.plan-dialog section {
+  margin-bottom: 14px;
+}
+dialog.plan-dialog h3 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+dialog.plan-dialog ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+dialog.plan-dialog .plan-files li {
+  font: 12px var(--font-mono);
+  word-break: break-all;
+}
+dialog.plan-dialog .plan-refs {
+  max-height: 40vh;
+  overflow-y: auto;
+  border: 1px solid var(--edit-line);
+  border-radius: 8px;
+}
+dialog.plan-dialog .plan-refs li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  align-items: baseline;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--edit-line);
+}
+dialog.plan-dialog .plan-refs li:last-child {
+  border-bottom: 0;
+}
+dialog.plan-dialog .plan-where {
+  font: 12px var(--font-mono);
+  word-break: break-all;
+}
+dialog.plan-dialog a.plan-where {
+  text-decoration: underline;
+}
+dialog.plan-dialog .plan-text {
+  flex-basis: 100%;
+  font-size: 12px;
+  color: var(--graphite-dim);
+  word-break: break-all;
+}
+.edit-ui .plan-tag {
+  flex: none;
+  padding: 0 7px;
+  font-size: 11px;
+  font-weight: 400;
+  border-radius: 99px;
+}
+.edit-ui .plan-tag.change {
+  background: var(--band-0);
+}
+.edit-ui .plan-tag.keep {
+  background: var(--band-1);
+}
+.edit-ui .plan-tag.remove {
+  color: var(--paper);
+  background: var(--brick);
+}
+.edit-ui .plan-tag.manual {
+  background: var(--ask);
+}
+
+/* ---- 图片 ---- */
+.edit-ui .images-page.dragging-over {
+  outline: 3px dashed var(--blue);
+  outline-offset: -8px;
+}
+.edit-ui .summary code {
+  font: 12px var(--font-mono);
+  padding: 0 4px;
+  background: var(--paper-raised);
+  border-radius: 4px;
+}
+.edit-ui .image-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+}
+.edit-ui .image-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  background: var(--paper-raised);
+  border: 1px solid var(--edit-line);
+  border-radius: 10px;
+}
+.edit-ui .image-card .thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 150px;
+  background: repeating-conic-gradient(
+      var(--paper) 0 25%,
+      var(--paper-raised) 0 50%
+    )
+    0 0 / 16px 16px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.edit-ui .image-card .thumb img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.edit-ui .image-name {
+  font: 12px var(--font-mono);
+  word-break: break-all;
+}
+.edit-ui .image-refs {
+  margin: 2px 0 0;
+  padding-left: 16px;
+  font-size: 12px;
+}
+.edit-ui .image-refs a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.edit-ui .image-card .unused {
+  color: var(--brick);
+}
+.edit-ui .image-actions {
+  display: flex;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+.edit-ui .drop-hint {
+  padding: 60px 20px;
+  text-align: center;
+  color: var(--graphite-dim);
+  border: 2px dashed var(--edit-line);
+  border-radius: 12px;
+}
+.edit-ui .row-inline {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.edit-ui .row-inline span {
+  font: 13px var(--font-mono);
+  color: var(--graphite-dim);
+}
+.edit-ui .upload-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.edit-ui .upload-row img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  background: var(--paper-raised);
+  border-radius: 6px;
+  flex: none;
+}
+.edit-ui .upload-name {
+  flex: 1;
+  min-width: 0;
+}

@@ -12,6 +12,7 @@ import {
 import { transformerFileName } from "./src/utils/transformers/fileName";
 import { rehypeTableWrapper } from "./src/utils/rehypeTableWrapper";
 import { rehypeStepHeadings } from "./src/utils/rehypeStepHeadings";
+import editMode from "./src/edit/integration";
 import config from "./astro-paper.config";
 
 export default defineConfig({
@@ -24,6 +25,8 @@ export default defineConfig({
       filter: page =>
         config.features?.showArchives !== false || !/\/archives\/?$/.test(page),
     }),
+    // 编辑模式：只在 pnpm dev 时有 /_edit，不进构建产物
+    editMode(),
   ],
   i18n: {
     locales: ["zh-CN"],
