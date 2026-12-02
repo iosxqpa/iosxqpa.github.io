@@ -1,6 +1,7 @@
 import { defineConfig, envField, svgoOptimizer } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import mdx from "@astrojs/mdx";
+import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import { rehypeHeadingIds, unified } from "@astrojs/markdown-remark";
 import rehypeCallouts from "rehype-callouts";
@@ -15,6 +16,8 @@ import { rehypeStepHeadings } from "./src/utils/rehypeStepHeadings";
 import editMode from "./src/edit/integration";
 import config from "./astro-paper.config";
 
+const isBuild = process.argv.includes("build");
+
 export default defineConfig({
   site: config.site.url,
   // 和 GitHub Pages 的目录式网址一致：/blog/<slug>/
@@ -25,7 +28,9 @@ export default defineConfig({
       filter: page =>
         config.features?.showArchives !== false || !/\/archives\/?$/.test(page),
     }),
-    // 编辑模式：只在 pnpm dev 时有 /_edit，不进构建产物
+    // 编辑模式：只在 pnpm dev 时有 /_edit，不进构建产物。页面用 React 写；站点本身不用 React，
+    // 构建时不加 React，免得产物里多一份没人用的 React 运行时
+    ...(isBuild ? [] : [react({ include: ["src/edit/**/*.tsx"] })]),
     editMode(),
   ],
   i18n: {

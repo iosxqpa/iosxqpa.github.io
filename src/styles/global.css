@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* 编辑模式（pnpm dev 的 /_edit）有自己的样式，站点不扫它的代码 */
+@source not "../edit";
 @import "./theme.css";
 @import "./pencil.css";
 @import "./article.css";

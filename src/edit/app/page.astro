@@ -1,0 +1,33 @@
+---
+// 编辑模式的 React 版页面，只在 pnpm dev 时由 src/edit/integration.ts 注入。
+// 不加载站点的样式（src/styles），用 shadcn 的样式（./styles.css）
+import App from "./App";
+import "./styles.css";
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>编辑</title>
+    <!-- 第一次绘制前设好主题，免得闪一下默认配色 -->
+    <script is:inline>
+      try {
+        const root = document.documentElement;
+        const theme = localStorage.getItem("edit-theme");
+        if (theme) root.dataset.theme = theme;
+        const mode = localStorage.getItem("edit-color-mode");
+        const dark = mode
+          ? mode === "dark"
+          : matchMedia("(prefers-color-scheme: dark)").matches;
+        root.classList.toggle("dark", dark);
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <App client:only="react" />
+  </body>
+</html>

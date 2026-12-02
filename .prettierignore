@@ -15,3 +15,5 @@
 
 # Ignore MDX files
 *.mdx
+# shadcn 生成的组件保持原样，方便和上游对比
+/src/edit/app/components/ui

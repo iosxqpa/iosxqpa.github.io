@@ -111,6 +111,13 @@ PUBLISH_RECORDS=../somewhere/records.json
 
 代码在 `src/edit/`：`integration.ts` 注入页面和接口，`server/` 读写文件（页面和命令行共用），`client/` 是页面，`cli.ts` 是命令行。
 
+页面在 `src/edit/app/`，用 React 和 [shadcn/ui](https://ui.shadcn.com)（`components.json`，Radix 版的 nova 风格）写，只在 `pnpm dev` 时加载 React，站点本身不用它，构建产物里也没有：
+
+- shadcn 的组件在 `src/edit/app/components/ui/`，用 `pnpm dlx shadcn@latest add <组件>` 加，保持生成时的样子（不过 Prettier），方便以后和上游对比
+- 样式在 `src/edit/app/styles.css`，只在编辑页加载；站点的 Tailwind 不扫 `src/edit/`
+- 右上角可以换主题和亮暗色。主题取自 [tweakcn](https://tweakcn.com)，在 `src/edit/app/themes/generate.ts` 里加主题名，跑 `node src/edit/app/themes/generate.ts` 重新生成 `themes.css`
+- 测试：`pnpm test`（Vitest）。服务端的测试在 node 里跑，页面的测试在文件开头写 `// @vitest-environment jsdom`，用 Testing Library
+
 ## 写文章
 
 一篇一个文件，放 `src/content/posts/<slug>.md`。别的语言版本放同一个目录，叫 `<slug>.<语言>.md`（比如 `<slug>.en.md`），不进站点。文件名用英文（小写、连字符），它就是网址：`https://iosxqpa.github.io/blog/<slug>/`，发出去以后不要改名，视频简介里引用的就是这个地址。
