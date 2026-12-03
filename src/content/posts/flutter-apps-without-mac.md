@@ -10,7 +10,7 @@ tags:
   - Linux
   - Swift Package Manager
   - Rust
-publishedAt: 2026-12-02
+publishedAt: 2026-12-03
 series: 没有 Mac 编译开源项目
 seriesOrder: 1
 updatedAt: 2026-12-03
