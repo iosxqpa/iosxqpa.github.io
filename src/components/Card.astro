@@ -4,6 +4,7 @@ import { getPostUrl } from "@/utils/getPostPaths";
 import { slugifyStr } from "@/utils/slugify";
 import Datetime from "./Datetime.astro";
 import Tag from "./Tag.astro";
+import DraftMark from "./DraftMark.astro";
 
 type Props = {
   variant?: "h2" | "h3";
@@ -25,7 +26,7 @@ const { title, description, tags, ...props } = data;
 <li class="post-card">
   <Datetime {...props} />
   <a href={getPostUrl(id, filePath, Astro.currentLocale)} class="post-card-link">
-    <Heading class="post-card-title hand">{title}</Heading>
+    <Heading class="post-card-title hand">{title}</Heading><DraftMark draft={data.draft} />
   </a>
   <p class="post-card-desc">{description}</p>
   {

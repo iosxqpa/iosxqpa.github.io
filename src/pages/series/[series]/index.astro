@@ -1,4 +1,5 @@
 ---
+import DraftMark from "@/components/DraftMark.astro";
 import { getCollection, type CollectionEntry } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
@@ -52,6 +53,7 @@ const t = useTranslations(locale);
               <a class="series-step-link" href={getPostUrl(post.id, post.filePath, locale)}>
                 <h2 class="series-step-title hand">{post.data.title}</h2>
               </a>
+              <DraftMark draft={post.data.draft} />
               <p class="series-step-desc">{post.data.description}</p>
             </div>
           </li>

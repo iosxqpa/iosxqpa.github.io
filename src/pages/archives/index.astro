@@ -1,4 +1,5 @@
 ---
+import DraftMark from "@/components/DraftMark.astro";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { getCollection, type CollectionEntry } from "astro:content";
 import dayjs from "dayjs";
@@ -121,6 +122,7 @@ const years = Object.entries(
                       >
                         {post.data.title}
                       </a>
+                      <DraftMark draft={post.data.draft} />
                       {post.data.tags.length > 0 && (
                         <ul class="tl-tags">
                           {post.data.tags.slice(0, 3).map(tag => (

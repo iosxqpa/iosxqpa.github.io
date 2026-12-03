@@ -25,22 +25,7 @@ export async function getStaticPaths() {
   const posts = await getCollection("posts");
   const sortedPosts = getSortedPosts(posts);
 
-  // 草稿不进列表，但 pnpm dev 时按网址能打开，给编辑页（/_edit）预览用
-  const drafts = import.meta.env.DEV
-    ? posts
-        .filter(post => post.data.draft)
-        .map(post => ({
-          params: { slug: getPostSlug(post.id, post.filePath) },
-          props: {
-            post,
-            series: getSeriesOf(post, posts),
-            related: getRelatedPosts(post, posts),
-            prevPost: null,
-            nextPost: null,
-          },
-        }))
-    : [];
-
+  // pnpm dev 时 sortedPosts 里含草稿（见 postFilter），构建时不含
   const published = sortedPosts.map((post, index) => ({
     params: { slug: getPostSlug(post.id, post.filePath) },
     props: {
@@ -68,7 +53,7 @@ export async function getStaticPaths() {
     },
   }));
 
-  return [...published, ...drafts];
+  return published;
 }
 
 type AdjacentPost = {

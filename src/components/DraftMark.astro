@@ -1,0 +1,25 @@
+---
+/**
+ * 草稿标记：只有 pnpm dev 时草稿才会出现在列表里（见 postFilter），
+ * 跟在标题后面写一个「草稿」，虚线框——还没发出去的东西不上色。
+ */
+type Props = { draft?: boolean };
+
+const { draft } = Astro.props;
+---
+
+{draft && <span class="draft-mark hand">草稿</span>}
+
+<style>
+  .draft-mark {
+    display: inline-block;
+    margin-inline-start: 0.5em;
+    padding: 0 0.4em;
+    border: 1.5px dashed var(--graphite-dim);
+    border-radius: 4px;
+    color: var(--graphite-dim);
+    font-size: 0.8rem;
+    line-height: 1.5;
+    vertical-align: 0.25em;
+  }
+</style>
