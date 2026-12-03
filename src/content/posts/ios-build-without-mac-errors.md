@@ -1,0 +1,112 @@
+---
+title: 没有 Mac 编译 iOS 开源项目：和技术栈无关的报错
+description: 在 Linux 上用 kxbuild 把开源项目编译成 iOS App，不管项目是用什么写的都可能遇到的报错：sh 和 bash、目录名的大小写、构建脚本默认在 Mac 上编、描述文件不带能力、CocoaPods，各自的原因和改法。
+tags:
+  - iOS开发
+  - 没有Mac
+  - kxbuild
+  - 开源项目
+  - Linux
+  - CocoaPods
+  - Rust
+publishedAt: 2026-12-02
+draft: true
+series: 没有 Mac 编译开源项目
+seriesOrder: 2
+---
+
+在 Linux 上用 [kxbuild](https://www.kxbuild.net) 把 GitHub 上的开源项目编译成 iOS App 时，有一些报错和项目用什么写的无关：换成别的技术栈，只要工程里有同样的东西，就会遇到同样的问题。这篇把它们收在一起，以后遇到新的接着往里加。用某个技术栈才有的问题写在各自的文章里，比如 [Flutter 那篇](/blog/flutter-apps-without-mac/)。
+
+报错都照抄原文，方便搜到。例子里的项目和补丁在 [flutter-ios-without-mac](https://github.com/iosxqpa/flutter-ios-without-mac)。
+
+问题分成两类。一类是不用 Mac 才会遇到的：项目的作者都在 Mac 上开发，没有踩过。另一类和 Mac 无关，在 Mac 上编也一样。
+
+## 不用 Mac 才会遇到的
+
+### 用 sh 跑了 bash 的脚本
+
+```
+cargokit/build_pod.sh: 40: Syntax error: "(" unexpected
+```
+
+脚本里用了 bash 才有的写法（这里第 40 行是一个数组），调用的地方却写的是 `sh`：
+
+```
+sh "$PODS_TARGET_SRCROOT/../cargokit/build_pod.sh" ...
+```
+
+Mac 上的 `sh` 就是 bash，所以作者没发现；Ubuntu 上的 `sh` 是 dash，不认这些写法。把调用的 `sh` 改成 `bash` 就过了。
+
+`make` 默认也用 `sh` 跑命令，报的是 `/bin/sh: 1: Syntax error: redirection unexpected`。不用改 Makefile，给它指定 shell：
+
+```bash
+MAKEFLAGS=SHELL=/bin/bash pod install
+```
+
+### 目录名的大小写
+
+```
+The file ".../ios/shareExtension/shareExtension.entitlements" could not be opened: ... no such file or directory
+```
+
+工程里写的目录是小写的 `shareExtension`，仓库里的目录是大写的 `ShareExtension`。Mac 的文件系统默认不分大小写，Linux 分。建一个链接：
+
+```bash
+ln -s ShareExtension ios/shareExtension
+```
+
+头文件也一样：`'fmdb/FMDB.h' file not found`，框架叫 `FMDB`，代码里写的是小写的 `fmdb`。
+
+### 构建脚本默认在 Mac 上给 iPhone 编
+
+工程里自带一段 Rust、C/C++ 编译的项目最容易遇到。它们的构建脚本没有考虑过在别的系统上给 iPhone 编，于是从各个方向出错。
+
+| 报错 | 哪个项目 | 原因 | 怎么改 |
+|---|---|---|---|
+| `c++: error: unrecognized command-line option '-arch'` | NipaPlay | 脚本直接用系统的 `c++`。Mac 上它是苹果的 clang，认 `-arch arm64`；Linux 上是 gcc | 没解决 |
+| `<instantiation>:9:25: error: unexpected token in '.section' directive` | RustDesk（ffmpeg） | ffmpeg 的配置脚本没被告知目标系统，按编译用的电脑当成了 Linux | 配置加 `--target-os=darwin` |
+| `Could not find openssl via pkg-config` | RustDesk | 有一部分代码要先给编译用的电脑编一份。Mac 上用系统自带的加密库，Linux 上要 OpenSSL 的开发文件 | 把 `libssl-dev` 的包下载解开，用环境变量指过去 |
+| `build.rs:156:83: ... Os { code: 2, kind: NotFound }` | RustDesk（libsodium） | 它调 `xcode-select -p` 找 SDK | 放一个同名的小脚本，输出 kxbuild 的目录 |
+| `linux.cpp:10:10: fatal error: 'sys/prctl.h' file not found` | RustDesk（hwcodec） | 构建脚本判断「是不是 Linux」时，判断的是编译用的电脑，于是给 iPhone 编时带上了 Linux 的源文件 | 改成判断目标系统 |
+| `cargo lipo` 用不了 | AppFlowy | 官方用它一次编出几个架构，要 Mac | 直接 `cargo build --target aarch64-apple-ios`，只编真机这一个架构 |
+
+Rust 里夹带的 C 代码（rocksdb、sqlite、zstd 这些）反而不难：设几个环境变量，让它找到 kxbuild 带的 clang 和 iPhone 的 SDK 就行。
+
+麻烦的是工程里用 CMake、meson、vcpkg 自己编 C/C++ 库的项目。要写一份面向 iPhone 的交叉编译工具链文件，再给 clang 包一层，让只会写 `-arch arm64` 的脚本也能用。RustDesk 依赖的 6 个 C/C++ 库（aom、libjpeg-turbo、opus、libvpx、libyuv、ffmpeg）就是这样照官方用 vcpkg 编出来的。NipaPlay（CMake）和 kelivo（meson）卡在同一类地方，没有回头用这套办法再试。
+
+## 用 Mac 也一样会遇到的
+
+### 能力要去掉
+
+```
+Provisioning profile "dev" doesn't include the App Groups capability.
+```
+
+这是签名用的描述文件的问题：通配符描述文件不带任何能力，工程里声明了推送、App Group 之类就签不上。用别人的工程、自己的账号签，在 Mac 上也一样。
+
+```bash
+kxbuildfix appcaps rm-cap <工程> --all
+```
+
+[kxbuildfix](https://github.com/iosxqpa/kxbuildfix) 是一个改 iOS 工程的小工具。去掉之后 App 还能不能用，看作者怎么写。LocalSend 声明了三项，全去掉之后实测：
+
+| 去掉的能力 | 它管什么 | 结果 |
+|---|---|---|
+| 组播 | 自动发现附近设备 | 照样能发现电脑上的 LocalSend、能发文字。源码里另有一条不靠组播的路：1 秒内没发现设备，就按 IP 逐个探测 |
+| 推送 | 声明了，代码里没找到在用 | 没影响 |
+| App Group | 分享扩展把文件交给主 App | 从相册「分享到 LocalSend」不能用了 |
+
+### CocoaPods
+
+- `The sandbox is not in sync with the Podfile.lock`：工程里留着 CocoaPods 的检查步骤，`cd ios && pod install`。
+- `pod install` 报 `required a higher minimum deployment target`：依赖要求的系统版本比工程写的高。`ios/Podfile` 开头的 `# platform :ios, '12.0'` 去掉 `#`，版本改成依赖要求的。
+
+### 源码不全
+
+- 依赖在 git 子模块里：`git submodule update --init`。
+- 子模块要登录才能拉的，公开的源码就不全，编不了。
+- 放密钥、登录参数的文件通常不进仓库，照 README 自己建一个。
+
+### 日志里找真正的报错
+
+日志最后一行常常只是 `PhaseScriptExecution failed`，真正的原因在前面，搜 `error:`、`Error:`。
