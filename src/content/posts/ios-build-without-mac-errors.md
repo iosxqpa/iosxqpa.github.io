@@ -10,7 +10,6 @@ tags:
   - CocoaPods
   - Rust
 publishedAt: 2026-12-02
-draft: true
 series: 没有 Mac 编译开源项目
 seriesOrder: 2
 ---
