@@ -124,7 +124,11 @@ const groups: { name: string; tone: number; rows: Row[] }[] = [
                   >
                     {row.name}
                   </a>
-                  {row.code && <span class="row-code">{row.code}</span>}
+                  {row.code && (
+                    <span class="row-code" translate="no">
+                      {row.code}
+                    </span>
+                  )}
                   {row.extra && (
                     <a
                       class="row-extra"
@@ -271,10 +275,30 @@ const groups: { name: string; tone: number; rows: Row[] }[] = [
   .link-row {
     position: relative;
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     column-gap: 0.6rem;
     padding: 0.5rem 2rem 0.5rem 0.4rem;
     transition: background-color 0.15s;
+  }
+  /* 双语翻译插件（沉浸式翻译等）会把一整行的译文接在 li 末尾，成了多出来的一项：
+     让它独占一行排到下面，不和中文挤在同一行里 */
+  .link-row
+    > :global(
+      :not(.row-link, .row-code, .row-extra, .row-dash, .row-desc, .row-arrow)
+    ) {
+    flex-basis: 100%;
+    color: var(--graphite-dim);
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+  /* 插件在译文前面放了一个 <br>，单独占一行就多空出一行，去掉 */
+  .link-row
+    > :global(
+      :not(.row-link, .row-code, .row-extra, .row-dash, .row-desc, .row-arrow)
+    )
+    > :global(br) {
+    display: none;
   }
   .link-row + .link-row::before {
     content: "";
@@ -356,8 +380,10 @@ const groups: { name: string; tone: number; rows: Row[] }[] = [
     color: var(--guide);
     letter-spacing: -0.1em;
   }
+  /* 基准宽度 0：行里换行时先压窄说明，说明不会被整段挤到下一行 */
   .row-desc {
-    min-width: 0;
+    flex: 1 1 0;
+    min-width: 10rem;
     color: var(--graphite-dim);
     font-size: 0.93rem;
     line-height: 1.6;
