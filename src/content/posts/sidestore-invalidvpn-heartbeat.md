@@ -5,11 +5,12 @@ tags: [SideStore, InvalidVPN, iOS 16, 心跳, 侧载, kxbuild, 没有Mac, AI编�
 publishedAt: 2026-11-30
 series: SideStore 与 iOS 侧载
 seriesOrder: 4
+updatedAt: 2026-12-03
 ---
 
 SideStore 是一个装在 iPhone 上的侧载工具：免费 Apple 账号签的 App 七天就过期，它借一个本地 VPN，让手机以为有台电脑连着它，在手机上自己给 App 重新签名、装回去。只有第一次安装需要电脑。
 
-我手上这台 iPhone X（iOS 16.7.11），用 iloader 装好官方版 SideStore，登录、连 VPN 都正常，一点续签，转一下就报 `InvalidVPN`。这篇记录的是：怎么从这个报错查到原因是少了心跳；心跳怎么加；在一台不是 Mac 的电脑上，让 AI 用 kxbuild 把它编出来时，卡住的都是什么；为什么最后只编了一个主程序；以及顺带一提的另一种改法：让 SideStore 续签时认自己的 Bundle ID 和证书。
+我手上这台 iPhone X（iOS 16.7.11），用 iloader 装好官方版 SideStore，登录、连 VPN 都正常，一点续签，转一下就报 `InvalidVPN`。这篇记录的是：怎么从这个报错查到原因是少了心跳；心跳怎么加；在一台不是 Mac 的电脑上，让 AI 用 kxbuild（一个跨平台编译 iOS 的工具）把它编出来时，卡住的都是什么；为什么最后只编了一个主程序；以及顺带一提的另一种改法：让 SideStore 续签时认自己的 Bundle ID 和证书。
 
 同样是 iOS 16、同样用 iloader 装，有的设备能正常用。下面说的是一些 iOS 16 设备可能遇到的问题，不是说 iOS 16 都用不了 SideStore。
 

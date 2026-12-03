@@ -5,6 +5,7 @@ tags: [iOS development, no Mac, iOS code signing, Entitlement, Capability, App E
 publishedAt: 2026-11-30
 series: SideStore and iOS Sideloading
 seriesOrder: 3
+updatedAt: 2026-12-03
 ---
 
 When you sign and sideload an app yourself, the most baffling thing is often not that it won't install but that it did: the icon is there, it opens, the main screen looks normal, yet the home-screen widget is blank, not a single push arrives, and a VPN-type app does nothing when you tap connect. This post is about that kind of confusion: what a "capability" in the signing system actually is, and why the same app, signed by a different person with a different account, comes out missing a piece.
@@ -80,7 +81,7 @@ Also, the capability lists shown by some command-line tools and automation APIs 
 
 ## How to find out which capabilities a project needs
 
-The easiest way is to let the build tool tell you. kxbuild compares each target's entitlements against the provisioning profile during its planning stage and lists what is missing per target, without waiting for compilation to finish. It works on Windows and Linux, and when troubleshooting this is the most direct checklist.
+The easiest way is to let the build tool tell you. kxbuild (a cross-platform iOS build tool) compares each target's entitlements against the provisioning profile during its planning stage and lists what is missing per target, without waiting for compilation to finish. It works on Windows and Linux, and when troubleshooting this is the most direct checklist.
 
 The second way is to find every `.entitlements` file in the project:
 
@@ -118,7 +119,7 @@ So when you get a project, first work out which capabilities it needs, then sear
 
 ## When you can't sign it properly yet
 
-If you only want to confirm first that the app itself builds and runs, you don't have to set up every App ID at the start. Pass `-D CODE_SIGNING_ALLOWED=NO` when building with kxbuild: nothing is signed at build time, so the project's `.entitlements` aren't compared against a provisioning profile. Then sign the result with kxsign, which picks a profile for each bundle by Bundle ID and writes only the entitlements that the profile contains. Signed with a wildcard profile, the main app and all extensions can be signed and installed, but the capabilities the project wants are dropped silently, with no error.
+If you only want to confirm first that the app itself builds and runs, you don't have to set up every App ID at the start. Pass `-D CODE_SIGNING_ALLOWED=NO` when building with kxbuild: nothing is signed at build time, so the project's `.entitlements` aren't compared against a provisioning profile. Then sign the result with kxsign (the signing tool in the kxbuild toolchain), which picks a profile for each bundle by Bundle ID and writes only the entitlements that the profile contains. Signed with a wildcard profile, the main app and all extensions can be signed and installed, but the capabilities the project wants are dropped silently, with no error.
 
 If you don't want an extension, delete it from the package before signing; that is what "remove app extensions" in sideloading tools does. kxsign's `--strip-unsignable` removes only extensions for which no matching profile can be found, and with a wildcard profile it won't remove any. The cost is that the corresponding feature is gone — the widget is blank, the VPN tunnel won't start — and how badly things break is covered in the previous section. It is suited to getting the main body running first and coming back for capabilities later.
 

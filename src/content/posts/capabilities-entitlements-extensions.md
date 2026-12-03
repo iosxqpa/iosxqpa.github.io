@@ -5,6 +5,7 @@ tags: [iOS开发, 没有Mac, iOS签名, Entitlement, Capability, App Extension, 
 publishedAt: 2026-11-30
 series: SideStore 与 iOS 侧载
 seriesOrder: 3
+updatedAt: 2026-12-03
 ---
 
 自己签名、侧载 App，最让人摸不着头脑的往往不是装不上，而是装上了：图标在，能打开，主界面也正常，可桌面小组件一片空白，推送一条都收不到，VPN 类的 App 点了连接没反应。这篇讲的就是这类困惑：签名这一套里的「能力」到底是什么，为什么同一个 App，换个人、换个账号签出来，功能就少了一块。
@@ -80,7 +81,7 @@ VPN 类 App 常被误以为要申请。Apple 技术支持在开发者论坛明�
 
 ## 怎么查一个项目需要哪些能力
 
-最省事的办法是让构建工具报。kxbuild 在 planning 阶段就会把每个 target 的 entitlements 和描述文件做对比，按 target 分开列出缺什么，不用等编译完。它在 Windows、Linux 上都能用，排查时这就是最直接的清单。
+最省事的办法是让构建工具报。kxbuild（一个跨平台编译 iOS 的工具）在 planning 阶段就会把每个 target 的 entitlements 和描述文件做对比，按 target 分开列出缺什么，不用等编译完。它在 Windows、Linux 上都能用，排查时这就是最直接的清单。
 
 第二个办法是找出工程里所有的 `.entitlements` 文件：
 
@@ -118,7 +119,7 @@ pixez-flutter 属于处理得当的一类。它的 App Group 只用来给小组�
 
 ## 暂时签不了的时候
 
-如果只想先确认 App 本体能编、能跑，不必一开始就把所有 App ID 配齐。用 kxbuild 编译时传 `-D CODE_SIGNING_ALLOWED=NO`，编译阶段不签名，也就不拿工程里的 `.entitlements` 去和描述文件比对；编出来再用 kxsign 签名，它按 Bundle ID 给每个 bundle 挑描述文件，entitlements 只写描述文件里有的。用一份通配描述文件签，主 App 和所有扩展都能签上、装上，但工程要的能力会被悄悄丢掉，不报错。
+如果只想先确认 App 本体能编、能跑，不必一开始就把所有 App ID 配齐。用 kxbuild 编译时传 `-D CODE_SIGNING_ALLOWED=NO`，编译阶段不签名，也就不拿工程里的 `.entitlements` 去和描述文件比对；编出来再用 kxsign（kxbuild 工具链里的签名工具）签名，它按 Bundle ID 给每个 bundle 挑描述文件，entitlements 只写描述文件里有的。用一份通配描述文件签，主 App 和所有扩展都能签上、装上，但工程要的能力会被悄悄丢掉，不报错。
 
 不想要某个扩展，就在签名前把它从包里删掉，侧载工具里的「移除 App 扩展」做的就是这件事。kxsign 的 `--strip-unsignable` 只移除找不到匹配描述文件的扩展，有通配描述文件时一个都不会移除。代价是相应的功能没了，小组件空白、VPN 隧道起不来，会坏到什么程度看上一节。适合先把主体跑通，再回头补能力。
 

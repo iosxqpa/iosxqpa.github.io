@@ -16,7 +16,7 @@ series: 没有 Mac 编译开源项目
 seriesOrder: 1
 ---
 
-从 GitHub 上挑 Flutter 写的开源 App，在一台 Ubuntu 上用 [kxbuild](https://www.kxbuild.net) 编译成 iOS App，装到 iPhone 上。这篇是清单加问题：编过了哪些，Flutter 项目会遇到哪些报错、怎么改。以后编了新的接着往里加。
+从 GitHub 上挑 Flutter 写的开源 App，在一台 Ubuntu 上用 kxbuild（一个跨平台编译 iOS 的工具） 编译成 iOS App，装到 iPhone 上。这篇是清单加问题：编过了哪些，Flutter 项目会遇到哪些报错、怎么改。以后编了新的接着往里加。
 
 「编过」的意思是编译成了 iOS App、装到了 iPhone 上、能打开、点几下不闪退。更深的功能（登录、传文件、远程连接）没有逐个测。
 

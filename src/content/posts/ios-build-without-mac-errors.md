@@ -15,7 +15,7 @@ series: 没有 Mac 编译开源项目
 seriesOrder: 2
 ---
 
-在 Linux 上用 [kxbuild](https://www.kxbuild.net) 把 GitHub 上的开源项目编译成 iOS App 时，有一些报错和项目用什么写的无关：换成别的技术栈，只要工程里有同样的东西，就会遇到同样的问题。这篇把它们收在一起，以后遇到新的接着往里加。用某个技术栈才有的问题写在各自的文章里，比如 [Flutter 那篇](/blog/flutter-apps-without-mac/)。
+在 Linux 上用 kxbuild（一个跨平台编译 iOS 的工具） 把 GitHub 上的开源项目编译成 iOS App 时，有一些报错和项目用什么写的无关：换成别的技术栈，只要工程里有同样的东西，就会遇到同样的问题。这篇把它们收在一起，以后遇到新的接着往里加。用某个技术栈才有的问题写在各自的文章里，比如 [Flutter 那篇](/blog/flutter-apps-without-mac/)。
 
 报错都照抄原文，方便搜到。例子里的项目和补丁在 [flutter-ios-without-mac](https://github.com/iosxqpa/flutter-ios-without-mac)。
 

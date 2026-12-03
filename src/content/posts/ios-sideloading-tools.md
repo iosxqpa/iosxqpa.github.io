@@ -5,6 +5,7 @@ tags: [iOS侧载, SideStore, AltStore, LiveContainer, iloader, LocalDevVPN, Anis
 publishedAt: 2026-11-30
 series: SideStore 与 iOS 侧载
 seriesOrder: 1
+updatedAt: 2026-12-03
 ---
 
 不经过 App Store 往 iPhone 上装 App，现在有哪些工具，它们各自靠什么原理，免费账号能用到什么程度，以及装 SideStore 时最容易卡住的两处。
@@ -55,7 +56,7 @@ iOS 上装一个不是来自 App Store 的 App，必须经过 `lockdownd` 里的
 
 ## 手里有源码怎么走
 
-这些工具吃的是 `.ipa`，签名由它们自己做，你不用准备证书。ipa 本质是一个 zip，里面一个 `Payload` 目录，放着编译出来的 `.app`。流程是：源码编译出 `.app`，打包成 ipa，不签名也行，交给工具用你的账号重签、装机。编译这一步没有 Mac 可以用 kxbuild，Windows、Linux 都能用。
+这些工具吃的是 `.ipa`，签名由它们自己做，你不用准备证书。ipa 本质是一个 zip，里面一个 `Payload` 目录，放着编译出来的 `.app`。流程是：源码编译出 `.app`，打包成 ipa，不签名也行，交给工具用你的账号重签、装机。编译这一步没有 Mac 可以用 kxbuild（一个跨平台编译 iOS 的工具），Windows、Linux 都能用。
 
 有几个细节值得提前知道。Flutter App 要编 Release，Debug 版不连电脑打不开。App 名称用英文，SideStore 的文档说名称里有非 ASCII 字符时注册 App ID 会失败。App 扩展每个都要占一个 App ID，免费账号下 10 个很快就用完，一般要移除扩展。
 

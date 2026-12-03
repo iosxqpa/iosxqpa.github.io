@@ -5,6 +5,7 @@ tags: [iOS sideloading, SideStore, AltStore, LiveContainer, iloader, LocalDevVPN
 publishedAt: 2026-11-30
 series: SideStore and iOS Sideloading
 seriesOrder: 1
+updatedAt: 2026-12-03
 ---
 
 What tools exist today for installing apps on an iPhone without the App Store, what each of them relies on, how far a free account gets you, and the two places SideStore setup most often gets stuck.
@@ -55,7 +56,7 @@ The three problems each have a fix, and the fixes can be stacked: if multiple de
 
 ## What to do if you have the source code
 
-These tools take an `.ipa`, and they do the signing themselves, so you don't need to prepare certificates. An ipa is essentially a zip containing a `Payload` directory with the compiled `.app` inside. The flow is: build the `.app` from source, package it as an ipa — unsigned is fine — and hand it to the tool to re-sign with your account and install. If you don't have a Mac, the build step can be done with kxbuild, which works on Windows and Linux.
+These tools take an `.ipa`, and they do the signing themselves, so you don't need to prepare certificates. An ipa is essentially a zip containing a `Payload` directory with the compiled `.app` inside. The flow is: build the `.app` from source, package it as an ipa — unsigned is fine — and hand it to the tool to re-sign with your account and install. If you don't have a Mac, the build step can be done with kxbuild (a cross-platform iOS build tool), which works on Windows and Linux.
 
 A few details worth knowing in advance. Flutter apps must be built in Release; Debug builds won't open without a computer attached. Use an English app name: SideStore's docs say registering the App ID fails when the name contains non-ASCII characters. Every app extension takes its own App ID, and 10 run out fast on a free account, so extensions usually have to be removed.
 

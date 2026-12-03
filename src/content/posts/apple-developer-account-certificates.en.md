@@ -15,6 +15,7 @@ tags:
 publishedAt: 2026-11-30
 series: SideStore and iOS Sideloading
 seriesOrder: 2
+updatedAt: 2026-12-03
 ---
 
 After sideloading tools like SideStore and iloader sign in to your Apple account, they request certificates, register App IDs and generate provisioning profiles on their own, and the user hardly has to care. But once something goes wrong — an app suddenly won't open after a week, all your old apps crash after signing in with a different tool, a message says the quota is full — you need to know what each of these things is. And if you want to sign and publish yourself, there is no way around them.
@@ -91,7 +92,7 @@ Across multiple devices and tools, the right approach is not to switch accounts 
 
 Before an iPhone installs any app, it confirms three things: who signed this app, which app it is, and which phones it is allowed on. The certificate answers the first; the provisioning profile answers the other two.
 
-Building and signing are two separate things. You can build without a certificate; the output is just unsigned, and an iPhone refuses to install any unsigned app. This is also why the build can be handed to a tool like kxbuild on Windows or Linux, with signing handled separately.
+Building and signing are two separate things. You can build without a certificate; the output is just unsigned, and an iPhone refuses to install any unsigned app. This is also why the build can be handed to a tool like kxbuild (a cross-platform iOS build tool) on Windows or Linux, with signing handled separately.
 
 ### The provisioning profile: tying everything together
 
