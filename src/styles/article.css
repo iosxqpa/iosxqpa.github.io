@@ -317,10 +317,25 @@
   background: var(--band-3);
 }
 .article :is(th, td) {
-  padding: 0.45em 0.75em;
+  padding: 0.45em 0.6em;
   border-bottom: 1px solid
     color-mix(in srgb, var(--guide) 55%, transparent);
   vertical-align: top;
+}
+/* 宽屏上：表头不折；代码只在空格处折（提交号不被拆成竖排，长报错照样能折）；
+   链接里的中文只在空格和标点处折，短的名字不被挤成两三个字一行；
+   长的仓库路径在 / 处折（rehypeTableWrapper 插了 <wbr>）。
+   手机上照常折，放不下的横向滚动 */
+@media (min-width: 48rem) {
+  .article th {
+    white-space: nowrap;
+  }
+  .article :is(th, td) code {
+    overflow-wrap: break-word;
+  }
+  .article td a {
+    word-break: keep-all;
+  }
 }
 .article th[align="center"],
 .article td[align="center"] {
