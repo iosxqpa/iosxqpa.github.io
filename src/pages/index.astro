@@ -28,6 +28,10 @@ type Row = {
   external?: boolean;
   /** 名字旁边的小链接（KXBuild 的 GitHub） */
   extra?: { label: string; url: string };
+  /** 挂在上一行下面的附属行（KXBuild 的邀请链接）：缩进、字小一号，和上一行之间不画线 */
+  sub?: boolean;
+  /** 名字后面用等宽字写的一串字（邀请码） */
+  code?: string;
 };
 
 const groups: { name: string; tone: number; rows: Row[] }[] = [
@@ -39,13 +43,27 @@ const groups: { name: string; tone: number; rows: Row[] }[] = [
   {
     name: "iOS 开发工具",
     tone: 1,
-    rows: TOOLS.map(tool => ({
-      name: tool.name,
-      desc: tool.desc,
-      url: tool.url,
-      external: true,
-      extra: tool.github ? { label: "GitHub", url: tool.github } : undefined,
-    })),
+    rows: TOOLS.flatMap(tool => [
+      {
+        name: tool.name,
+        desc: tool.desc,
+        url: tool.url,
+        external: true,
+        extra: tool.github ? { label: "GitHub", url: tool.github } : undefined,
+      },
+      ...(tool.invite
+        ? [
+            {
+              name: "邀请码",
+              code: tool.invite.code,
+              desc: tool.invite.desc,
+              url: tool.invite.url,
+              external: true,
+              sub: true,
+            },
+          ]
+        : []),
+    ]),
   },
 ];
 ---
@@ -98,7 +116,7 @@ const groups: { name: string; tone: number; rows: Row[] }[] = [
             </h2>
             <ul class="link-rows">
               {group.rows.map(row => (
-                <li class="link-row">
+                <li class:list={["link-row", { "is-sub": row.sub }]}>
                   <a
                     class="row-link hand"
                     href={row.url}
@@ -106,6 +124,7 @@ const groups: { name: string; tone: number; rows: Row[] }[] = [
                   >
                     {row.name}
                   </a>
+                  {row.code && <span class="row-code">{row.code}</span>}
                   {row.extra && (
                     <a
                       class="row-extra"
@@ -267,6 +286,32 @@ const groups: { name: string; tone: number; rows: Row[] }[] = [
     opacity: 0.6;
     mask: var(--shape-rule) center / 100% 100% no-repeat;
     -webkit-mask: var(--shape-rule) center / 100% 100% no-repeat;
+  }
+  /* 附属行：往里缩一点，开头一个小拐角，字小一号；和上一行是一起的，中间不画线 */
+  .link-row.is-sub {
+    padding-inline-start: 1.6rem;
+    padding-top: 0;
+  }
+  .link-row + .link-row.is-sub::before {
+    content: "↳";
+    position: absolute;
+    top: 0;
+    inset-inline-start: 0.5rem;
+    color: var(--guide);
+    background: none;
+    opacity: 1;
+    mask: none;
+    -webkit-mask: none;
+  }
+  .link-row.is-sub .row-link {
+    font-size: 1rem;
+  }
+  .row-code {
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    color: var(--graphite);
+    letter-spacing: 0.04em;
   }
   .link-row:hover {
     background: color-mix(in srgb, var(--band-0) 45%, transparent);
