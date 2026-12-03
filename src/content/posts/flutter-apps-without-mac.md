@@ -41,6 +41,7 @@ seriesOrder: 1
 | [localsend/localsend/app](https://github.com/localsend/localsend) | [局域网互传文件](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/localsend)（带 Rust、带扩展） | `44f48f1` | 3.47.2 | 2 |
 | [flutter/games/samples/crossword](https://github.com/flutter/games) | [填字游戏](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/games-crossword) | `e3ba3c5` | 3.47.2 | 1 |
 | [flutter/games/templates/card](https://github.com/flutter/games) | [纸牌小游戏](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/games-card) | `e3ba3c5` | 3.47.2 | 1 |
+| [flutter/games/templates/endless_runner](https://github.com/flutter/games) | [跑酷小游戏](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/games-endless_runner)（横屏） | `e3ba3c5` | 3.47.2 | 1 |
 | [flutter/samples/simple_shader](https://github.com/flutter/samples) | [着色器演示](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/samples-simple_shader) | `a5bccd2` | 3.50.0 | 2 |
 | [hungps/flutter_pokedex](https://github.com/hungps/flutter_pokedex) | [宝可梦图鉴](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/flutter_pokedex) | `7e2b6d4` | 3.47.2 | 4 |
 | [gskinnerTeam/flutter-wonderous-app](https://github.com/gskinnerTeam/flutter-wonderous-app) | [世界奇观图鉴](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/flutter-wonderous-app)（带扩展） | `30ccc36` | 3.47.2 | 1 |
@@ -57,12 +58,9 @@ seriesOrder: 1
 | [AppFlowy-IO/AppFlowy/frontend/appflowy_flutter](https://github.com/AppFlowy-IO/AppFlowy) | [笔记和知识库](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/AppFlowy)（带 Rust） | `8fcee27` | 3.47.2 | 3 |
 | [rustdesk/rustdesk/flutter](https://github.com/rustdesk/rustdesk) | [远程桌面](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/rustdesk)（带 Rust） | `e78e6ab` | 3.47.2 | 3 |
 
-目前 24 个，13 个一次就过，11 个改了才过，一共编了 46 次。
+目前 25 个，14 个一次就过，11 个改了才过，一共编了 47 次。
 
-另外两点：
-
-- flutter/games 里的跑酷小游戏 `templates/endless_runner` 也编过了、能玩，但它只能横屏，没放进这张表。
-- flutter/samples 的旅行规划示例，原来的图片地址（`storage.googleapis.com/tripedia-images/`）已经失效，返回 403；补丁里换成了 picsum.photos 的免费风景照，所以图片和地名不对应。
+flutter/samples 的旅行规划示例，原来的图片地址（`storage.googleapis.com/tripedia-images/`）已经失效，返回 403；补丁里换成了 picsum.photos 的免费风景照，所以图片和地名不对应。
 
 ## 不用 Mac 才会遇到的
 
@@ -74,7 +72,7 @@ seriesOrder: 1
 error: module 'audioplayers_darwin' not found
 ```
 
-引号里是某个插件的名字。目前 24 个里 16 个遇到，是最常见的一个。
+引号里是某个插件的名字。目前 25 个里 16 个遇到，是最常见的一个。
 
 新版 Flutter 把插件的 iOS 代码打成一个 Swift 包，放在 `ios/Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage`，iOS 工程要引用这个包才找得到插件。在 Mac 上，第一次 `flutter build ios` 会自动把这个引用加进工程；很多作者没有把这次改动提交上来。Linux 上没有 `flutter build ios` 这一步，包生成了，工程却没引用。
 
@@ -87,7 +85,7 @@ kxbuildfix flutter spm-link <工程>
 
 [kxbuildfix](https://github.com/iosxqpa/kxbuildfix) 是为这批项目写的一个小工具，下面还会用到它的几个命令。
 
-24 个里有 6 个的作者已经把这次改动提交了，不用做；2 个没有带原生代码的插件，也不用做。
+25 个里有 7 个的作者已经把这次改动提交了，不用做；2 个没有带原生代码的插件，也不用做。
 
 ### Flutter 3.50 的插件包是空的
 
