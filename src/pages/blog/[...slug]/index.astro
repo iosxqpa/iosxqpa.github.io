@@ -647,8 +647,6 @@ const ogImage = ogImageUrl
       window.__closeLightbox?.()
     );
   }
-
-  document.addEventListener("astro:after-swap", () =>
-    window.scrollTo({ left: 0, top: 0, behavior: "instant" })
-  );
+  // 换页后的滚动交给 ClientRouter：新页面回到顶部、带 # 的滚到锚点、后退恢复原来的位置。
+  // 这里不要再在 astro:after-swap 里 scrollTo(0, 0)，它在 ClientRouter 滚完之后才触发，会把锚点冲掉
 </script>
