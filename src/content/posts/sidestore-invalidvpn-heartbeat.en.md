@@ -1,6 +1,6 @@
 ---
 title: "Having AI Patch and Build SideStore with kxbuild: InvalidVPN, Heartbeats, and a Project That Assumes It Is Built on a Mac"
-description: On some iPhones running iOS 16, refreshing in SideStore fails with InvalidVPN. Following the logs, controlled experiments and upstream discussions, the cause turned out to be that the phone requires a "computer" connected over the network to keep answering heartbeats, and SideStore doesn't. Without a Mac, I handed the source to an AI and had it use kxbuild to add the heartbeat, build the main executable and swap it into the official ipa, and refreshing worked. This post spells out how the problem was tracked down, how it was fixed, where the build got stuck, and how to change the refresh logic to honor your own Bundle ID. kxbuild works on Windows and Linux.
+description: "On some iOS 16 iPhones, SideStore fails to refresh with InvalidVPN because it never answers the heartbeat. Without a Mac, I had an AI use kxbuild to add it and build the main executable: how it was traced, fixed, and where the build got stuck."
 tags: [SideStore, InvalidVPN, iOS 16, heartbeat, sideloading, kxbuild, no Mac, AI coding, iOS development, cross-compilation]
 publishedAt: 2026-11-30
 series: SideStore and iOS Sideloading

@@ -1,6 +1,6 @@
 ---
 title: 没有 Mac，在 Linux 上编译 Flutter 开源 App：编过的项目和遇到的报错
-description: 在 Linux 上用 kxbuild 把 GitHub 上的 Flutter 开源项目编译成 iOS App、装进 iPhone：编过了哪些、编的是哪个提交和哪个 Flutter 版本、编了几次，Flutter 项目特有的报错怎么改，没编成的卡在哪。
+description: 在 Linux 上用 kxbuild 把 Flutter 开源 App 编成 iOS 版装进 iPhone：编过哪些、用的哪个提交和 Flutter 版本，Flutter 特有的报错怎么改。
 tags:
   - iOS开发
   - 没有Mac
@@ -13,9 +13,10 @@ tags:
 publishedAt: 2026-12-02
 series: 没有 Mac 编译开源项目
 seriesOrder: 1
+updatedAt: 2026-12-03
 ---
 
-从 GitHub 上挑 Flutter 写的开源 App，在一台 Ubuntu 上用 kxbuild（一个跨平台编译 iOS 的工具） 编译成 iOS App，装到 iPhone 上。这篇是清单加问题：编过了哪些，Flutter 项目会遇到哪些报错、怎么改。以后编了新的接着往里加。
+从 GitHub 上挑 Flutter 写的开源 App，在一台 Ubuntu 上用 kxbuild（一个跨平台编译 iOS 的工具）编译成 iOS App，装到 iPhone 上。这篇是清单加问题：编过了哪些，Flutter 项目会遇到哪些报错、怎么改。以后编了新的接着往里加。
 
 「编过」的意思是编译成了 iOS App、装到了 iPhone 上、能打开、点几下不闪退。更深的功能（登录、传文件、远程连接）没有逐个测。
 
