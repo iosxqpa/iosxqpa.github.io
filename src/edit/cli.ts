@@ -1,9 +1,11 @@
 // 命令行：和编辑页（pnpm dev 的 /_edit）做的是同一套事，给脚本和 agent 用。
 // 用法：pnpm content <命令> …；不带参数看说明。改名、删除不加 --yes 只列出会做什么。
+import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { DEFAULT_LANG, type Plan } from "./types.ts";
+import { POSTS_DIR } from "./server/posts.ts";
 import { createStores } from "./server/api.ts";
 import { findPublishFile } from "./server/config.ts";
 import { EditError } from "./server/files.ts";
@@ -18,6 +20,9 @@ const HELP = `用法：pnpm content <命令> [参数]
                                            删文章。中文版连同别的语言版本一起删；--lang 只删那个语言版本
                                            --remove-refs    去掉别处指向它的 Markdown 链接（留下文字）和发布记录
                                            --delete-images  删掉只被这篇用到的图片
+  touch <slug>… [--lang <语言>] [--date <YYYY-MM-DD>]
+                                           把更新日期（updatedAt）写成今天（北京时间）；草稿不写
+  touch --changed [--date <YYYY-MM-DD>]    同上，对象是 git 里改过、还没提交的文章（各语言版本各算各的）
 
 图片（src/content/posts/.imgs/，正文里写 ![说明](./.imgs/<文件名>)）
   images                                   列出图片和引用它的地方
@@ -49,7 +54,7 @@ function parse(argv: string[]) {
       continue;
     }
     const [key, value] = arg.slice(2).split("=", 2);
-    const valued = ["lang", "name"].includes(key);
+    const valued = ["lang", "name", "date"].includes(key);
     if (valued && value === undefined && argv[i + 1] !== undefined)
       flags.set(key, argv[++i]);
     else flags.set(key, value ?? true);
@@ -101,6 +106,29 @@ function printPlan(
   print(out.join("\n"));
 }
 
+// 和 astro-paper.config.ts 的 site.timezone 一致
+const today = () =>
+  new Date().toLocaleDateString("sv", { timeZone: "Asia/Shanghai" });
+
+/** git 里改过、还没提交的文章（新建的不算，它还没发布过），按文件名认出语言和 slug */
+function changedPosts(): { lang: string; slug: string }[] {
+  const out = execFileSync(
+    "git",
+    ["status", "--porcelain", "--no-renames", "--", POSTS_DIR],
+    { cwd: root, encoding: "utf8" }
+  );
+  const found: { lang: string; slug: string }[] = [];
+  for (const line of out.split("\n")) {
+    if (!/^(M.|.M)/.test(line)) continue;
+    const name = path.posix.basename(line.slice(3).replace(/^"|"$/g, ""));
+    const match = name.match(
+      /^([^_.][^.]*?)(?:\.([a-z]{2,3}(?:-[A-Za-z0-9]+)?))?\.mdx?$/
+    );
+    if (match) found.push({ slug: match[1], lang: match[2] ?? DEFAULT_LANG });
+  }
+  return found;
+}
+
 async function main() {
   const { args, flags } = parse(process.argv.slice(2));
   const [command, ...rest] = args;
@@ -146,6 +174,37 @@ async function main() {
         apply
       );
       return show(plan, () => printPlan(plan, "delete", flags));
+    }
+    case "touch": {
+      const date = String(flags.get("date") ?? today());
+      const lang = String(flags.get("lang") ?? DEFAULT_LANG);
+      const targets = flags.has("changed")
+        ? changedPosts()
+        : rest.map(slug => ({ lang, slug }));
+      if (!targets.length)
+        throw new EditError(
+          400,
+          flags.has("changed") ? "没有改过的文章" : `参数不够\n\n${HELP}`
+        );
+      const result: {
+        lang: string;
+        slug: string;
+        result: Awaited<ReturnType<typeof posts.touch>>;
+      }[] = [];
+      for (const target of targets)
+        result.push({
+          ...target,
+          result: await posts.touch(target.lang, target.slug, date),
+        });
+      const label = {
+        updated: `写成 ${date}`,
+        draft: "草稿，不写",
+        same: "已经是这一天",
+      };
+      return show(result, () => {
+        for (const r of result)
+          print(`${r.slug}（${r.lang}）\t${label[r.result]}`);
+      });
     }
     case "images": {
       const list = await ops.listImages();

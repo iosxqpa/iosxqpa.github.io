@@ -248,6 +248,21 @@ export function createPostStore(
 
     patch,
 
+    /** 把更新日期写成 date（YYYY-MM-DD）。草稿还没发布，不写；已经是这一天的不动 */
+    async touch(
+      lang: string,
+      slug: string,
+      date: string
+    ): Promise<"updated" | "draft" | "same"> {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date)))
+        throw new EditError(400, `日期要写成 YYYY-MM-DD：${date}`);
+      const { info } = await read(lang, await locate(lang, slug));
+      if (info.meta.draft) return "draft";
+      if (info.meta.updatedAt === date) return "same";
+      await patch(lang, slug, { updatedAt: date });
+      return "updated";
+    },
+
     /** 按给的顺序把合集里的顺序写成 1、2、3… */
     async reorder(lang: string, slugs: string[]) {
       for (const [index, slug] of slugs.entries())

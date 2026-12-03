@@ -55,6 +55,8 @@ pnpm content                                    # 看说明
 pnpm content posts [--lang en]                  # 列出文章
 pnpm content rename-post <slug> <新slug>         # 不加 --yes 只列出会改到哪；加了才改
 pnpm content delete-post <slug> [--lang en] [--remove-refs] [--delete-images] --yes
+pnpm content touch <slug>… [--lang en] [--date 2026-12-03]  # 更新日期写成今天（北京时间），草稿不写
+pnpm content touch --changed                    # 对象是 git 里改过、还没提交的文章，各语言版本各算各的
 pnpm content images                             # 列出图片和引用处
 pnpm content add-image <文件> [--name <名字>]     # 存图片，打印要插进正文的那一行
 pnpm content rename-image <文件名> <新名字> --yes
@@ -133,7 +135,7 @@ YAML 头：
 | `title` | 标题 |
 | `description` | 一两句摘要，用在列表页、搜索结果和分享卡片 |
 | `publishedAt` | 发布日期，如 `2026-11-30`；比构建那天晚的不会出现（按北京时间算） |
-| `updatedAt` | 发布后改过时写，可选；列表按它排序 |
+| `updatedAt` | 发布后改过时写，可选；列表按它排序。提交前跑 `pnpm content touch --changed` 自动写成当天 |
 | `tags` | 标签，可选，`[a, b]` 或块列表都行；网址里保留中文，英文转小写 |
 | `draft` | `true` 时不发布，可选 |
 | `hideToc` | `true` 时不显示文章旁的大纲，可选 |

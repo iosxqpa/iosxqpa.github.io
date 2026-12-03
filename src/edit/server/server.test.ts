@@ -56,6 +56,23 @@ describe("文章", () => {
       repo.posts.save("zh", "a", info.hash, { body: "x" })
     ).rejects.toThrow("被别处改过");
   });
+
+  it("写更新日期：加在已有字段后面，草稿不写，同一天不动", async () => {
+    repo = await makeRepo({
+      [`${POSTS}/a.md`]: post("甲", "正文\n", "tags: [x]\n"),
+      [`${POSTS}/b.md`]: post("乙", "正文\n", "draft: true\n"),
+    });
+    expect(await repo.posts.touch("zh", "a", "2026-12-03")).toBe("updated");
+    const saved = await repo.read(`${POSTS}/a.md`);
+    expect(saved).toContain("updatedAt: 2026-12-03\n---\n正文");
+    expect(saved).toContain("tags: [x]");
+    expect(await repo.posts.touch("zh", "a", "2026-12-03")).toBe("same");
+    expect(await repo.posts.touch("zh", "b", "2026-12-03")).toBe("draft");
+    expect(await repo.read(`${POSTS}/b.md`)).not.toContain("updatedAt");
+    await expect(repo.posts.touch("zh", "a", "12-03")).rejects.toThrow(
+      "YYYY-MM-DD"
+    );
+  });
 });
 
 describe("文章改 slug", () => {
