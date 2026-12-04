@@ -1,13 +1,10 @@
+import { existsSync } from "node:fs";
 import type { ResolvedAstroPaperConfig } from "@/types/config";
 import { getAssetPath } from "./withBase";
 
-const publicFiles = import.meta.glob("/public/*", {
-  eager: false,
-  query: "?url",
-});
-
+// 只在构建 / dev 的服务端跑（Layout 的头部），工作目录是站点根目录
 function existsInPublic(filename: string): boolean {
-  return `/public/${filename}` in publicFiles;
+  return existsSync(`public/${filename}`);
 }
 
 /**
