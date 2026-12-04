@@ -26,7 +26,7 @@ export default defineConfig({
     mdx(),
     sitemap({
       filter: page =>
-        config.features?.showArchives !== false || !/\/archives\/?$/.test(page),
+        config.features?.showTimeline !== false || !/\/timeline(\/published)?\/?$/.test(page),
     }),
     // 编辑模式：只在 pnpm dev 时有 /_edit，不进构建产物。页面用 React 写；站点本身不用 React，
     // 构建时不加 React，免得产物里多一份没人用的 React 运行时

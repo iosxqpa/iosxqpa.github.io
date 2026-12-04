@@ -10,7 +10,7 @@
 - 头像 `src/assets/avatar.jpg`：从作者给的 1200×1200 原图里裁出以人物为中心的正方形（x 400–900、y 440–940，右上的竖排字不要），页面上由 Astro 的 `<Image>` 按用到的尺寸输出 webp。用在两处：首页名片（大圆头像，外面一圈铅笔圆）和其他页面导航栏站名前的小圆头像
 - 访问统计用 [Umami Cloud](https://umami.is/)（不用 cookie），脚本和 Website ID 在 `src/custom/Head.astro`；只在 `pnpm build` 出来的页面里加载，`pnpm dev` 不加载，只统计 iosxqpa.github.io 上的访问（本地 preview 不算）。要关掉，删掉那个文件里的 `<script>`
 
-基于 [AstroPaper](https://github.com/satnaing/astro-paper)（MIT，许可证见 `LICENSE`）改的：功能沿用它的（搜索、标签、归档（画成一条时间线）、文章旁的大纲、亮暗切换、RSS、sitemap），外观换成我们视频的「铅笔说明书」画风。推到 `master` 后由 GitHub Actions 构建、发布到 GitHub Pages（`.github/workflows/deploy.yml`）。
+基于 [AstroPaper](https://github.com/satnaing/astro-paper)（MIT，许可证见 `LICENSE`）改的：功能沿用它的（搜索、标签、时间线（按更新、按发布两条）、文章旁的大纲、亮暗切换、RSS、sitemap），外观换成我们视频的「铅笔说明书」画风。推到 `master` 后由 GitHub Actions 构建、发布到 GitHub Pages（`.github/workflows/deploy.yml`）。
 
 ```bash
 pnpm install

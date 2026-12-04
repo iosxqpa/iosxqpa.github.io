@@ -23,7 +23,7 @@ export default defineAstroPaperConfig({
     lightAndDarkMode: true,
     // 动态生成分享图要给 satori 带一份完整的中文字体，太重，关掉；统一用 public/default-og.png
     dynamicOgImage: false,
-    showArchives: true,
+    showTimeline: true,
     showBackButton: true,
     editPost: { enabled: false },
     search: "pagefind",

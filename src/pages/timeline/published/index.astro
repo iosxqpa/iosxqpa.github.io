@@ -1,0 +1,13 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+import Timeline from "../_components/Timeline.astro";
+import config from "@/config";
+
+// 关掉 `showTimeline` 时这页是 404
+const notFoundUrl = getRelativeLocaleUrl(Astro.currentLocale ?? config.site.lang, "404");
+if (!config.features.showTimeline && notFoundUrl) {
+  return Astro.rewrite(notFoundUrl);
+}
+---
+
+<Timeline by="published" />

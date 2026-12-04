@@ -1,10 +1,9 @@
 ---
 import DraftMark from "@/components/DraftMark.astro";
+import DateItem from "@/components/DateItem.astro";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { getCollection, type CollectionEntry } from "astro:content";
-import dayjs from "dayjs";
-import utc from "dayjs/plugin/utc";
-import timezone from "dayjs/plugin/timezone";
+import type dayjs from "dayjs";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
@@ -12,48 +11,66 @@ import Main from "@/components/Main.astro";
 import Footer from "@/components/Footer.astro";
 import Tag from "@/components/Tag.astro";
 import { postFilter } from "@/utils/postFilter";
-import { resolveTimezone } from "@/utils/resolveTimezone";
 import { getPostUrl } from "@/utils/getPostPaths";
 import { slugifyStr } from "@/utils/slugify";
-import { getPostsByGroupCondition } from "./_utils/getPostsByGroupCondition";
+import { postDates } from "@/utils/postDates";
+import { getPostsByGroupCondition } from "../_utils/getPostsByGroupCondition";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
 
-dayjs.extend(utc);
-dayjs.extend(timezone);
+type Props = {
+  /**
+   * 两条时间线：
+   * - updated：按更新日期排，没更新过的按发布日期
+   * - published：按发布日期排
+   */
+  by: "updated" | "published";
+};
+
+const { by } = Astro.props;
 
 const locale = Astro.currentLocale ?? config.site.lang;
-
-// Redirect to 404 page if `showArchives` config is false
-const notFoundUrl = getRelativeLocaleUrl(locale, "404");
-if (!config.features.showArchives && notFoundUrl) {
-  return Astro.rewrite(notFoundUrl);
-}
-
 const t = useTranslations(locale);
 
 const posts = await getCollection("posts");
 const filteredPosts = posts.filter(postFilter);
 
-// 按文章署名上显示的那一天分组（见 Datetime.astro），不按构建机器的时区
-const publishDate = (post: CollectionEntry<"posts">) =>
-  dayjs(post.data.publishedAt).tz(
-    resolveTimezone(post.data.timezone ?? config.site.timezone)
-  );
+// 按文章署名上显示的那一天排、分组（见 utils/postDates.ts），不按构建机器的时区
+const dates = new Map(filteredPosts.map(post => [post.id, postDates(post.data)]));
+const lineDate = (post: CollectionEntry<"posts">) => {
+  const d = dates.get(post.id)!;
+  return by === "updated" ? d.latest : d.published;
+};
 
 const byNewest = (a: CollectionEntry<"posts">, b: CollectionEntry<"posts">) =>
-  b.data.publishedAt.getTime() - a.data.publishedAt.getTime();
+  lineDate(b).valueOf() - lineDate(a).valueOf();
+
+// 同一年的只写月日，别的年份连年一起写
+const shortDate = (d: dayjs.Dayjs, year: number) =>
+  d.year() === year ? d.format("M 月 D 日") : d.format("YYYY 年 M 月 D 日");
+
+// 每篇下面那行小字：时间线排的那个日期在前，另一个日期（有的话）跟在后面
+const dateLine = (post: CollectionEntry<"posts">) => {
+  const { published, updated } = dates.get(post.id)!;
+  const year = lineDate(post).year();
+  const pub = { kind: "published" as const, date: published };
+  const upd = updated && { kind: "updated" as const, date: updated };
+  const items = by === "updated" ? [upd, pub] : [pub, upd];
+  return items
+    .filter(item => item !== undefined)
+    .map(({ kind, date }) => ({ kind, date, text: shortDate(date, year) }));
+};
 
 // 年 → 月 → 文章，都是新的在上
 const years = Object.entries(
-  getPostsByGroupCondition(filteredPosts, post => publishDate(post).year())
+  getPostsByGroupCondition(filteredPosts, post => lineDate(post).year())
 )
   .sort(([a], [b]) => Number(b) - Number(a))
   .map(([year, yearPosts]) => ({
     year,
     count: yearPosts.length,
     months: Object.entries(
-      getPostsByGroupCondition(yearPosts, post => publishDate(post).month() + 1)
+      getPostsByGroupCondition(yearPosts, post => lineDate(post).month() + 1)
     )
       .sort(([a], [b]) => Number(b) - Number(a))
       .map(([month, monthPosts]) => {
@@ -63,22 +80,45 @@ const years = Object.entries(
           // 同一天的几篇：第一篇的节点是日期徽章，后面的只点一个小圆点
           posts: sorted.map((post, i) => ({
             post,
-            day: publishDate(post).date(),
+            day: lineDate(post).date(),
+            dates: dateLine(post),
             firstOfDay:
-              i === 0 ||
-              publishDate(sorted[i - 1]).date() !== publishDate(post).date(),
+              i === 0 || lineDate(sorted[i - 1]).date() !== lineDate(post).date(),
           })),
         };
       }),
   }));
+
+const lines = [
+  { key: "updated", label: t.pages.timelineByUpdated, path: "timeline" },
+  { key: "published", label: t.pages.timelineByPublished, path: "timeline/published" },
+] as const;
 ---
 
-<Layout title={`${t.pages.archivesTitle} | ${config.site.title}`}>
+<Layout title={`${t.pages.timelineTitle} | ${config.site.title}`}>
   <Header />
 
   <Breadcrumb />
 
-  <Main pageTitle={t.pages.archivesTitle} pageDesc={t.pages.archivesDesc}>
+  <Main
+    pageTitle={t.pages.timelineTitle}
+    pageDesc={by === "updated" ? t.pages.timelineDescUpdated : t.pages.timelineDescPublished}
+  >
+    <nav class="tl-switch" aria-label={t.pages.timelineSwitch}>
+      {
+        lines.map(({ key, label, path }, i) =>
+          key === by ? (
+            <span class:list={["tl-switch-item band", `tone-${i + 1}`]} aria-current="page">
+              {label}
+            </span>
+          ) : (
+            <a class="tl-switch-item" href={getRelativeLocaleUrl(locale, path)}>
+              {label}
+            </a>
+          )
+        )
+      }
+    </nav>
     <div class="timeline">
       {
         years.map(({ year, count, months }) => (
@@ -99,7 +139,7 @@ const years = Object.entries(
                   <span class="tl-count">{`${monthPosts.length} 篇`}</span>
                 </h3>
                 <ol class="tl-posts">
-                  {monthPosts.map(({ post, day, firstOfDay }) => (
+                  {monthPosts.map(({ post, day, dates: postDateLine, firstOfDay }) => (
                     <li class="tl-post">
                       {firstOfDay ? (
                         <span
@@ -112,9 +152,9 @@ const years = Object.entries(
                         <span class="tl-dot" aria-hidden="true" />
                       )}
                       <p class="tl-date">
-                        <time datetime={publishDate(post).toISOString()}>
-                          {`${month} 月 ${day} 日`}
-                        </time>
+                        {postDateLine.map(item => (
+                          <DateItem {...item} />
+                        ))}
                       </p>
                       <a
                         class="tl-title hand"
@@ -150,6 +190,26 @@ const years = Object.entries(
    * 年是线上一个手画的圈，月是一小笔刻度加一段色带，每篇文章一个节点：
    * 一天的第一篇是日期徽章（纸片 + 往右下错开的色片 + 铅笔圈 + 日子），同一天后面的只点一个小圆点。
    */
+  /* 两条时间线的切换：当前这条压一段色带，另一条是普通链接 */
+  .tl-switch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.4rem;
+    margin-top: 1rem;
+    font-family: var(--font-hand);
+    font-size: 1.1rem;
+  }
+  .tl-switch a.tl-switch-item {
+    color: var(--graphite-dim);
+  }
+  .tl-switch a.tl-switch-item:hover {
+    color: var(--graphite);
+    background-image: var(--link-line);
+    background-repeat: repeat-x;
+    background-position: 0 100%;
+    background-size: 60px 6px;
+  }
+
   .timeline {
     --axis: 1.15rem; /* 竖线离左边的距离 */
     --indent: 3.4rem; /* 文字离左边的距离 */
@@ -303,6 +363,9 @@ const years = Object.entries(
   }
 
   .tl-date {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 1em;
     color: var(--graphite-dim);
     font-size: 0.85rem;
     line-height: 1.5;

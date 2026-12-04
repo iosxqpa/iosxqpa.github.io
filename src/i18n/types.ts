@@ -4,7 +4,7 @@ export interface UIStrings {
     posts: string;
     tags: string;
     about: string;
-    archives: string;
+    timeline: string;
     series: string;
     search: string;
   };
@@ -64,8 +64,16 @@ export interface UIStrings {
     postsTitle: string;
     postsDesc: string;
 
-    archivesTitle: string;
-    archivesDesc: string;
+    timelineTitle: string;
+    /** 时间线「按更新」那条的说明 */
+    timelineDescUpdated: string;
+    /** 时间线「按发布」那条的说明 */
+    timelineDescPublished: string;
+    /** 两条时间线切换的名字 */
+    timelineByUpdated: string;
+    timelineByPublished: string;
+    /** 切换的 aria-label */
+    timelineSwitch: string;
 
     seriesListTitle: string;
     seriesListDesc: string;

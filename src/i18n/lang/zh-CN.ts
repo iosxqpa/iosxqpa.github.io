@@ -7,7 +7,7 @@ export default {
     posts: "文章",
     tags: "标签",
     about: "关于",
-    archives: "归档",
+    timeline: "时间线",
     series: "合集",
     search: "搜索",
   },
@@ -58,8 +58,12 @@ export default {
     postsTitle: "文章",
     postsDesc: "写过的全部文章，新的在前。",
 
-    archivesTitle: "归档",
-    archivesDesc: "全部文章排成一条时间线，新的在上。",
+    timelineTitle: "时间线",
+    timelineDescUpdated: "全部文章按最近一次更新的日期排，新的在上；没更新过的按发布日期。",
+    timelineDescPublished: "全部文章按发布日期排，新的在上。",
+    timelineByUpdated: "按更新",
+    timelineByPublished: "按发布",
+    timelineSwitch: "按哪个日期排",
 
     seriesListTitle: "合集",
     seriesListDesc: "围着同一件事写的几篇，按读的顺序排好。",
