@@ -18,7 +18,7 @@ updatedAt: 2026-12-04
 
 从 GitHub 上挑 Flutter 写的开源 App，在一台 Ubuntu 上用 kxbuild（一个跨平台编译 iOS 的工具）编译成 iOS App，装到 iPhone 上。这篇是清单加问题：编过了哪些，Flutter 项目会遇到哪些报错、怎么改。以后编了新的接着往里加。
 
-「编过」的意思是编译成了 iOS App、装到了 iPhone 上、能打开、点几下不闪退。更深的功能（登录、传文件、远程连接）没有逐个测。
+「编过」的意思是编译成了 iOS App、装到了 iPhone 上、能打开、点几下不闪退。更深的功能（登录、传文件等）没有逐个测。
 
 每个项目是怎么编过的、要打的补丁、一条命令编译的脚本，都在 [flutter-ios-without-mac](https://github.com/iosxqpa/flutter-ios-without-mac)。和 Flutter 无关、换别的技术栈也会遇到的报错，写在[另一篇](/blog/ios-build-without-mac-errors/)里，这里用到时链过去。
 
