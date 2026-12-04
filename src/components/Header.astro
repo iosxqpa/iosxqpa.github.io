@@ -62,7 +62,7 @@ const links = [
     </a>
     )}
     <nav aria-label="主导航">
-      <ul class="flex items-center gap-0.5 sm:gap-2">
+      <ul class="flex items-center gap-0 sm:gap-2">
         {
           links.map(({ key, label }) => (
             <li>
@@ -192,7 +192,7 @@ const links = [
   :global([data-theme="dark"]) .theme-icon-sun {
     display: block;
   }
-  /* 手机上头像、站名、四个词加两个图标要排进一行：收紧字距、图标宽度，头像小一点 */
+  /* 手机上头像、站名、四个栏目加两个图标要排进一行（375 宽也排得下）：收紧字距、图标宽度，头像小一点 */
   @media (max-width: 430px) {
     .site-title {
       gap: 0.35rem;
@@ -203,11 +203,11 @@ const links = [
       height: 1.75rem;
     }
     .nav-link {
-      padding-inline: 0.22rem;
-      font-size: 1.05rem;
+      padding-inline: 0.12rem;
+      font-size: 1rem;
     }
     .nav-icon {
-      width: 1.85rem;
+      width: 1.7rem;
     }
   }
   /* 再窄（小屏手机）：站名只留头像，字给读屏软件读 */
@@ -225,7 +225,7 @@ const links = [
       height: 2rem;
     }
     .nav-link {
-      padding-inline: 0.2rem;
+      padding-inline: 0.12rem;
       font-size: 1rem;
     }
   }
