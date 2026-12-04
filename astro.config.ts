@@ -88,8 +88,14 @@ export default defineConfig({
     server: {
       watch: {
         ignored: [
-          "**/.astro/**",
-          "**/public/pagefind/**"
+          // .astro/ 里只有两个文件要听：文章改了 Astro 重写 data-store.json，
+          // 文章里引用的图片变了重写 content-assets.mjs，dev 靠这两个文件的改动刷新页面。
+          // 其余（.prerender/ 等）是缓存，不听
+          (path: string) =>
+            /[\\/]\.astro[\\/]/.test(path) &&
+            !/[\\/]\.astro[\\/](data-store\.json|content-assets\.mjs)$/.test(path),
+          "**/public/pagefind/**",
+          "**/dist/**",
         ],
       },
     },
