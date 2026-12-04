@@ -167,19 +167,13 @@ AppFlowy 在这里多绕了一圈。用 Flutter 3.47 生成时报 `Exception: Mi
 
 下面这些在 Flutter 项目里遇到，但原因和 Flutter 无关，写在[另一篇](/blog/ios-build-without-mac-errors/)里：
 
-- [Ubuntu 上的 sh 不是 bash](/blog/ios-build-without-mac-errors/#ubuntu-上的-sh-不是-bash)：带 Rust 的 Flutter 插件多半用 cargokit 编译，它用 `sh` 运行 bash 的脚本，在 Mac 上没问题，Ubuntu 上 `sh` 是 dash。LocalSend、kelivo、NipaPlay、AppFlowy 都遇到。让这台电脑的 `sh` 指向 bash（`sudo ln -sf bash /usr/bin/sh`）就不用改项目；这次用的是把调用改成 `bash`：
-
-  ```bash
-  kxbuildfix flutter sh-to-bash <工程>
-  cd ios && pod install
-  ```
-
+- [Ubuntu 上的 sh 不是 bash](/blog/ios-build-without-mac-errors/#ubuntu-上的-sh-不是-bash)：LocalSend、kelivo、NipaPlay、AppFlowy 遇到，用 `kxbuildfix flutter sh-to-bash` 或把 `sh` 链到 bash。
 - [目录名的大小写](/blog/ios-build-without-mac-errors/#目录名的大小写)：anx-reader 的分享扩展目录、RustDesk 的 `FMDB` 头文件。
-- [构建脚本默认在 Mac 上给 iPhone 编](/blog/ios-build-without-mac-errors/#构建脚本默认在-mac-上给-iphone-编)：RustDesk、AppFlowy、NipaPlay、kelivo，工程里自带 Rust、C/C++ 编译的都有。
-- [能力要去掉](/blog/ios-build-without-mac-errors/#能力要去掉)：每个声明了能力的项目都要做，LocalSend 去掉之后的影响也在那里。
-- [CocoaPods](/blog/ios-build-without-mac-errors/#cocoapods)：`The sandbox is not in sync with the Podfile.lock`、最低系统版本。Flutter 现在要求 iOS 15.0，`ios/Podfile` 开头那行改成 `platform :ios, '15.0'`。
-- [源码不全](/blog/ios-build-without-mac-errors/#源码不全)：依赖在 git 子模块里的；gsy_github_app_flutter 放登录参数的 `lib/common/config/ignoreConfig.dart` 不进仓库，照它的 README 建一个。
-- [日志里找真正的报错](/blog/ios-build-without-mac-errors/#日志里找真正的报错)：最后一行常常只是 `PhaseScriptExecution failed`，Flutter 的编译错误在前面，搜 `Error:`。
+- [构建脚本默认在 Mac 上给 iPhone 编](/blog/ios-build-without-mac-errors/#构建脚本默认在-mac-上给-iphone-编)：RustDesk、AppFlowy、NipaPlay、kelivo。
+- [能力要去掉](/blog/ios-build-without-mac-errors/#能力要去掉)：每个声明了能力的项目都要做。
+- [CocoaPods](/blog/ios-build-without-mac-errors/#cocoapods)：Flutter 现在要求 iOS 15.0，`ios/Podfile` 开头那行改成 `platform :ios, '15.0'`。
+- [源码不全](/blog/ios-build-without-mac-errors/#源码不全)：gsy_github_app_flutter 的 `lib/common/config/ignoreConfig.dart` 要照它的 README 自己建。
+- [日志里找真正的报错](/blog/ios-build-without-mac-errors/#日志里找真正的报错)：Flutter 的编译错误搜 `Error:`。
 
 ## 两个大的：AppFlowy 和 RustDesk
 
