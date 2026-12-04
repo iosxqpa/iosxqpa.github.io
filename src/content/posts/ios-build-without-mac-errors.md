@@ -1,6 +1,6 @@
 ---
 title: 没有 Mac 编译 iOS 开源项目：和技术栈无关的报错
-description: 在 Linux 上用 kxbuild 编译 iOS 开源项目，和技术栈无关的报错：sh 和 bash、目录名大小写、构建脚本默认在 Mac 上编、描述文件不带能力、CocoaPods，原因和改法。
+description: 在 Linux 上用 kxbuild 编译 iOS 开源项目，和技术栈无关的报错：sh 不是 bash、目录名大小写、构建脚本默认在 Mac 上编、描述文件不带能力、CocoaPods，原因和改法。
 tags:
   - iOS开发
   - 没有Mac
@@ -12,7 +12,7 @@ tags:
 publishedAt: 2026-12-03
 series: 没有 Mac 编译开源项目
 seriesOrder: 2
-updatedAt: 2026-12-03
+updatedAt: 2026-12-04
 ---
 
 在 Linux 上用 kxbuild（一个跨平台编译 iOS 的工具）把 GitHub 上的开源项目编译成 iOS App 时，有一些报错和项目用什么写的无关：换成别的技术栈，只要工程里有同样的东西，就会遇到同样的问题。这篇把它们收在一起，以后遇到新的接着往里加。用某个技术栈才有的问题写在各自的文章里，比如 [Flutter 那篇](/blog/flutter-apps-without-mac/)。
@@ -23,21 +23,33 @@ updatedAt: 2026-12-03
 
 ## 不用 Mac 才会遇到的
 
-### 用 sh 跑了 bash 的脚本
+### Ubuntu 上的 sh 不是 bash
 
 ```
 cargokit/build_pod.sh: 40: Syntax error: "(" unexpected
 ```
 
-脚本里用了 bash 才有的写法（这里第 40 行是一个数组），调用的地方却写的是 `sh`：
+这不是项目写错了。脚本本来就是写给 bash 的（这里第 40 行是一个数组），调用的地方写的是 `sh`：
 
 ```
 sh "$PODS_TARGET_SRCROOT/../cargokit/build_pod.sh" ...
 ```
 
-Mac 上的 `sh` 就是 bash，所以作者没发现；Ubuntu 上的 `sh` 是 dash，不认这些写法。把调用的 `sh` 改成 `bash` 就过了。
+在 Mac 上，`/bin/sh` 运行的就是 bash，这样写没问题。Ubuntu 上 `/usr/bin/sh` 是指向 dash 的链接，dash 不认 bash 的写法，所以报语法错。差别在编译用的电脑上，不在项目里。
 
-`make` 默认也用 `sh` 跑命令，报的是 `/bin/sh: 1: Syntax error: redirection unexpected`。不用改 Makefile，给它指定 shell：
+两种办法，选一种：
+
+- **让这台电脑的 `sh` 也指向 bash**，项目一个字不用改：
+
+  ```bash
+  sudo ln -sf bash /usr/bin/sh
+  ```
+
+  Ubuntu 上 `/bin` 就是 `/usr/bin`，改这一处就够了。它对这台电脑上所有用 `sh` 运行的脚本都生效，想换回来就 `sudo ln -sf dash /usr/bin/sh`。
+
+- **把调用的 `sh` 改成 `bash`**：脚本本来就是 bash 的，这样改也对，只是改的是别人的代码（插件在 pub 缓存里的，改的是缓存里那一份）。[kxbuildfix](https://github.com/iosxqpa/kxbuildfix) 的 `flutter sh-to-bash` 做的就是这件事。
+
+`make` 默认也用 `sh` 跑命令，报的是 `/bin/sh: 1: Syntax error: redirection unexpected`。第一种办法同样能解决；不想动系统的话，给 `make` 指定 shell：
 
 ```bash
 MAKEFLAGS=SHELL=/bin/bash pod install
@@ -49,7 +61,7 @@ MAKEFLAGS=SHELL=/bin/bash pod install
 The file ".../ios/shareExtension/shareExtension.entitlements" could not be opened: ... no such file or directory
 ```
 
-工程里写的目录是小写的 `shareExtension`，仓库里的目录是大写的 `ShareExtension`。Mac 的文件系统默认不分大小写，Linux 分。建一个链接：
+工程里写的目录是小写的 `shareExtension`，仓库里的目录是大写的 `ShareExtension`。Mac 的文件系统（APFS）默认不区分大小写，`shareExtension` 和 `ShareExtension` 是同一个目录；格式化时也可以选区分大小写的，但很少有人这么选。Linux 的文件系统区分大小写。建一个链接：
 
 ```bash
 ln -s ShareExtension ios/shareExtension

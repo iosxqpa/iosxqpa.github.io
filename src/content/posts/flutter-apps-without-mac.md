@@ -13,7 +13,7 @@ tags:
 publishedAt: 2026-12-03
 series: 没有 Mac 编译开源项目
 seriesOrder: 1
-updatedAt: 2026-12-03
+updatedAt: 2026-12-04
 ---
 
 从 GitHub 上挑 Flutter 写的开源 App，在一台 Ubuntu 上用 kxbuild（一个跨平台编译 iOS 的工具）编译成 iOS App，装到 iPhone 上。这篇是清单加问题：编过了哪些，Flutter 项目会遇到哪些报错、怎么改。以后编了新的接着往里加。
@@ -167,7 +167,7 @@ AppFlowy 在这里多绕了一圈。用 Flutter 3.47 生成时报 `Exception: Mi
 
 下面这些在 Flutter 项目里遇到，但原因和 Flutter 无关，写在[另一篇](/blog/ios-build-without-mac-errors/)里：
 
-- [用 sh 跑了 bash 的脚本](/blog/ios-build-without-mac-errors/#用-sh-跑了-bash-的脚本)：带 Rust 的 Flutter 插件多半用 cargokit 编译，它用 `sh` 调 bash 的脚本。LocalSend、kelivo、NipaPlay、AppFlowy 都遇到，改法做成了一条命令：
+- [Ubuntu 上的 sh 不是 bash](/blog/ios-build-without-mac-errors/#ubuntu-上的-sh-不是-bash)：带 Rust 的 Flutter 插件多半用 cargokit 编译，它用 `sh` 运行 bash 的脚本，在 Mac 上没问题，Ubuntu 上 `sh` 是 dash。LocalSend、kelivo、NipaPlay、AppFlowy 都遇到。让这台电脑的 `sh` 指向 bash（`sudo ln -sf bash /usr/bin/sh`）就不用改项目；这次用的是把调用改成 `bash`：
 
   ```bash
   kxbuildfix flutter sh-to-bash <工程>
@@ -205,7 +205,7 @@ RustDesk 反过来，不用 Mac 才有的问题最集中：6 个 C/C++ 库、Rus
 ## 小结
 
 - 只有「插件没接进工程」是几乎每个项目都有的，一条命令解决。
-- 带 Rust 的项目多一个 `sh` 和 bash 的问题，也是一条命令。
+- 带 Rust 的项目在 Ubuntu 上多一个 `sh` 不是 bash 的问题，改系统的一个链接，或者一条命令改项目。
 - 普通的 Flutter 项目到这里基本就够了，一次编过的大多属于这种。
 - 剩下的报错大多和 Mac 无关，是项目旧了。
 - 真正难的是工程里自带 C/C++ 编译的项目，要自己配交叉编译的工具链，目前是一个个项目单独处理。
