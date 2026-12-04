@@ -2,10 +2,13 @@
 /**
  * 首页是一张名片：头像、站名、大标题「没有 Mac，也做 iOS 开发」和一段介绍，旁边那张铅笔小画
  * （首页的导航栏不放头像和站名，见 Header.astro）；
- * 下面按组列链接（视频、iOS 开发工具），左边手写组名，右边每行「名字 —— 一句说明 →」。
- * 链接的内容在 src/data/channels.ts、src/data/tools.ts。文章在导航栏的「文章」（/blog/），RSS 在页脚。
+ * 下面按组列链接（文章、视频、iOS 开发工具），左边手写组名，右边每行「名字 —— 一句说明 →」。
+ * 「文章」组是最新更新、最新发布、最早发布的三篇，点进去是那篇文章；全部文章在导航栏的「文章」（/blog/），RSS 在页脚。
+ * 视频、工具链接的内容在 src/data/channels.ts、src/data/tools.ts。
  */
 import { getRelativeLocaleUrl } from "astro:i18n";
+import { getCollection } from "astro:content";
+import type dayjs from "dayjs";
 import { Image } from "astro:assets";
 import avatar from "@/assets/avatar.jpg";
 import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
@@ -13,6 +16,10 @@ import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import HeroSketch from "@/components/HeroSketch.astro";
+import DateItem from "@/components/DateItem.astro";
+import { postFilter } from "@/utils/postFilter";
+import { postDates } from "@/utils/postDates";
+import { getPostUrl } from "@/utils/getPostPaths";
 import config from "@/config";
 import { TOOLS } from "@/data/tools";
 import { CHANNELS } from "@/data/channels";
@@ -32,9 +39,44 @@ type Row = {
   sub?: boolean;
   /** 名字后面用等宽字写的一串字（邀请码） */
   code?: string;
+  /** 名字后面的日期（文章组） */
+  date?: { kind: "published" | "updated"; date: dayjs.Dayjs };
 };
 
+// 文章组：最新更新、最新发布、最早发布各一篇（同一天的几篇取发布晚的那篇）；没有更新过的文章就不列「最新更新」
+const posts = (await getCollection("posts")).filter(postFilter).map(post => ({
+  post,
+  ...postDates(post.data),
+}));
+type DatedPost = (typeof posts)[number];
+const pick = (
+  list: DatedPost[],
+  dateOf: (p: DatedPost) => dayjs.Dayjs | undefined,
+  newest: boolean
+) =>
+  list
+    .filter(p => dateOf(p))
+    .sort((a, b) => {
+      const diff = dateOf(a)!.valueOf() - dateOf(b)!.valueOf();
+      return (newest ? -diff : diff) || b.published.valueOf() - a.published.valueOf();
+    })[0];
+const postRows = (
+  [
+    ["最新更新", "updated", pick(posts, p => p.updated, true)],
+    ["最新发布", "published", pick(posts, p => p.published, true)],
+    ["最早发布", "published", pick(posts, p => p.published, false)],
+  ] as const
+)
+  .filter(([, , p]) => p)
+  .map(([name, kind, p]): Row => ({
+    name,
+    desc: p!.post.data.title,
+    url: getPostUrl(p!.post.id, p!.post.filePath, locale),
+    date: { kind, date: kind === "updated" ? p!.updated! : p!.published },
+  }));
+
 const groups: { name: string; tone: number; rows: Row[] }[] = [
+  { name: "文章", tone: 2, rows: postRows },
   {
     name: "视频",
     tone: 0,
@@ -124,6 +166,11 @@ const groups: { name: string; tone: number; rows: Row[] }[] = [
                   >
                     {row.name}
                   </a>
+                  {row.date && (
+                    <span class="row-date">
+                      <DateItem {...row.date} />
+                    </span>
+                  )}
                   {row.code && (
                     <span class="row-code" translate="no">
                       {row.code}
@@ -285,7 +332,7 @@ const groups: { name: string; tone: number; rows: Row[] }[] = [
      让它独占一行排到下面，不和中文挤在同一行里 */
   .link-row
     > :global(
-      :not(.row-link, .row-code, .row-extra, .row-dash, .row-desc, .row-arrow)
+      :not(.row-link, .row-date, .row-code, .row-extra, .row-dash, .row-desc, .row-arrow)
     ) {
     flex-basis: 100%;
     color: var(--graphite-dim);
@@ -295,7 +342,7 @@ const groups: { name: string; tone: number; rows: Row[] }[] = [
   /* 插件在译文前面放了一个 <br>，单独占一行就多空出一行，去掉 */
   .link-row
     > :global(
-      :not(.row-link, .row-code, .row-extra, .row-dash, .row-desc, .row-arrow)
+      :not(.row-link, .row-date, .row-code, .row-extra, .row-dash, .row-desc, .row-arrow)
     )
     > :global(br) {
     display: none;
@@ -329,6 +376,11 @@ const groups: { name: string; tone: number; rows: Row[] }[] = [
   }
   .link-row.is-sub .row-link {
     font-size: 1rem;
+  }
+  .row-date {
+    flex: none;
+    color: var(--graphite-dim);
+    font-size: 0.85rem;
   }
   .row-code {
     flex: none;
