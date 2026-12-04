@@ -24,6 +24,7 @@ updatedAt: 2026-12-04
 
 - 电脑 Ubuntu 24.04，手机 iPhone X（iOS 16.7.11）。
 - 签名用的是不带任何能力的通配符描述文件，所以工程里声明的能力（推送、App Group 等）都去掉了，对应的功能会受影响，见[能力要去掉](/blog/ios-build-without-mac-errors/#能力要去掉)。
+- 编这些项目时用的是 kxbuild 1.0.2026120105 到 1.0.2026120409。1.0.2026120416 起，下面「插件没有接进 iOS 工程」「Flutter 3.50 的插件包是空的」两个问题 kxbuild 已经自己处理了。
 - 「编了几次」是 `kxbuild build` 一共跑了几次才成功，1 就是一次过。一次过的项目多数在编之前也做过准备，见下面的报错。
 
 ## 编过的
@@ -81,6 +82,9 @@ error: module 'audioplayers_darwin' not found
 
 新版 Flutter 新建的工程，模板里本来就带这两样，不会遇到这个问题。用旧版 Flutter 建的工程没有：在 Mac 上用新版 Flutter `flutter build ios`、`flutter run` 时，Flutter 会在编译前自动加上；但这两个命令只能在 macOS 上运行，kxbuild 自己编译，不走这一步。开源项目大多建得早，所以最常见。实测 Flutter 3.19.6 的模板里没有，3.27.4 的已经有了。
 
+> [!NOTE]
+> kxbuild 1.0.2026120416 起，`kxbuild doctor` 会自己把插件包接进工程（输出 `Added the Flutter plugins' Swift package to the Xcode project`），这一节的问题不会再遇到。下面是较早版本的做法。
+
 两样都做成了一条命令：
 
 ```bash
@@ -99,6 +103,9 @@ error: module 'sentry_flutter' not found
 ```
 
 报错和上一个一样，但接上包也没用。Saber、Butterfly 遇到，它们要求 Flutter 3.50。
+
+> [!NOTE]
+> kxbuild 1.0.2026120416 起，`kxbuild doctor` 在 Flutter 3.50.x 上也能改好这一处，这一节的问题不会再遇到。下面是较早版本的情况。
 
 kxbuild 会改 Flutter 工具的几处代码，让它在没有 Xcode 的电脑上也生成插件包。3.50.0 和 3.50.1 上有一处没改成功，因为那段代码换了写法；`kxbuild doctor` 没有提示，加 `-v` 看到的还是 `already patched xcode_project.dart`。结果 Flutter 判定这个工程不用 Swift Package，包生成了，里面没有插件，插件改走 CocoaPods。只支持 Swift Package 的插件（比如 `sentry_flutter` 10.6）两边都没有；工程里没有 `Podfile` 的（新版 Flutter 新建的工程就没有），连普通插件都找不到。
 
@@ -222,7 +229,7 @@ RustDesk 反过来，不用 Mac 才有的问题最集中：6 个 C/C++ 库、Rus
 
 ## 小结
 
-- 只有「插件没接进工程」是几乎每个项目都有的，一条命令解决。
+- 只有「插件没接进工程」是几乎每个项目都有的，一条命令解决；kxbuild 1.0.2026120416 起 doctor 已经自己做了。
 - 带 Rust 的项目在 Ubuntu 上多一个 `sh` 不是 bash 的问题，改系统的一个链接，或者一条命令改项目。
 - 普通的 Flutter 项目到这里基本就够了，一次编过的大多属于这种。
 - 剩下的报错大多和 Mac 无关，是项目旧了。
