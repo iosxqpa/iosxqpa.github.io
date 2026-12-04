@@ -1,0 +1,45 @@
+---
+/**
+ * 一个日期，前面一个小图标代替「发布于」「更新于」：日历是发布，刷新箭头是更新。
+ * 文字给读屏软件读，鼠标停上去也能看到
+ */
+import type dayjs from "dayjs";
+import IconCalendar from "@/assets/icons/IconCalendar.svg";
+import IconRefresh from "@/assets/icons/IconRefresh.svg";
+import { useTranslations } from "@/i18n";
+import { formatDate } from "@/utils/postDates";
+
+type Props = {
+  kind: "published" | "updated";
+  date: dayjs.Dayjs;
+  /** 显示的文字，不写就是「2026 年 11 月 30 日」 */
+  text?: string;
+};
+
+const { kind, date, text = formatDate(date) } = Astro.props;
+const t = useTranslations(Astro.currentLocale);
+const label = kind === "published" ? t.post.publishedAt : t.post.updatedAt;
+const Icon = kind === "published" ? IconCalendar : IconRefresh;
+---
+
+<span class="date-item" title={`${label} ${text}`}>
+  <Icon class="date-icon" aria-hidden="true" />
+  <span class="sr-only">{label}</span>
+  <time datetime={date.toISOString()}>{text}</time>
+</span>
+
+<style>
+  .date-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    white-space: nowrap;
+  }
+  .date-icon {
+    flex: none;
+    width: 1.05em;
+    height: 1.05em;
+    stroke-width: 1.8;
+    opacity: 0.85;
+  }
+</style>

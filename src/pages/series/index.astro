@@ -6,6 +6,7 @@ import Header from "@/components/Header.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import Main from "@/components/Main.astro";
 import Footer from "@/components/Footer.astro";
+import Datetime from "@/components/Datetime.astro";
 import { getAllSeries } from "@/utils/series";
 import { getPostUrl } from "@/utils/getPostPaths";
 import { useTranslations, tplStr } from "@/i18n";
@@ -39,7 +40,17 @@ const allSeries = getAllSeries(await getCollection("posts"));
               {s.posts.map((p, i) => (
                 <li>
                   <span class="num-ring">{i + 1}</span>
-                  <a href={getPostUrl(p.id, p.filePath, locale)}>{p.data.title}</a>
+                  <div class="min-w-0">
+                    <a href={getPostUrl(p.id, p.filePath, locale)}>{p.data.title}</a>
+                    <p class="series-entry-date">
+                      <Datetime
+                        publishedAt={p.data.publishedAt}
+                        updatedAt={p.data.updatedAt}
+                        timezone={p.data.timezone}
+                        both
+                      />
+                    </p>
+                  </div>
                 </li>
               ))}
             </ol>
@@ -88,6 +99,9 @@ const allSeries = getAllSeries(await getCollection("posts"));
   .series-entry-count {
     color: var(--graphite-dim);
     font-size: 0.95rem;
+  }
+  .series-entry-date {
+    line-height: 1.5;
   }
   .series-entry-list {
     margin-top: 0.9rem;

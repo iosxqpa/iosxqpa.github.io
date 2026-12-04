@@ -136,9 +136,12 @@ const ogImage = ogImageUrl
     <header class="post-head">
       <h1 class="post-title hand">{title}</h1>
       <p class="post-meta">
-        <Datetime {publishedAt} {updatedAt} {timezone} size="lg" />
-        <span aria-hidden="true">·</span>
-        <span>约 {readMinutes} 分钟读完</span>
+        <span class="post-meta-row">
+          <span class="post-meta-item">
+            <Datetime {publishedAt} {updatedAt} {timezone} size="lg" both />
+          </span>
+          <span class="post-meta-item">约 {readMinutes} 分钟读完</span>
+        </span>
       </p>
       {series && <SeriesCard {series} {post} />}
     </header>
@@ -195,14 +198,33 @@ const ogImage = ogImageUrl
     line-height: 1.4;
     letter-spacing: 0.01em;
   }
+  /*
+   * 日期和阅读时间之间点一个「·」；折行后落在行首的那个「·」
+   * 在 .post-meta-row 往左伸出去的那段里，被 .post-meta 裁掉
+   */
   .post-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
+    --meta-gap: 1.1rem;
+    overflow: hidden;
     margin-top: 0.9rem;
     color: var(--graphite-dim);
     font-size: 0.9rem;
+  }
+  .post-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 0.25rem;
+    margin-inline-start: calc(-1 * var(--meta-gap));
+  }
+  .post-meta-item {
+    position: relative;
+    margin-inline-start: var(--meta-gap);
+  }
+  .post-meta-item::before {
+    content: "·";
+    position: absolute;
+    inset-inline-end: calc(100% + var(--meta-gap) / 2);
+    translate: 50% 0;
   }
   .post-tags {
     display: flex;

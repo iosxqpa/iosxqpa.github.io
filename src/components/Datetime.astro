@@ -1,13 +1,6 @@
 ---
-import dayjs from "dayjs";
-import utc from "dayjs/plugin/utc";
-import timezone from "dayjs/plugin/timezone";
-import config from "@/config";
-import { useTranslations } from "@/i18n";
-import { resolveTimezone } from "@/utils/resolveTimezone";
-
-dayjs.extend(utc);
-dayjs.extend(timezone);
+import DateItem from "./DateItem.astro";
+import { postDates } from "@/utils/postDates";
 
 type Props = {
   class?: string;
@@ -15,36 +8,43 @@ type Props = {
   publishedAt: string | Date;
   timezone?: string;
   updatedAt?: string | Date | null;
+  /** 发布、更新两个日期都显示（文章页、合集页用）；不写就只显示较新的那个（列表用） */
+  both?: boolean;
 };
 
 const {
   publishedAt,
   updatedAt,
   class: className = "",
-  timezone: postTimezone,
+  timezone,
+  both = false,
 } = Astro.props;
 
-const t = useTranslations(Astro.currentLocale);
-
-const isModified = updatedAt && updatedAt > publishedAt;
-
-const datetime = dayjs(isModified ? updatedAt : publishedAt).tz(
-  resolveTimezone(postTimezone ?? config.site.timezone)
-);
-
-// 2026 年 11 月 30 日
-const date = datetime.format("YYYY 年 M 月 D 日");
+const { published, updated } = postDates({ publishedAt, updatedAt, timezone });
 ---
 
 <span class:list={["post-date", className]}>
-  {isModified && <span>{t.post.updatedAt} </span>}
-  <time datetime={datetime.toISOString()}>{date}</time>
+  {
+    both ? (
+      <>
+        <DateItem kind="published" date={published} />
+        {updated && <DateItem kind="updated" date={updated} />}
+      </>
+    ) : updated ? (
+      <DateItem kind="updated" date={updated} />
+    ) : (
+      <DateItem kind="published" date={published} />
+    )
+  }
 </span>
 
 <style>
+  /* 两个日期之间留空，窄的时候折行 */
   .post-date {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.15rem 1em;
     color: var(--graphite-dim);
     font-size: 0.9rem;
-    white-space: nowrap;
   }
 </style>

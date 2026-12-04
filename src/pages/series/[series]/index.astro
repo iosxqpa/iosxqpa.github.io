@@ -49,6 +49,7 @@ const t = useTranslations(locale);
                 publishedAt={post.data.publishedAt}
                 updatedAt={post.data.updatedAt}
                 timezone={post.data.timezone}
+                both
               />
               <a class="series-step-link" href={getPostUrl(post.id, post.filePath, locale)}>
                 <h2 class="series-step-title hand">{post.data.title}</h2>
