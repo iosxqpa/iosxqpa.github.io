@@ -5,7 +5,7 @@ tags: [SideStore, InvalidVPN, iOS 16, 心跳, 侧载, kxbuild, 没有Mac, AI编�
 publishedAt: 2026-11-30
 series: SideStore 与 iOS 侧载
 seriesOrder: 4
-updatedAt: 2026-12-03
+updatedAt: 2026-12-04
 ---
 
 SideStore 是一个装在 iPhone 上的侧载工具：免费 Apple 账号签的 App 七天就过期，它借一个本地 VPN，让手机以为有台电脑连着它，在手机上自己给 App 重新签名、装回去。只有第一次安装需要电脑。
@@ -172,6 +172,9 @@ ld64.lld: error: duplicate symbol: _idevice_new
 
 ### 5. 几样专门的编译工具
 
+> [!NOTE]
+> 2026-12-04：kxbuild（1.0.2026120413）已经带上了 `momc`、`mapc`、`intentbuilderc`，仓库也改成了自己编模型、映射模型、Intent 和小组件，不再手写 Intent 类。下面是当时的做法。
+
 工程里有 Core Data 模型（`.xcdatamodeld`）、映射模型（`.xcmappingmodel`）、Intent 定义（`.intentdefinition`），分别要 `momc`、`mapc`、`intentbuilderc` 来编：
 
 ```
@@ -186,7 +189,7 @@ ERROR Core Data models (.xcdatamodeld) (AltStore.xcdatamodeld) needs momc, which
 
 上面几条一路改下来，自然就得出了最省事的做法：**只用源码编译主程序 `SideStore.app/SideStore`，把它换进同一个提交的官方 ipa**。界面、图标、数据模型、小组件、Frameworks 全是官方原件。这样有几个好处：
 
-- 编不了、或者编得慢的东西（模型、Intent、素材）都不用编，直接用官方的。
+- 编不了、或者编得慢的东西（模型、Intent、素材）都不用编，直接用官方的。现在模型和 Intent 已经能编了，素材还是用官方的。
 - 界面文件也是 Xcode 编好的官方版。我另外试过整个 App 自己编，storyboard 编出来的结果和官方不完全一样，有两处点进去会闪退，要改 storyboard 才好；只换主程序就绕开了这类问题。
 - Bundle ID 不变，iloader 会把它当成官方 SideStore 处理：App ID、App Group、证书、配对文件都和官方流程一样。
 
@@ -195,7 +198,7 @@ ERROR Core Data models (.xcdatamodeld) (AltStore.xcdatamodeld) needs momc, which
 前提是主程序必须和同一个提交的官方 ipa 配对，不能换进别的版本。另外有几个已知的限制：
 
 - 只验证过续签 SideStore 自己。用这个版本装别的 App、续签别的 App，还没有试过。
-- 主程序里少了 `intentbuilderc` 本该生成的两个类，小组件和 Siri、快捷指令的配置可能不正常，没有试过。
+- 主程序里少了 `intentbuilderc` 本该生成的两个类，小组件和 Siri、快捷指令的配置可能不正常，没有试过。2026-12-04 起 Intent 类由 `intentbuilderc` 生成，这一条不再有。
 - 设置里不要把后端切到 `libimobiledevice`，它已经编译时去掉了。
 - 不要在 SideStore 里更新 SideStore 自己，更新后会换回官方版。
 
