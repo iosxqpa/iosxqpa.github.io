@@ -85,6 +85,14 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
+    server: {
+      watch: {
+        ignored: [
+          "**/.astro/**",
+          "**/public/pagefind/**"
+        ],
+      },
+    },
   },
   env: {
     schema: {
