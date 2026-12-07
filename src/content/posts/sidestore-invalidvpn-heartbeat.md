@@ -5,7 +5,7 @@ tags: [SideStore, InvalidVPN, iOS 16, 心跳, 侧载, kxbuild, 没有Mac, AI编�
 publishedAt: 2026-11-30
 series: SideStore 与 iOS 侧载
 seriesOrder: 4
-updatedAt: 2026-12-04
+updatedAt: 2026-12-07
 ---
 
 SideStore 是一个装在 iPhone 上的侧载工具：免费 Apple 账号签的 App 七天就过期，它借一个本地 VPN，让手机以为有台电脑连着它，在手机上自己给 App 重新签名、装回去。只有第一次安装需要电脑。
@@ -140,6 +140,9 @@ AnisetteKit 是 SideSign 的依赖，编译时下载。它的 `Package.swift` �
 
 ### 2. 文件名大小写
 
+> [!NOTE]
+> 2026-12-07：kxbuild 1.0.2026120609 会自己建一个小写的 `openssl.framework` 软链接指向 `OpenSSL.framework`，这个问题不会再遇到（1.0.2026120413 还会报）。下面是当时的情况。
+
 ```
 RemotePairingKit/src/rppairing_tls_psk.h:15:10: fatal error: 'openssl/ssl.h' file not found
 ```
@@ -147,6 +150,9 @@ RemotePairingKit/src/rppairing_tls_psk.h:15:10: fatal error: 'openssl/ssl.h' fil
 代码里写的是小写 `openssl/`，而依赖的库叫 `OpenSSL.framework`。Mac 的文件系统默认不区分大小写，能找到；区分大小写的文件系统上就找不到。可以建一个小写的软链接指过去再加进头文件搜索路径，但其实不用：用到 RemotePairingKit 的只有备用的那个后端，按下一条把它去掉，这个问题也就没了。
 
 ### 3. 一百三十多个同名函数
+
+> [!NOTE]
+> 2026-12-07：kxbuild 的 `ld64.lld` 组件从 `24.0.2026120511` 起，链接时不再把下面两组重复符号当成错误，用 `kxbuild doctor` 更新组件就行。仓库改回两个后端都编进主程序，和官方一样，也不再改弱符号。libplist 枚举不一致改用一个补丁解决：Minimuxer 引入两个后端的 `import` 改成 `@_implementationOnly import`，SideStore 编译时就不再同时加载两份 libplist 的声明。下面是当时的做法。
 
 SideStore 连接手机系统服务的协议有两套实现，叫后端，可以在设置的 User Customizations 里切换：默认的 `idevice` 是 Rust 写的（`libidevice_ffi.a`），备用的 `libimobiledevice` 是 C 写的（`libimobiledevice.a`）。两个库做同样的事，函数也同名，像 `idevice_new`、`afc_file_open`、`misagent_install`，一共 132 个同名符号。
 
@@ -163,6 +169,9 @@ ld64.lld: error: duplicate symbol: _idevice_new
 两个后端各带一份 libplist 的声明，版本不同，还会报枚举不一致；去掉备用后端后这个问题也一起没了。
 
 ### 4. 链接器和编译设置的差异
+
+> [!NOTE]
+> 2026-12-04 用当时的 kxbuild 完整编译时，这三个设置都不加也能编过，ThinLTO 也实际跑了；仓库的 `build.sh` 2026-12-07 起已经不加。下面是当时的情况。
 
 工程打开了 ThinLTO，链接时要一个 `LTOCache` 目录；工程还给链接器传了 `-warn_unused_dylibs`、`-warn_duplicate_libraries` 两个参数，`ld64.lld` 不认。这些都只是编译设置，命令行里关掉就行：
 
@@ -199,7 +208,7 @@ ERROR Core Data models (.xcdatamodeld) (AltStore.xcdatamodeld) needs momc, which
 
 - 只验证过续签 SideStore 自己。用这个版本装别的 App、续签别的 App，还没有试过。
 - 主程序里少了 `intentbuilderc` 本该生成的两个类，小组件和 Siri、快捷指令的配置可能不正常，没有试过。2026-12-04 起 Intent 类由 `intentbuilderc` 生成，这一条不再有。
-- 设置里不要把后端切到 `libimobiledevice`，它已经编译时去掉了。
+- 设置里不要把后端切到 `libimobiledevice`，它已经编译时去掉了。2026-12-07 起两个后端都编进去了，但心跳只加在默认的 `idevice` 里，`libimobiledevice` 后端和官方一样没有心跳，所以还是不要切。
 - 不要在 SideStore 里更新 SideStore 自己，更新后会换回官方版。
 
 ## 七、放到 GitHub：一条命令编出 ipa
@@ -214,7 +223,7 @@ cd SideStore-heartbeat
 ./build.sh
 ```
 
-产物是 `build/SideStore-heartbeat.ipa`。脚本依次做：检查工具和授权；下载官方 nightly ipa，核对 sha256、版本号和 Bundle ID；初始化子模块、应用补丁；解析 Swift 包，把下载的 `libem_proxy.a` 改弱符号；用 kxbuild 编主程序，不签名，主程序链接好就停（要等素材编完加 `--wait-actool`）；最后把主程序换进官方 ipa，再逐个文件比对，不是只有主程序不同、Bundle ID 不一致就报错。可以重复运行，第二次起是增量编译。
+产物是 `build/SideStore-heartbeat.ipa`。脚本依次做：检查工具和授权；下载官方 nightly ipa，核对 sha256、版本号和 Bundle ID；初始化子模块、应用补丁；解析 Swift 包（2026-12-07 之前还要把下载的 `libem_proxy.a` 改弱符号）；用 kxbuild 编主程序，不签名，主程序链接好就停（要等素材编完加 `--wait-actool`）；最后把主程序换进官方 ipa，再逐个文件比对，不是只有主程序不同、Bundle ID 不一致就报错。可以重复运行，第二次起是增量编译。
 
 官方 nightly 的下载地址每出一个新版本就会被覆盖，覆盖后 sha256 对不上，脚本会停下。这时要自己找到 `0.7.0-20261027.1507+cd260851` 的官方 ipa，用 `OFFICIAL_IPA=<文件>` 指定。kxbuild 本身 Windows、Linux 都能用；这个脚本是 bash 写的，我只在 Linux 上跑过。
 
