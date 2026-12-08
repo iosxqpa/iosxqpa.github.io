@@ -82,9 +82,7 @@ ln -s ShareExtension ios/shareExtension
 | `linux.cpp:10:10: fatal error: 'sys/prctl.h' file not found` | RustDesk（hwcodec） | 构建脚本判断「是不是 Linux」时，判断的是编译用的电脑，于是给 iPhone 编时带上了 Linux 的源文件 | 改成判断目标系统 |
 | `cargo lipo` 用不了 | AppFlowy | 官方用它一次编出几个架构，要 Mac | 直接 `cargo build --target aarch64-apple-ios`，只编真机这一个架构 |
 
-Rust 里夹带的 C 代码（rocksdb、sqlite、zstd 这些）反而不难：设几个环境变量，让它找到 kxbuild 带的 clang 和 iPhone 的 SDK 就行。
-
-麻烦的是工程里用 CMake、meson、vcpkg 自己编 C/C++ 库的项目。要写一份面向 iPhone 的交叉编译工具链文件，再给 clang 包一层，让只会写 `-arch arm64` 的脚本也能用。RustDesk 依赖的 6 个 C/C++ 库（aom、libjpeg-turbo、opus、libvpx、libyuv、ffmpeg）就是这样照官方用 vcpkg 编出来的。NipaPlay（CMake）和 kelivo（meson）卡在同一类地方，没有回头用这套办法再试。
+最麻烦的是工程里用 CMake、meson、vcpkg 自己编 C/C++ 库的项目。要写一份面向 iPhone 的交叉编译工具链文件，再给 clang 包一层，让只会写 `-arch arm64` 的脚本也能用。RustDesk 依赖的 6 个 C/C++ 库（aom、libjpeg-turbo、opus、libvpx、libyuv、ffmpeg）就是这样照官方用 vcpkg 编出来的。NipaPlay（CMake）和 kelivo（meson）卡在同一类地方，没有回头用这套办法再试。
 
 ## 用 Mac 也一样会遇到的
 
