@@ -20,7 +20,7 @@ updatedAt: 2026-12-08
 
 「编过」的意思是编译成了 iOS App、装到了 iPhone 上、能打开、点几下不闪退。更深的功能（登录、传文件等）没有逐个测。
 
-每个项目是怎么编过的、要打的补丁、一条命令编译的脚本，都在 [flutter-ios-without-mac](https://github.com/iosxqpa/flutter-ios-without-mac)。和 Flutter 无关、换别的技术栈也会遇到的报错，写在[另一篇](/blog/ios-build-without-mac-errors/)里，这里用到时链过去。
+每个项目是怎么编过的、要打的补丁、一条命令编译的脚本，都在 [kxbuild-samples](https://github.com/iosxqpa/kxbuild-samples)。和 Flutter 无关、换别的技术栈也会遇到的报错，写在[另一篇](/blog/ios-build-without-mac-errors/)里，这里用到时链过去。
 
 - 电脑 Ubuntu 24.04，手机 iPhone X（iOS 16.7.11）。
 - 签名用的是不带任何能力的通配符描述文件，所以工程里声明的能力（推送、App Group 等）都去掉了，对应的功能会受影响，见[能力要去掉](/blog/ios-build-without-mac-errors/#能力要去掉)。
@@ -28,36 +28,36 @@ updatedAt: 2026-12-08
 
 ## 编过的
 
-表里「是什么」一列链到这个项目在 flutter-ios-without-mac 里的目录。
+表里「是什么」一列链到这个项目在 kxbuild-samples 里的目录。
 
 | 项目 | 是什么 | 提交 | Flutter | 编了几次 |
 |---|---|---|---|---|
-| [boyan01/flutter-tetris](https://github.com/boyan01/flutter-tetris) | [俄罗斯方块](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/flutter-tetris) | `25354c4` | 3.47.2 | 4 |
-| [saber-notes/saber](https://github.com/saber-notes/saber) | [手写笔记](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/saber)（带 Rust） | `0c22757` | 3.50.0 | 3 |
-| [mitesh77/Best-Flutter-UI-Templates/best_flutter_ui_templates](https://github.com/mitesh77/Best-Flutter-UI-Templates) | [一组界面模板](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/Best-Flutter-UI-Templates) | `c85450c` | 3.47.2 | 3 |
-| [kxbuild/flutter-gallery](https://github.com/kxbuild/flutter-gallery) | [Flutter 官方示例](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/flutter-gallery) | `00cad16` | 3.47.2 | 1 |
-| [imaNNeo/fl_chart/example](https://github.com/imaNNeo/fl_chart) | [图表](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/fl_chart) | `77cbd37` | 3.47.2 | 1 |
-| [fleaflet/flutter_map/example](https://github.com/fleaflet/flutter_map) | [地图](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/flutter_map) | `2461d1e` | 3.47.2 | 1 |
-| [localsend/localsend/app](https://github.com/localsend/localsend) | [局域网互传文件](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/localsend)（带 Rust、带扩展） | `44f48f1` | 3.47.2 | 2 |
-| [flutter/games/samples/crossword](https://github.com/flutter/games) | [填字游戏](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/games-crossword) | `e3ba3c5` | 3.47.2 | 1 |
-| [flutter/games/templates/card](https://github.com/flutter/games) | [纸牌小游戏](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/games-card) | `e3ba3c5` | 3.47.2 | 1 |
-| [flutter/games/templates/endless_runner](https://github.com/flutter/games) | [跑酷小游戏](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/games-endless_runner)（横屏） | `e3ba3c5` | 3.47.2 | 1 |
-| [flutter/samples/simple_shader](https://github.com/flutter/samples) | [着色器演示](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/samples-simple_shader) | `a5bccd2` | 3.50.0 | 2 |
-| [hungps/flutter_pokedex](https://github.com/hungps/flutter_pokedex) | [宝可梦图鉴](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/flutter_pokedex) | `7e2b6d4` | 3.47.2 | 4 |
-| [gskinnerTeam/flutter-wonderous-app](https://github.com/gskinnerTeam/flutter-wonderous-app) | [世界奇观图鉴](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/flutter-wonderous-app)（带扩展） | `30ccc36` | 3.47.2 | 1 |
-| [LinwoodDev/Butterfly/app](https://github.com/LinwoodDev/Butterfly) | [白板画板](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/Butterfly)（带 Rust） | `5eec2b5` | 3.50.1 | 2 |
-| [flutter/samples/material_3_demo](https://github.com/flutter/samples) | [Material 3 演示](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/samples-material_3_demo) | `a5bccd2` | 3.50.0 | 1 |
-| [Anxcye/anx-reader](https://github.com/Anxcye/anx-reader) | [电子书阅读器](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/anx-reader)（带扩展） | `0c7fc1a` | 3.47.2 | 5 |
-| [darkmoonight/Rain](https://github.com/darkmoonight/Rain) | [天气](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/Rain) | `9afa1fd` | 3.50.0 | 1 |
-| [CarGuo/gsy_flutter_demo](https://github.com/CarGuo/gsy_flutter_demo) | [动画和着色器例子](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/gsy_flutter_demo) | `ac1ae70` | 3.47.2 | 1 |
-| [simplezhli/flutter_deer](https://github.com/simplezhli/flutter_deer) | [商家端界面](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/flutter_deer) | `7b86fd0` | 3.47.2 | 1 |
-| [flutter/samples/compass_app/app](https://github.com/flutter/samples) | [旅行规划示例](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/samples-compass_app) | `a5bccd2` | 3.50.0 | 1 |
-| [toly1994328/FlutterUnit](https://github.com/toly1994328/FlutterUnit) | [Flutter 组件图鉴](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/FlutterUnit) | `ec1effa` | 3.47.2 | 1 |
-| [CarGuo/gsy_github_app_flutter](https://github.com/CarGuo/gsy_github_app_flutter) | [GitHub 客户端](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/gsy_github_app_flutter) | `f5e6565` | 3.47.2 | 2 |
-| [abuanwar072/E-commerce-Complete-Flutter-UI](https://github.com/abuanwar072/E-commerce-Complete-Flutter-UI) | [电商界面](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/E-commerce-Complete-Flutter-UI) | `6d35616` | 3.47.2 | 1 |
-| [AppFlowy-IO/AppFlowy/frontend/appflowy_flutter](https://github.com/AppFlowy-IO/AppFlowy) | [笔记和知识库](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/AppFlowy)（带 Rust） | `8fcee27` | 3.47.2 | 3 |
-| [rustdesk/rustdesk/flutter](https://github.com/rustdesk/rustdesk) | [远程桌面](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/rustdesk)（带 Rust） | `e78e6ab` | 3.47.2 | 3 |
-| [AimesSoft/NipaPlay-Reload](https://github.com/AimesSoft/NipaPlay-Reload) | [视频播放器](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/NipaPlay-Reload)（带 Rust） | `800fae0` | 3.47.2 | 9 |
+| [boyan01/flutter-tetris](https://github.com/boyan01/flutter-tetris) | [俄罗斯方块](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/flutter-tetris) | `25354c4` | 3.47.2 | 4 |
+| [saber-notes/saber](https://github.com/saber-notes/saber) | [手写笔记](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/saber)（带 Rust） | `0c22757` | 3.50.0 | 3 |
+| [mitesh77/Best-Flutter-UI-Templates/best_flutter_ui_templates](https://github.com/mitesh77/Best-Flutter-UI-Templates) | [一组界面模板](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/Best-Flutter-UI-Templates) | `c85450c` | 3.47.2 | 3 |
+| [kxbuild/flutter-gallery](https://github.com/kxbuild/flutter-gallery) | [Flutter 官方示例](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/flutter-gallery) | `00cad16` | 3.47.2 | 1 |
+| [imaNNeo/fl_chart/example](https://github.com/imaNNeo/fl_chart) | [图表](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/fl_chart) | `77cbd37` | 3.47.2 | 1 |
+| [fleaflet/flutter_map/example](https://github.com/fleaflet/flutter_map) | [地图](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/flutter_map) | `2461d1e` | 3.47.2 | 1 |
+| [localsend/localsend/app](https://github.com/localsend/localsend) | [局域网互传文件](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/localsend)（带 Rust、带扩展） | `44f48f1` | 3.47.2 | 2 |
+| [flutter/games/samples/crossword](https://github.com/flutter/games) | [填字游戏](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/games-crossword) | `e3ba3c5` | 3.47.2 | 1 |
+| [flutter/games/templates/card](https://github.com/flutter/games) | [纸牌小游戏](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/games-card) | `e3ba3c5` | 3.47.2 | 1 |
+| [flutter/games/templates/endless_runner](https://github.com/flutter/games) | [跑酷小游戏](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/games-endless_runner)（横屏） | `e3ba3c5` | 3.47.2 | 1 |
+| [flutter/samples/simple_shader](https://github.com/flutter/samples) | [着色器演示](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/samples-simple_shader) | `a5bccd2` | 3.50.0 | 2 |
+| [hungps/flutter_pokedex](https://github.com/hungps/flutter_pokedex) | [宝可梦图鉴](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/flutter_pokedex) | `7e2b6d4` | 3.47.2 | 4 |
+| [gskinnerTeam/flutter-wonderous-app](https://github.com/gskinnerTeam/flutter-wonderous-app) | [世界奇观图鉴](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/flutter-wonderous-app)（带扩展） | `30ccc36` | 3.47.2 | 1 |
+| [LinwoodDev/Butterfly/app](https://github.com/LinwoodDev/Butterfly) | [白板画板](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/Butterfly)（带 Rust） | `5eec2b5` | 3.50.1 | 2 |
+| [flutter/samples/material_3_demo](https://github.com/flutter/samples) | [Material 3 演示](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/samples-material_3_demo) | `a5bccd2` | 3.50.0 | 1 |
+| [Anxcye/anx-reader](https://github.com/Anxcye/anx-reader) | [电子书阅读器](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/anx-reader)（带扩展） | `0c7fc1a` | 3.47.2 | 5 |
+| [darkmoonight/Rain](https://github.com/darkmoonight/Rain) | [天气](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/Rain) | `9afa1fd` | 3.50.0 | 1 |
+| [CarGuo/gsy_flutter_demo](https://github.com/CarGuo/gsy_flutter_demo) | [动画和着色器例子](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/gsy_flutter_demo) | `ac1ae70` | 3.47.2 | 1 |
+| [simplezhli/flutter_deer](https://github.com/simplezhli/flutter_deer) | [商家端界面](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/flutter_deer) | `7b86fd0` | 3.47.2 | 1 |
+| [flutter/samples/compass_app/app](https://github.com/flutter/samples) | [旅行规划示例](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/samples-compass_app) | `a5bccd2` | 3.50.0 | 1 |
+| [toly1994328/FlutterUnit](https://github.com/toly1994328/FlutterUnit) | [Flutter 组件图鉴](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/FlutterUnit) | `ec1effa` | 3.47.2 | 1 |
+| [CarGuo/gsy_github_app_flutter](https://github.com/CarGuo/gsy_github_app_flutter) | [GitHub 客户端](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/gsy_github_app_flutter) | `f5e6565` | 3.47.2 | 2 |
+| [abuanwar072/E-commerce-Complete-Flutter-UI](https://github.com/abuanwar072/E-commerce-Complete-Flutter-UI) | [电商界面](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/E-commerce-Complete-Flutter-UI) | `6d35616` | 3.47.2 | 1 |
+| [AppFlowy-IO/AppFlowy/frontend/appflowy_flutter](https://github.com/AppFlowy-IO/AppFlowy) | [笔记和知识库](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/AppFlowy)（带 Rust） | `8fcee27` | 3.47.2 | 3 |
+| [rustdesk/rustdesk/flutter](https://github.com/rustdesk/rustdesk) | [远程桌面](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/rustdesk)（带 Rust） | `e78e6ab` | 3.47.2 | 3 |
+| [AimesSoft/NipaPlay-Reload](https://github.com/AimesSoft/NipaPlay-Reload) | [视频播放器](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/NipaPlay-Reload)（带 Rust） | `800fae0` | 3.47.2 | 9 |
 
 目前 26 个，14 个一次就过，12 个改了才过，一共编了 56 次。
 
@@ -234,7 +234,7 @@ RustDesk 反过来，不用 Mac 才有的问题最集中：6 个 C/C++ 库、Rus
 - 剩下的报错大多和 Mac 无关，是项目旧了。
 - 真正难的是工程里自带 C/C++ 编译的项目，要自己配交叉编译的工具链，目前是一个个项目单独处理。
 
-想自己试的话，从 [flutter-ios-without-mac](https://github.com/iosxqpa/flutter-ios-without-mac) 挑一个：
+想自己试的话，从 [kxbuild-samples](https://github.com/iosxqpa/kxbuild-samples) 挑一个：
 
 ```bash
 ./build.sh flutter-tetris --install
