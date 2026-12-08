@@ -75,14 +75,14 @@ ln -s ShareExtension ios/shareExtension
 
 | 报错 | 哪个项目 | 原因 | 怎么改 |
 |---|---|---|---|
-| `c++: error: unrecognized command-line option '-arch'` | NipaPlay | 脚本直接用系统的 `c++`。Mac 上它是苹果的 clang，认 `-arch arm64`；Linux 上是 gcc | 没解决 |
+| `c++: error: unrecognized command-line option '-arch'` | NipaPlay | 脚本调 CMake 时没指定编译器，CMake 就用系统默认的。Mac 上是苹果的 clang，认 `-arch arm64`；Linux 上是 gcc | 给 CMake 指定 kxbuild 的 clang，再用 `-target arm64-apple-ios15.0` 指定 iPhone |
 | `<instantiation>:9:25: error: unexpected token in '.section' directive` | RustDesk（ffmpeg） | ffmpeg 的配置脚本没被告知目标系统，按编译用的电脑当成了 Linux | 配置加 `--target-os=darwin` |
 | `Could not find openssl via pkg-config` | RustDesk | 有一部分代码要先给编译用的电脑编一份。Mac 上用系统自带的加密库，Linux 上要 OpenSSL 的开发文件 | 装上 `libssl-dev`；不想装进系统，就把它的包下载解开，用环境变量指过去 |
 | `build.rs:156:83: ... Os { code: 2, kind: NotFound }` | [RustDesk（libsodium）](https://github.com/jedisct1/libsodium-sys-stable/blob/master/build.rs) | 它调 `xcode-select -p` 找 SDK | 放一个同名的小脚本，输出 kxbuild 的目录 |
 | `linux.cpp:10:10: fatal error: 'sys/prctl.h' file not found` | RustDesk（hwcodec） | 构建脚本判断「是不是 Linux」时，判断的是编译用的电脑，于是给 iPhone 编时带上了 Linux 的源文件 | 改成判断目标系统 |
 | `cargo lipo` 用不了 | AppFlowy | 官方用它一次编出几个架构，要 Mac | 直接 `cargo build --target aarch64-apple-ios`，只编真机这一个架构 |
 
-最麻烦的是工程里用 CMake、meson、vcpkg 自己编 C/C++ 库的项目。要写一份面向 iPhone 的交叉编译工具链文件，再给 clang 包一层，让只会写 `-arch arm64` 的脚本也能用。RustDesk 依赖的 6 个 C/C++ 库（aom、libjpeg-turbo、opus、libvpx、libyuv、ffmpeg）就是这样照官方用 vcpkg 编出来的。NipaPlay（CMake）和 kelivo（meson）卡在同一类地方，没有回头用这套办法再试。
+最麻烦的是工程里用 CMake、meson、vcpkg 自己编 C/C++ 库的项目。这些脚本按 Mac 写，只用 `-arch arm64` 说明要编给 iPhone；kxbuild 的 clang 遇到 `-arch` 只给一个警告，照样编出 Linux 的文件，要用 `-target arm64-apple-ios` 才会编给 iPhone。NipaPlay 只有一处 CMake，在调用 CMake 时指定编译器和 `-target` 就过了。RustDesk 依赖的 6 个 C/C++ 库（aom、libjpeg-turbo、opus、libvpx、libyuv、ffmpeg）要照官方用 vcpkg 编，写了一份面向 iPhone 的交叉编译工具链文件，再给 clang 包一层，自动补上 `-target`。kelivo（meson）卡在同一类地方，没有回头再试。
 
 ## 用 Mac 也一样会遇到的
 

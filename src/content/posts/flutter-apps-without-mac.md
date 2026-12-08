@@ -13,7 +13,7 @@ tags:
 publishedAt: 2026-12-03
 series: 没有 Mac 编译开源项目
 seriesOrder: 1
-updatedAt: 2026-12-04
+updatedAt: 2026-12-08
 ---
 
 从 GitHub 上挑 Flutter 写的开源 App，在一台 Ubuntu 上用 kxbuild（一个跨平台编译 iOS 的工具）编译成 iOS App，装到 iPhone 上。这篇是清单加问题：编过了哪些，Flutter 项目会遇到哪些报错、怎么改。以后编了新的接着往里加。
@@ -57,8 +57,9 @@ updatedAt: 2026-12-04
 | [abuanwar072/E-commerce-Complete-Flutter-UI](https://github.com/abuanwar072/E-commerce-Complete-Flutter-UI) | [电商界面](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/E-commerce-Complete-Flutter-UI) | `6d35616` | 3.47.2 | 1 |
 | [AppFlowy-IO/AppFlowy/frontend/appflowy_flutter](https://github.com/AppFlowy-IO/AppFlowy) | [笔记和知识库](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/AppFlowy)（带 Rust） | `8fcee27` | 3.47.2 | 3 |
 | [rustdesk/rustdesk/flutter](https://github.com/rustdesk/rustdesk) | [远程桌面](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/rustdesk)（带 Rust） | `e78e6ab` | 3.47.2 | 3 |
+| [AimesSoft/NipaPlay-Reload](https://github.com/AimesSoft/NipaPlay-Reload) | [视频播放器](https://github.com/iosxqpa/flutter-ios-without-mac/tree/master/apps/NipaPlay-Reload)（带 Rust） | `800fae0` | 3.47.2 | 9 |
 
-目前 25 个，14 个一次就过，11 个改了才过，一共编了 47 次。
+目前 26 个，14 个一次就过，12 个改了才过，一共编了 56 次。
 
 flutter/samples 的旅行规划示例，原来的图片地址（`storage.googleapis.com/tripedia-images/`）已经失效，返回 403；补丁里换成了 picsum.photos 的免费风景照，所以图片和地名不对应。
 
@@ -75,7 +76,7 @@ flutter/samples 的旅行规划示例，原来的图片地址（`storage.googlea
 error: module 'audioplayers_darwin' not found
 ```
 
-引号里是某个插件的名字。目前 25 个里 16 个遇到，是最常见的一个。
+引号里是某个插件的名字。目前 26 个里 16 个遇到，是最常见的一个。
 
 新版 Flutter 把插件的 iOS 代码打成一个 Swift 包，放在 `ios/Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage`，由 `flutter pub get` 生成（`kxbuild doctor` 会替你运行它）。iOS 工程要接入这个包才找得到插件，接入要两样东西：
 
@@ -93,7 +94,7 @@ kxbuildfix flutter spm-link <工程>
 
 [kxbuildfix](https://github.com/iosxqpa/kxbuildfix) 是为这批项目写的一个小工具，下面还会用到它的几个命令。
 
-25 个里有 7 个的工程里已经有这两样，不用做；2 个没有带原生代码的插件，也不用做。
+26 个里有 8 个的工程里已经有这两样，不用做；2 个没有带原生代码的插件，也不用做。
 
 ### Flutter 3.50 的插件包是空的
 
@@ -221,10 +222,9 @@ RustDesk 反过来，不用 Mac 才有的问题最集中：6 个 C/C++ 库、Rus
 |---|---|---|
 | [harmonoid/harmonoid](https://github.com/harmonoid/harmonoid) | 10 个 git 子模块里 9 个要登录才能拉，其中有编译必需的，公开的源码不全 | 无关 |
 | [fluttercandies/wechat_flutter](https://github.com/fluttercandies/wechat_flutter) | 8 个月没更新，升了 5 个依赖还有报错，第 4 次后放弃 | 无关 |
-| [AimesSoft/NipaPlay-Reload](https://github.com/AimesSoft/NipaPlay-Reload) | 编到第 8 次，Rust 和 26 个原生插件都过了，卡在工程里用 CMake 编 C++ 的一步：它直接用系统的 `c++`，Linux 上是 gcc | 有关 |
 | [Chevey339/kelivo](https://github.com/Chevey339/kelivo) | Flutter 部分编完了，卡在工程里用 meson 把一个 Linux 模拟器编成 iPhone 的库的一步 | 有关 |
 
-前两个和有没有 Mac 无关。后两个是[构建脚本默认在 Mac 上给 iPhone 编](/blog/ios-build-without-mac-errors/#构建脚本默认在-mac-上给-iphone-编)那一类：工程里自带一段 C/C++ 的编译。RustDesk 也有这类依赖，给编译器包一层、写一份交叉编译的工具链文件之后编过了；这两个没有回头用同样的办法再试，所以只能说这次没编成。
+前两个和有没有 Mac 无关。kelivo 是[构建脚本默认在 Mac 上给 iPhone 编](/blog/ios-build-without-mac-errors/#构建脚本默认在-mac-上给-iphone-编)那一类：工程里自带一段 C/C++ 的编译。RustDesk、NipaPlay 也有这类编译，让它们用 kxbuild 的 clang 并指定编给 iPhone 之后都编过了；kelivo 没有回头再试，所以只能说这次没编成。
 
 ## 小结
 
