@@ -29,21 +29,31 @@ seriesOrder: 3
 
 表里「是什么」一列链到这个项目在 kxbuild-samples 里的目录。
 
+<!-- projects:built-react-native -->
+
 | 项目 | 是什么 | 提交 | React Native | Expo | 编了几次 |
 |---|---|---|---|---|---|
 | [czy0729/Bangumi](https://github.com/czy0729/Bangumi) | [番组计划客户端](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/Bangumi) | `3f4ab4a` | 0.88.1 | 58.0.23 | 2 |
 | [maotoumao/MusicFree](https://github.com/maotoumao/MusicFree) | [插件化音乐播放器](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/MusicFree) | `edc7835` | 0.88.1 | 58.1.0 | 3 |
 | [codedogQBY/ReadAny/packages/app-expo](https://github.com/codedogQBY/ReadAny) | [电子书阅读器](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/ReadAny) | `0ae7b6b` | 0.81.5 | 54.0.33 | 4 |
 | [tiajinsha/JKVideo](https://github.com/tiajinsha/JKVideo) | [B 站第三方客户端](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/JKVideo) | `3592d03` | 0.83.2 | 55.0.5 | 3 |
-| [lyswhut/lx-music-mobile](https://github.com/lyswhut/lx-music-mobile) | [洛雪音乐](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/lx-music-mobile)（编过但打不开） | `c7ea485` | 0.73.11 | | 2 |
+| [lyswhut/lx-music-mobile](https://github.com/lyswhut/lx-music-mobile) | [洛雪音乐](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/lx-music-mobile)（编过但打不开） | `c7ea485` | 0.73.11 |  | 2 |
+
+<!-- /projects:built-react-native -->
+
+<!-- projects:built-summary-react-native -->
 
 目前 4 个编过，没有一个是一次过的；另有 1 个编过但打不开。5 个一共编了 14 次。
+
+<!-- /projects:built-summary-react-native -->
 
 步骤每个项目都一样：用项目要的 Node 版本按锁文件装 JS 依赖，`kxbuild doctor <工程>`，`cd ios && pod install`，`kxbuild build ios/<工程>.xcworkspace -c Release`。Bangumi、MusicFree、lx-music-mobile 的 `ios/` 提交在仓库里；ReadAny、JKVideo 是没有 `ios/` 的 Expo 工程，`kxbuild doctor` 会替你跑 `expo prebuild` 生成。
 
 依赖里的原生代码（`node_modules` 里各个包的 `ios/`）由 `pod install` 接进工程。要改这些代码时，改的是 `node_modules`，重新装依赖就没了，要做成补丁、每次装完再打一遍。
 
 ## 不用 Mac 才会遇到的
+
+<!-- projects:issues-mac-only -->
 
 ### CMake 没有 Xcode 生成器
 
@@ -101,7 +111,11 @@ export SENTRY_DISABLE_AUTO_UPLOAD=true
 
 再把工程里运行 Sentry 两个脚本的 `/bin/sh` 改成 `/bin/bash`。编译日志里会出现 `SENTRY_DISABLE_AUTO_UPLOAD=true, skipping ...`。
 
+<!-- /projects:issues-mac-only -->
+
 ## 用 Mac 也一样会遇到的
+
+<!-- projects:issues-also-on-mac -->
 
 ### 依赖里的原生代码编不过
 
@@ -153,6 +167,8 @@ pod 'onnxruntime-c', :podspec => '/path/to/onnxruntime-c.podspec.json'
 ```
 
 版本取 1.24.3，和 JS 包 `onnxruntime-react-native` 一致；不指定的话 CocoaPods 会取最新的 1.30.0。这几步在 kxbuild-samples 的 ReadAny 目录里写成了脚本。
+
+<!-- /projects:issues-also-on-mac -->
 
 ## 和 React Native 无关的
 

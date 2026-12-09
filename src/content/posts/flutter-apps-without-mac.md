@@ -30,6 +30,8 @@ updatedAt: 2026-12-08
 
 表里「是什么」一列链到这个项目在 kxbuild-samples 里的目录。
 
+<!-- projects:built-flutter -->
+
 | 项目 | 是什么 | 提交 | Flutter | 编了几次 |
 |---|---|---|---|---|
 | [boyan01/flutter-tetris](https://github.com/boyan01/flutter-tetris) | [俄罗斯方块](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/flutter-tetris) | `25354c4` | 3.47.2 | 4 |
@@ -59,13 +61,21 @@ updatedAt: 2026-12-08
 | [rustdesk/rustdesk/flutter](https://github.com/rustdesk/rustdesk) | [远程桌面](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/rustdesk)（带 Rust） | `e78e6ab` | 3.47.2 | 3 |
 | [AimesSoft/NipaPlay-Reload](https://github.com/AimesSoft/NipaPlay-Reload) | [视频播放器](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/NipaPlay-Reload)（带 Rust） | `800fae0` | 3.47.2 | 9 |
 
+<!-- /projects:built-flutter -->
+
+<!-- projects:built-summary-flutter -->
+
 目前 26 个，14 个一次就过，12 个改了才过，一共编了 56 次。
+
+<!-- /projects:built-summary-flutter -->
 
 flutter/samples 的旅行规划示例，原来的图片地址（`storage.googleapis.com/tripedia-images/`）已经失效，返回 403；补丁里换成了 picsum.photos 的免费风景照，所以图片和地名不对应。
 
 ## 不用 Mac 才会遇到的
 
 这两个是 Flutter 的 iOS 工程在没有 Xcode 的电脑上生成时缺的东西，项目的作者在 Mac 上开发，没有踩过。
+
+<!-- projects:issues-mac-only -->
 
 ### 插件没有接进 iOS 工程
 
@@ -115,9 +125,13 @@ kxbuildfix flutter spm-enable <Flutter SDK 目录>
 
 改的是 Flutter SDK 里的一处判断，每个 Flutter 版本做一次，然后重新 doctor。3.47 没有这个问题。
 
+<!-- /projects:issues-mac-only -->
+
 ## 用 Mac 也一样会遇到的
 
 报错次数最多的其实是这一类：项目几个月到一年没更新，依赖跟不上新版的 Flutter，换谁来编都一样。这次能用来编译的 Flutter 是 3.47 和 3.50（Flutter 要先被 kxbuild 改过才能用，试过的旧版本 3.19 它不支持），所以没有退回项目当初用的旧版本，而是往前改。
+
+<!-- projects:issues-also-on-mac -->
 
 ### 依赖解不出来
 
@@ -193,6 +207,8 @@ dart run build_runner build --delete-conflicting-outputs
 ```
 
 AppFlowy 在这里多绕了一圈。用 Flutter 3.47 生成时报 `Exception: Missing implementation of visitDotShorthandPropertyAccess`：项目用的代码生成器读不了新版的 Dart。办法是另装一个 Flutter 3.27.4，只用它在一份没改过的源码里生成代码，再把生成的 153 个文件拷回来。3.27.4 不参与编译，所以不需要 kxbuild 支持它。
+
+<!-- /projects:issues-also-on-mac -->
 
 ## 和 Flutter 无关的
 
