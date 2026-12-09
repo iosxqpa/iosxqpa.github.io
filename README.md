@@ -57,6 +57,7 @@ pnpm content rename-post <slug> <新slug>         # 不加 --yes 只列出会改
 pnpm content delete-post <slug> [--lang en] [--remove-refs] [--delete-images] --yes
 pnpm content touch <slug>… [--lang en] [--date 2026-12-03]  # 更新日期写成今天（北京时间），草稿不写
 pnpm content touch --changed                    # 对象是 git 里改过、还没提交的文章，各语言版本各算各的
+pnpm content touch --commit [<提交>]             # 对象是那个提交（默认 HEAD）里改过的文章，日期默认用提交的日期
 pnpm content images                             # 列出图片和引用处
 pnpm content add-image <文件> [--name <名字>]     # 存图片，打印要插进正文的那一行
 pnpm content rename-image <文件名> <新名字> --yes

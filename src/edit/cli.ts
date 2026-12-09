@@ -23,6 +23,9 @@ const HELP = `用法：pnpm content <命令> [参数]
   touch <slug>… [--lang <语言>] [--date <YYYY-MM-DD>]
                                            把更新日期（updatedAt）写成今天（北京时间）；草稿不写
   touch --changed [--date <YYYY-MM-DD>]    同上，对象是 git 里改过、还没提交的文章（各语言版本各算各的）
+  touch --commit [<提交>] [--date <YYYY-MM-DD>]
+                                           同上，对象是那个提交（不写是 HEAD）里改过的文章；
+                                           日期不写用那个提交的日期（北京时间）
 
 图片（src/content/posts/.imgs/，正文里写 ![说明](./.imgs/<文件名>)）
   images                                   列出图片和引用它的地方
@@ -54,8 +57,14 @@ function parse(argv: string[]) {
       continue;
     }
     const [key, value] = arg.slice(2).split("=", 2);
-    const valued = ["lang", "name", "date"].includes(key);
-    if (valued && value === undefined && argv[i + 1] !== undefined)
+    const valued = ["lang", "name", "date", "commit"].includes(key);
+    const next = argv[i + 1];
+    if (
+      valued &&
+      value === undefined &&
+      next !== undefined &&
+      !next.startsWith("--")
+    )
       flags.set(key, argv[++i]);
     else flags.set(key, value ?? true);
   }
@@ -107,26 +116,58 @@ function printPlan(
 }
 
 // 和 astro-paper.config.ts 的 site.timezone 一致
-const today = () =>
-  new Date().toLocaleDateString("sv", { timeZone: "Asia/Shanghai" });
+const dateOf = (time: Date) =>
+  time.toLocaleDateString("sv", { timeZone: "Asia/Shanghai" });
+const today = () => dateOf(new Date());
 
-/** git 里改过、还没提交的文章（新建的不算，它还没发布过），按文件名认出语言和 slug */
-function changedPosts(): { lang: string; slug: string }[] {
-  const out = execFileSync(
-    "git",
-    ["status", "--porcelain", "--no-renames", "--", POSTS_DIR],
-    { cwd: root, encoding: "utf8" }
+const git = (args: string[]) =>
+  execFileSync("git", args, {
+    cwd: root,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+
+type Target = { lang: string; slug: string };
+
+/** 按文件名认出语言和 slug，不是文章的返回 undefined */
+function postOf(file: string): Target | undefined {
+  const name = path.posix.basename(file.replace(/^"|"$/g, ""));
+  const match = name.match(
+    /^([^_.][^.]*?)(?:\.([a-z]{2,3}(?:-[A-Za-z0-9]+)?))?\.mdx?$/
   );
-  const found: { lang: string; slug: string }[] = [];
-  for (const line of out.split("\n")) {
-    if (!/^(M.|.M)/.test(line)) continue;
-    const name = path.posix.basename(line.slice(3).replace(/^"|"$/g, ""));
-    const match = name.match(
-      /^([^_.][^.]*?)(?:\.([a-z]{2,3}(?:-[A-Za-z0-9]+)?))?\.mdx?$/
-    );
-    if (match) found.push({ slug: match[1], lang: match[2] ?? DEFAULT_LANG });
-  }
-  return found;
+  return match ? { slug: match[1], lang: match[2] ?? DEFAULT_LANG } : undefined;
+}
+
+/** git 里改过、还没提交的文章（新建的不算，它还没发布过） */
+function changedPosts(): Target[] {
+  const out = git(["status", "--porcelain", "--no-renames", "--", POSTS_DIR]);
+  return out
+    .split("\n")
+    .filter(line => /^(M.|.M)/.test(line))
+    .map(line => postOf(line.slice(3)))
+    .filter(target => target !== undefined);
+}
+
+/** 某个提交里改过的文章（新建的不算）和那个提交的日期 */
+function committedPosts(rev: string): { targets: Target[]; date: string } {
+  const out = git([
+    "diff-tree",
+    "-r",
+    "--root",
+    "--no-commit-id",
+    "--no-renames",
+    "--name-status",
+    rev,
+    "--",
+    POSTS_DIR,
+  ]);
+  const targets = out
+    .split("\n")
+    .filter(line => line.startsWith("M\t"))
+    .map(line => postOf(line.slice(2)))
+    .filter(target => target !== undefined);
+  const seconds = Number(git(["show", "-s", "--format=%ct", rev]).trim());
+  return { targets, date: dateOf(new Date(seconds * 1000)) };
 }
 
 async function main() {
@@ -176,15 +217,24 @@ async function main() {
       return show(plan, () => printPlan(plan, "delete", flags));
     }
     case "touch": {
-      const date = String(flags.get("date") ?? today());
       const lang = String(flags.get("lang") ?? DEFAULT_LANG);
-      const targets = flags.has("changed")
-        ? changedPosts()
-        : rest.map(slug => ({ lang, slug }));
+      const commit = flags.get("commit");
+      const rev = commit === true ? "HEAD" : commit;
+      const committed = rev === undefined ? undefined : committedPosts(rev);
+      const date = String(flags.get("date") ?? committed?.date ?? today());
+      const targets = committed
+        ? committed.targets
+        : flags.has("changed")
+          ? changedPosts()
+          : rest.map(slug => ({ lang, slug }));
       if (!targets.length)
         throw new EditError(
           400,
-          flags.has("changed") ? "没有改过的文章" : `参数不够\n\n${HELP}`
+          committed
+            ? `${rev} 里没有改过的文章`
+            : flags.has("changed")
+              ? "没有改过的文章"
+              : `参数不够\n\n${HELP}`
         );
       const result: {
         lang: string;
