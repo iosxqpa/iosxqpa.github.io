@@ -13,6 +13,7 @@ tags:
 publishedAt: 2026-12-08
 series: 没有 Mac 编译开源项目
 seriesOrder: 3
+updatedAt: 2026-12-09
 ---
 
 从 GitHub 上挑 React Native 写的开源 App（有几个用了 Expo），在一台 Ubuntu 上用 kxbuild（一个跨平台编译 iOS 的工具）编译成 iOS App，装到手机上。这篇是清单加问题：编过了哪些，遇到了哪些报错、怎么改。以后编了新的接着往里加。
@@ -31,19 +32,19 @@ seriesOrder: 3
 
 <!-- projects:built-react-native -->
 
-| 项目 | 是什么 | 提交 | React Native | Expo | 编了几次 |
-|---|---|---|---|---|---|
-| [czy0729/Bangumi](https://github.com/czy0729/Bangumi) | [番组计划客户端](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/Bangumi) | `3f4ab4a` | 0.88.1 | 58.0.23 | 2 |
-| [maotoumao/MusicFree](https://github.com/maotoumao/MusicFree) | [插件化音乐播放器](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/MusicFree) | `edc7835` | 0.88.1 | 58.1.0 | 3 |
-| [codedogQBY/ReadAny/packages/app-expo](https://github.com/codedogQBY/ReadAny) | [电子书阅读器](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/ReadAny) | `0ae7b6b` | 0.81.5 | 54.0.33 | 4 |
-| [tiajinsha/JKVideo](https://github.com/tiajinsha/JKVideo) | [B 站第三方客户端](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/JKVideo) | `3592d03` | 0.83.2 | 55.0.5 | 3 |
-| [lyswhut/lx-music-mobile](https://github.com/lyswhut/lx-music-mobile) | [洛雪音乐](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/lx-music-mobile)（编过但打不开） | `c7ea485` | 0.73.11 |  | 2 |
+| 项目 | 是什么 | 提交 | React Native | Expo |
+|---|---|---|---|---|
+| [czy0729/Bangumi](https://github.com/czy0729/Bangumi) | [番组计划客户端](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/Bangumi) | `3f4ab4a` | 0.88.1 | 58.0.23 |
+| [maotoumao/MusicFree](https://github.com/maotoumao/MusicFree) | [插件化音乐播放器](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/MusicFree) | `edc7835` | 0.88.1 | 58.1.0 |
+| [codedogQBY/ReadAny/packages/app-expo](https://github.com/codedogQBY/ReadAny) | [电子书阅读器](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/ReadAny) | `0ae7b6b` | 0.81.5 | 54.0.33 |
+| [tiajinsha/JKVideo](https://github.com/tiajinsha/JKVideo) | [B 站第三方客户端](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/JKVideo) | `v1.0.19` | 0.83.2 | 55.0.5 |
+| [lyswhut/lx-music-mobile](https://github.com/lyswhut/lx-music-mobile) | [洛雪音乐](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/lx-music-mobile)（编过但打不开） | `v1.9.4` | 0.73.11 |  |
 
 <!-- /projects:built-react-native -->
 
 <!-- projects:built-summary-react-native -->
 
-目前 4 个编过，没有一个是一次过的；另有 1 个编过但打不开。5 个一共编了 14 次。
+目前 4 个编过，另有 1 个编过但打不开。
 
 <!-- /projects:built-summary-react-native -->
 
@@ -73,6 +74,8 @@ CMake Error: Could not create named generator Xcode
 
 改的是 `node_modules` 里的三个文件，补丁在 [kxbuild-samples](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/ReadAny) 里，两个项目用的是同一份（版本 0.26.2 和 0.26.0）。Linux 上要装 `cmake` 和 `ninja-build`。
 
+遇到的项目：[ReadAny](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/ReadAny)、[JKVideo](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/JKVideo)。
+
 ### 装依赖时去下 GPU 版
 
 ```
@@ -88,6 +91,8 @@ npm_config_onnxruntime_node_install_cuda=skip pnpm install --frozen-lockfile
 ```
 
 手机上用不到 `onnxruntime-node`，跳过不影响 iOS 版。
+
+遇到的项目：[ReadAny](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/ReadAny)。
 
 ### Sentry 上传 source map 的脚本
 
@@ -110,6 +115,8 @@ export SENTRY_DISABLE_AUTO_UPLOAD=true
 ```
 
 再把工程里运行 Sentry 两个脚本的 `/bin/sh` 改成 `/bin/bash`。编译日志里会出现 `SENTRY_DISABLE_AUTO_UPLOAD=true, skipping ...`。
+
+遇到的项目：[JKVideo](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/JKVideo)。
 
 <!-- /projects:issues-mac-only -->
 
@@ -151,6 +158,8 @@ if #available(iOS 16.0, *), let subtitle = subtitle {
 
 这两个改的都是依赖，第一个改 `package.json`，第二个改 `node_modules`，后者要做成补丁每次装完依赖再打。
 
+遇到的项目：[JKVideo](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/JKVideo)。
+
 ### 下载地址失效
 
 ```
@@ -167,6 +176,8 @@ pod 'onnxruntime-c', :podspec => '/path/to/onnxruntime-c.podspec.json'
 ```
 
 版本取 1.24.3，和 JS 包 `onnxruntime-react-native` 一致；不指定的话 CocoaPods 会取最新的 1.30.0。这几步在 kxbuild-samples 的 ReadAny 目录里写成了脚本。
+
+遇到的项目：[ReadAny](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/ReadAny)。
 
 <!-- /projects:issues-also-on-mac -->
 

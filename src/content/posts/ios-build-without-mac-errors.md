@@ -12,7 +12,7 @@ tags:
 publishedAt: 2026-12-03
 series: 没有 Mac 编译开源项目
 seriesOrder: 2
-updatedAt: 2026-12-08
+updatedAt: 2026-12-09
 ---
 
 在 Linux 上用 kxbuild（一个跨平台编译 iOS 的工具）把 GitHub 上的开源项目编译成 iOS App 时，有一些报错和项目用什么写的无关：换成别的技术栈，只要工程里有同样的东西，就会遇到同样的问题。这篇把它们收在一起，以后遇到新的接着往里加。用某个技术栈才有的问题写在各自的文章里，比如 [Flutter 那篇](/blog/flutter-apps-without-mac/)。
@@ -57,6 +57,8 @@ sh "$PODS_TARGET_SRCROOT/../cargokit/build_pod.sh" ...
 MAKEFLAGS=SHELL=/bin/bash pod install
 ```
 
+遇到的项目：[localsend](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/localsend)、[AppFlowy](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/AppFlowy)、[NipaPlay-Reload](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/NipaPlay-Reload)、[JKVideo](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/JKVideo)。
+
 ### 目录名的大小写
 
 ```
@@ -70,6 +72,8 @@ ln -s ShareExtension ios/shareExtension
 ```
 
 头文件也一样：`'fmdb/FMDB.h' file not found`，框架叫 `FMDB`，代码里写的是小写的 `fmdb`。
+
+遇到的项目：[anx-reader](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/anx-reader)、[rustdesk](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/rustdesk)。
 
 ### 构建脚本默认在 Mac 上给 iPhone 编
 
@@ -85,6 +89,8 @@ ln -s ShareExtension ios/shareExtension
 | `cargo lipo` 用不了 | AppFlowy | 官方用它一次编出几个架构，要 Mac | 直接 `cargo build --target aarch64-apple-ios`，只编真机这一个架构 |
 
 最麻烦的是工程里用 CMake、meson、vcpkg 自己编 C/C++ 库的项目。这些脚本按 Mac 写，只用 `-arch arm64` 说明要编给 iPhone；kxbuild 的 clang 遇到 `-arch` 只给一个警告，照样编出 Linux 的文件，要用 `-target arm64-apple-ios` 才会编给 iPhone。NipaPlay 只有一处 CMake，在调用 CMake 时指定编译器和 `-target` 就过了。RustDesk 依赖的 6 个 C/C++ 库（aom、libjpeg-turbo、opus、libvpx、libyuv、ffmpeg）要照官方用 vcpkg 编，写了一份面向 iPhone 的交叉编译工具链文件，再给 clang 包一层，自动补上 `-target`。kelivo（meson）卡在同一类地方，没有回头再试。
+
+遇到的项目：[AppFlowy](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/AppFlowy)、[rustdesk](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/rustdesk)、[NipaPlay-Reload](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/NipaPlay-Reload)、[ReadAny](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/ReadAny)、[JKVideo](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/JKVideo)。
 
 <!-- /projects:issues-mac-only -->
 
@@ -112,16 +118,22 @@ kxbuildfix appcaps rm-cap <工程> --all
 | 推送 | 声明了，代码里没找到在用 | 没影响 |
 | App Group | 分享扩展把文件交给主 App | 从相册「分享到 LocalSend」不能用了 |
 
+遇到的项目：[localsend](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/localsend)、[flutter-wonderous-app](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/flutter-wonderous-app)、[anx-reader](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/anx-reader)、[FlutterUnit](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/FlutterUnit)、[AppFlowy](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/AppFlowy)、[rustdesk](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/rustdesk)、[Bangumi](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/Bangumi)。
+
 ### CocoaPods
 
 - `The sandbox is not in sync with the Podfile.lock`：工程里留着 CocoaPods 的检查步骤，`cd ios && pod install`。
 - `pod install` 报 `required a higher minimum deployment target`：依赖要求的系统版本比工程写的高。`ios/Podfile` 开头的 `# platform :ios, '12.0'` 去掉 `#`，版本改成依赖要求的。
+
+遇到的项目：[flutter-gallery](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/flutter-gallery)、[flutter_pokedex](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/flutter_pokedex)。
 
 ### 源码不全
 
 - 依赖在 git 子模块里：`git submodule update --init`。
 - 子模块要登录才能拉的，公开的源码就不全，编不了。
 - 放密钥、登录参数的文件通常不进仓库，照 README 自己建一个。
+
+遇到的项目：[gsy_github_app_flutter](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/gsy_github_app_flutter)、[NipaPlay-Reload](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/NipaPlay-Reload)、[MusicFree](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/MusicFree)。
 
 <!-- /projects:issues-also-on-mac -->
 
