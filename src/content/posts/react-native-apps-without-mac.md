@@ -178,7 +178,7 @@ pod 'onnxruntime-c', :podspec => '/path/to/onnxruntime-c.podspec.json'
 
 版本取 1.24.3，和 JS 包 `onnxruntime-react-native` 一致；不指定的话 CocoaPods 会取最新的 1.30.0。这几步在 kxbuild-samples 的 ReadAny 目录里写成了脚本。
 
-遇到的项目：[ReadAny](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/ReadAny)。
+遇到的项目：[animeko](https://github.com/iosxqpa/kxbuild-samples/tree/master/kotlin-multiplatform/animeko)、[ReadAny](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/ReadAny)。
 
 <!-- /projects:issues-also-on-mac -->
 
