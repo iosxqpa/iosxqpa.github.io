@@ -87,7 +87,7 @@ ln -s ShareExtension ios/shareExtension
 | `build.rs:156:83: ... Os { code: 2, kind: NotFound }` | [RustDesk（libsodium）](https://github.com/jedisct1/libsodium-sys-stable/blob/master/build.rs) | 它调 `xcode-select -p` 找 SDK | 放一个同名的小脚本，输出 kxbuild 的目录 |
 | `linux.cpp:10:10: fatal error: 'sys/prctl.h' file not found` | RustDesk（hwcodec） | 构建脚本判断「是不是 Linux」时，判断的是编译用的电脑，于是给 iPhone 编时带上了 Linux 的源文件 | 改成判断目标系统 |
 | `cargo lipo` 用不了 | AppFlowy | 官方用它一次编出几个架构，要 Mac | 直接 `cargo build --target aarch64-apple-ios`，只编真机这一个架构 |
-| `build_xcframework.sh: 行 75: libtool: 未找到命令` | lx-music-mobile 的 iOS 移植（libFLAC） | `pod install` 时先把自带的 libFLAC 编成 XCFramework：用 Xcode 的 `libtool` 打静态库，还要编模拟器版、用 `xcodebuild -create-xcframework` 拼起来。Linux 上没有苹果的 `libtool`，kxbuild 只带真机 SDK，也没有 `-create-xcframework` | `libtool` 改成 `xcrun libtool`；只编真机，XCFramework 的 `Info.plist` 自己写 |
+| `build_xcframework.sh: 行 75: libtool: 未找到命令` | lx-music-mobile 的 iOS 移植（libFLAC） | `pod install` 时先把自带的 libFLAC 编成 XCFramework：用 Xcode 的 `libtool` 打静态库，还要编模拟器版、用 `xcodebuild -create-xcframework` 拼起来。Linux 上没有苹果的 `libtool`，kxbuild 暂时只支持真机、不带模拟器 SDK，也没有 `-create-xcframework` | `libtool` 改成 `xcrun libtool`；只编真机，XCFramework 的 `Info.plist` 自己写 |
 
 最麻烦的是工程里用 CMake、meson、vcpkg 自己编 C/C++ 库的项目。这些脚本按 Mac 写，只用 `-arch arm64` 说明要编给 iPhone；kxbuild 的 clang 遇到 `-arch` 只给一个警告，照样编出 Linux 的文件，要用 `-target arm64-apple-ios` 才会编给 iPhone。NipaPlay 只有一处 CMake，在调用 CMake 时指定编译器和 `-target` 就过了。RustDesk 依赖的 6 个 C/C++ 库（aom、libjpeg-turbo、opus、libvpx、libyuv、ffmpeg）要照官方用 vcpkg 编，写了一份面向 iPhone 的交叉编译工具链文件，再给 clang 包一层，自动补上 `-target`。kelivo（meson）卡在同一类地方，没有回头再试。
 
