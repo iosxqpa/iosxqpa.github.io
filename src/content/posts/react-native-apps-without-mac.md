@@ -13,7 +13,7 @@ tags:
 publishedAt: 2026-12-08
 series: 没有 Mac 编译开源项目
 seriesOrder: 3
-updatedAt: 2026-12-09
+updatedAt: 2026-12-15
 ---
 
 从 GitHub 上挑 React Native 写的开源 App（有几个用了 Expo），在一台 Ubuntu 上用 kxbuild（一个跨平台编译 iOS 的工具）编译成 iOS App，装到手机上。这篇是清单加问题：编过了哪些，遇到了哪些报错、怎么改。以后编了新的接着往里加。
@@ -38,13 +38,14 @@ updatedAt: 2026-12-09
 | [maotoumao/MusicFree](https://github.com/maotoumao/MusicFree) | [插件化音乐播放器](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/MusicFree) | `edc7835` | 0.88.1 | 58.1.0 |
 | [codedogQBY/ReadAny/packages/app-expo](https://github.com/codedogQBY/ReadAny) | [电子书阅读器](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/ReadAny) | `0ae7b6b` | 0.81.5 | 54.0.33 |
 | [tiajinsha/JKVideo](https://github.com/tiajinsha/JKVideo) | [B 站第三方客户端](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/JKVideo) | `v1.0.19` | 0.83.2 | 55.0.5 |
+| [mapxn/lx-music-mobile](https://github.com/mapxn/lx-music-mobile) | [洛雪音乐（社区的 iOS 移植）](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/lx-music-mobile-ios) | `a76b406` | 0.73.11 |  |
 | [lyswhut/lx-music-mobile](https://github.com/lyswhut/lx-music-mobile) | [洛雪音乐](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/lx-music-mobile)（编过但打不开） | `v1.9.4` | 0.73.11 |  |
 
 <!-- /projects:built-react-native -->
 
 <!-- projects:built-summary-react-native -->
 
-目前 4 个编过，另有 1 个编过但打不开。
+目前 5 个编过，另有 1 个编过但打不开。
 
 <!-- /projects:built-summary-react-native -->
 
@@ -201,6 +202,8 @@ Fatal: Error The package 'react-native-file-system' doesn't seem to be linked.
 它依赖作者自己写的两个包 `react-native-file-system`、`react-native-local-media-metadata`，这两个包只有 Android 的原生代码，没有 `ios/` 目录，翻两个仓库的历史，也从来没有过。podspec 里写的源文件是 `ios/**/*.{h,m,mm}`，一个也匹配不到，于是这两个 Pod 编出来是空的，编译时不报任何错，到运行时 JS 找不到原生模块才报。
 
 上游 README 写着「目前没有计划支持 iOS」，仓库里的 `ios/` 还是 React Native 模板原样的工程（Bundle ID 都是模板的 `org.reactjs.native.example.*`）。要在 iOS 上用，得给这两个包写 iOS 的实现（读写文件、读本地音频的标签和封面），不是改配置能解决的，所以停在这里。
+
+社区有人把这些补上了：[mapxn/lx-music-mobile](https://github.com/mapxn/lx-music-mobile) 的 `ios-adaptation` 分支给只有 Android 的原生模块都写了 iOS 版，用 GitHub Actions 的 Mac 机器编。不用 Mac 也编得出来，装上能打开（上面表里的「洛雪音乐（社区的 iOS 移植）」），要改两处：`pod install` 时编自带 libFLAC 的脚本按 Mac 写（见[构建脚本默认在 Mac 上给 iPhone 编](/blog/ios-build-without-mac-errors/#构建脚本默认在-mac-上给-iphone-编)）；均衡器的 Swift 代码按旧的 SDK 写，新 SDK 里 `MTAudioProcessingTapCreate` 的出参类型变了，编不过。改法在 [kxbuild-samples 的 lx-music-mobile-ios](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/lx-music-mobile-ios)。
 
 编译本身改了一处：用 Podfile 自带的开关 `NO_FLIPPER=1 pod install` 去掉 Flipper（Debug 时用的调试工具），不去掉的话 Release 也会编它，报 `'openssl/pem.h' file not found`。
 
