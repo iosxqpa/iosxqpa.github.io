@@ -5,7 +5,7 @@ tags: [iOS development, no Mac, iOS code signing, Entitlement, Capability, App E
 publishedAt: 2026-11-30
 series: SideStore and iOS Sideloading
 seriesOrder: 3
-updatedAt: 2026-12-03
+updatedAt: 2026-12-16
 ---
 
 When you sign and sideload an app yourself, the most baffling thing is often not that it won't install but that it did: the icon is there, it opens, the main screen looks normal, yet the home-screen widget is blank, not a single push arrives, and a VPN-type app does nothing when you tap connect. This post is about that kind of confusion: what a "capability" in the signing system actually is, and why the same app, signed by a different person with a different account, comes out missing a piece.
@@ -71,6 +71,79 @@ There is one more consequence the table doesn't show: when you re-sign someone e
 
 So the wall of a free account is not whether the app installs, but which features are broken afterward: push, Universal Links, iCloud and Sign in with Apple are always broken, and widgets are mostly blank because the group name doesn't match.
 
+### Given an entitlements file, can a free account sign it
+
+An `.entitlements` file contains keys, while the capability table lists capability names, so you first have to match one to the other. Take StosVPN's main app:
+
+```xml
+<key>com.apple.developer.networking.vpn.api</key>
+<array>
+    <string>allow-vpn</string>
+</array>
+<key>com.apple.developer.networking.networkextension</key>
+<array>
+    <string>packet-tunnel-provider</string>
+</array>
+```
+
+Step one: find the capability for each key. Apple's [Entitlements documentation](https://developer.apple.com/documentation/bundleresources/entitlements) has a page for every key at `https://developer.apple.com/documentation/bundleresources/entitlements/<key>`; you can also search for the key on the overview page and click through. The Discussion section of the page usually has a sentence like "To add this entitlement to your app, enable the Personal VPN capability in Xcode", and the name in it is the capability. A few pages don't have this sentence, App Groups for example; then go by the page title. The two keys above correspond to Personal VPN and Network Extensions.
+
+Step two: look up the capability name in the last column, "Apple Developer", of the [capability table](https://developer.apple.com/help/account/reference/supported-capabilities-ios/); that column is the free account. A check mark means it can be enabled; an empty cell means it can't. Personal VPN and Network Extensions are both empty in that column, so a free account can't sign these entitlements. A single key landing on an empty cell is enough to make the whole file unsignable.
+
+The keys for the items a free account can enable:
+
+| Capability | Key |
+|---|---|
+| App Groups | `com.apple.security.application-groups` |
+| Keychain Sharing | `keychain-access-groups` |
+| Data Protection | `com.apple.developer.default-data-protection` |
+| HealthKit | `com.apple.developer.healthkit` |
+| HomeKit | `com.apple.developer.homekit` |
+| Inter-App Audio | `inter-app-audio` |
+| Wireless Accessory Configuration | `com.apple.external-accessory.wireless-configuration` |
+| Background Modes | No key; it goes in `UIBackgroundModes` in `Info.plist` |
+| Maps | No key on iOS; `com.apple.developer.maps` is macOS only |
+| Increased Memory Limit (outside the table) | `com.apple.developer.kernel.increased-memory-limit` |
+
+Ones a free account can't enable, the common ones first:
+
+| Key | Capability | What it is for |
+|---|---|---|
+| `aps-environment` | Push Notifications | Server push; third-party push such as JPush and FCM goes through it too |
+| `com.apple.developer.icloud-services`, `com.apple.developer.icloud-container-identifiers`, `com.apple.developer.icloud-container-environment`, `com.apple.developer.ubiquity-kvstore-identifier` | iCloud | iCloud Documents, CloudKit, key-value storage |
+| `com.apple.developer.associated-domains` | Associated Domains | Universal Links, website password autofill |
+| `com.apple.developer.applesignin` | Sign in with Apple | Sign in with Apple |
+| `com.apple.developer.authentication-services.autofill-credential-provider` | AutoFill Credential Provider | A password manager supplying AutoFill to the system |
+| `com.apple.developer.devicecheck.appattest-environment` | App Attest | Proving to a server that requests come from the genuine app |
+| `com.apple.developer.in-app-payments` | Apple Pay | Apple Pay payments |
+| `com.apple.developer.pass-type-identifiers` | Wallet | Reading and adding passes in Wallet |
+| `com.apple.developer.game-center` | Game Center | Leaderboards, achievements |
+| `com.apple.developer.networking.vpn.api` | Personal VPN | Creating a system VPN configuration |
+| `com.apple.developer.networking.networkextension` | Network Extensions | VPN tunnels, proxies, content filters |
+| `com.apple.developer.networking.wifi-info` | Access WiFi Information | Reading information about the current Wi-Fi network |
+| `com.apple.developer.networking.hotspotconfiguration` | Hotspot Configuration | Configuring and joining Wi-Fi networks from the app |
+| `com.apple.developer.networking.multipath` | Multipath | Multipath TCP, handing traffic over between Wi-Fi and cellular |
+| `com.apple.developer.networking.slicing.appcategory`, `com.apple.developer.networking.slicing.trafficcategory` | 5G Network Slicing | 5G network slicing |
+| `com.apple.developer.nfc.readersession.formats` | NFC Tag Reading | Reading NFC tags |
+| `com.apple.developer.siri` | Siri | Handling Siri requests |
+| `com.apple.developer.push-to-talk` | Push to Talk | Walkie-talkie style calls |
+| `com.apple.developer.group-session` | Group Activities | SharePlay |
+| `com.apple.developer.weatherkit` | WeatherKit | Weather data |
+| `com.apple.developer.kernel.extended-virtual-addressing` | Extended Virtual Addressing | A larger virtual address space |
+| `com.apple.developer.family-controls` | Family Controls | Screen Time, parental controls |
+| `com.apple.developer.classkit-environment` | ClassKit | Sharing data with the Schoolwork app |
+| `com.apple.developer.coremotion.head-pose` | Head Pose | Spatial audio following head movement via AirPods |
+| `com.apple.developer.spatial-audio.profile-access` | Spatial Audio Profile | Using the personalized spatial audio profile |
+| `com.apple.developer.sensitivecontentanalysis.client` | Sensitive Content Analysis | Detecting nudity in images and video |
+| `com.apple.developer.journal.allow` | Journaling Suggestions | Journaling suggestions |
+| `com.apple.developer.matter.allow-setup-payload` | Matter Allow Setup Payload | Adding Matter devices |
+| `com.apple.developer.media-device-discovery-extension` | Media Device Discovery | An extension that lets the system discover a third-party media receiver |
+| `com.apple.developer.on-demand-install-capable` | On Demand Install Capable | App Clips |
+
+In-App Purchase is also empty in the free-account column of the table, but the Entitlements documentation has no key for it.
+
+Unsignable doesn't mean uninstallable. When a sideloading tool re-signs the app, or when you sign with a wildcard profile, entitlements that can't be signed in are dropped; the app still installs, only the corresponding features are gone. StosVPN's main function lives in its Network Extension, so without it only a screen is left and the app is effectively useless. How badly things break once they're dropped is covered later in "What happens to an app without its capabilities and extensions".
+
 ## Paid accounts: most capabilities are self-service
 
 On a paid account, the vast majority of capabilities take effect immediately when you check them on the developer site, with no human review: App Groups, push, iCloud, Sign in with Apple, HealthKit, Personal VPN, and Network Extensions with the value `packet-tunnel-provider`. Only a few require submitting a form and waiting for manual approval from Apple, such as CarPlay, Family Controls for non-debug use, Local Push Connectivity (`app-push-provider`), content filtering (`content-filter-provider`) and Hotspot Helper.
@@ -131,5 +204,6 @@ In the end, what really does the work in the signing system is the entitlement: 
 - [Apple Developer Forums: Network Extension Framework Entitlements](https://developer.apple.com/forums/thread/67613)
 - [Apple Developer Forums: How to get approval for content-filter entitlement](https://developer.apple.com/forums/thread/835776)
 - [Supported capabilities (iOS)](https://developer.apple.com/help/account/reference/supported-capabilities-ios/)
+- [Entitlements](https://developer.apple.com/documentation/bundleresources/entitlements)
 - [App Store Connect API: BundleIdCapability](https://developer.apple.com/documentation/appstoreconnectapi/bundleidcapability)
 - [Compare Memberships](https://developer.apple.com/cn/support/compare-memberships/)

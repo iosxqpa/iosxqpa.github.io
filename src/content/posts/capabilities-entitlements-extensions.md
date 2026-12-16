@@ -5,7 +5,7 @@ tags: [iOS开发, 没有Mac, iOS签名, Entitlement, Capability, App Extension, 
 publishedAt: 2026-11-30
 series: SideStore 与 iOS 侧载
 seriesOrder: 3
-updatedAt: 2026-12-03
+updatedAt: 2026-12-16
 ---
 
 自己签名、侧载 App，最让人摸不着头脑的往往不是装不上，而是装上了：图标在，能打开，主界面也正常，可桌面小组件一片空白，推送一条都收不到，VPN 类的 App 点了连接没反应。这篇讲的就是这类困惑：签名这一套里的「能力」到底是什么，为什么同一个 App，换个人、换个账号签出来，功能就少了一块。
@@ -71,6 +71,79 @@ grep -oE '[A-Za-z0-9_]+\.appex' <工程>.xcodeproj/project.pbxproj | sort -u
 
 所以免费账号的墙不在能不能装上，而在装上之后哪些功能是坏的：推送、Universal Links、iCloud、通过 Apple 登录这几样一定坏，小组件多半因为 group 名对不上而空白。
 
+### 拿到一份 entitlements，怎么判断免费账号签不签得了
+
+`.entitlements` 里写的是 key，能力对照表里写的是 capability 的名字，要先把两者对上。比如 StosVPN 的主程序：
+
+```xml
+<key>com.apple.developer.networking.vpn.api</key>
+<array>
+    <string>allow-vpn</string>
+</array>
+<key>com.apple.developer.networking.networkextension</key>
+<array>
+    <string>packet-tunnel-provider</string>
+</array>
+```
+
+第一步，查每个 key 对应哪个 capability。Apple 的 [Entitlements 文档](https://developer.apple.com/cn/documentation/bundleresources/entitlements)给每个 key 单独一页，地址是 `https://developer.apple.com/cn/documentation/bundleresources/entitlements/<key>`，也可以在总页里搜 key 再点进去。页面的 Discussion 一节一般有一句「To add this entitlement to your app, enable the Personal VPN capability in Xcode」，这里写的就是 capability 的名字。少数页面没有这句，比如 App Groups，就看页面标题。上面两个 key 分别对应 Personal VPN 和 Network Extensions。
+
+第二步，拿 capability 的名字去查[能力对照表](https://developer.apple.com/cn/help/account/reference/supported-capabilities-ios/)的最后一列「Apple Developer」，这一列就是免费账号。打了勾的能开，空着的开不了。Personal VPN 和 Network Extensions 在这一列都是空的，所以这份 entitlements 免费账号签不了。只要有一个 key 落在空格里，整份就签不了。
+
+免费账号能开的那几项，对应的 key 是：
+
+| capability | key |
+|---|---|
+| App Groups | `com.apple.security.application-groups` |
+| Keychain Sharing | `keychain-access-groups` |
+| Data Protection | `com.apple.developer.default-data-protection` |
+| HealthKit | `com.apple.developer.healthkit` |
+| HomeKit | `com.apple.developer.homekit` |
+| Inter-App Audio | `inter-app-audio` |
+| Wireless Accessory Configuration | `com.apple.external-accessory.wireless-configuration` |
+| Background Modes | 没有 key，写在 `Info.plist` 的 `UIBackgroundModes` |
+| Maps | iOS 上没有 key，`com.apple.developer.maps` 只用于 macOS |
+| Increased Memory Limit（表外） | `com.apple.developer.kernel.increased-memory-limit` |
+
+免费账号开不了的，常见的排在前面：
+
+| key | capability | 用来做什么 |
+|---|---|---|
+| `aps-environment` | Push Notifications | 服务器推送，极光、FCM 这类第三方推送也走它 |
+| `com.apple.developer.icloud-services`、`com.apple.developer.icloud-container-identifiers`、`com.apple.developer.icloud-container-environment`、`com.apple.developer.ubiquity-kvstore-identifier` | iCloud | iCloud 文档、CloudKit、键值存储 |
+| `com.apple.developer.associated-domains` | Associated Domains | Universal Links、网站密码自动填充 |
+| `com.apple.developer.applesignin` | Sign in with Apple | 通过 Apple 登录 |
+| `com.apple.developer.authentication-services.autofill-credential-provider` | AutoFill Credential Provider | 密码管理器给系统提供自动填充 |
+| `com.apple.developer.devicecheck.appattest-environment` | App Attest | 向服务器证明请求来自正版 App |
+| `com.apple.developer.in-app-payments` | Apple Pay | Apple Pay 付款 |
+| `com.apple.developer.pass-type-identifiers` | Wallet | 读写钱包里的卡券 |
+| `com.apple.developer.game-center` | Game Center | 排行榜、成就 |
+| `com.apple.developer.networking.vpn.api` | Personal VPN | 创建系统 VPN 配置 |
+| `com.apple.developer.networking.networkextension` | Network Extensions | VPN 隧道、代理、内容过滤 |
+| `com.apple.developer.networking.wifi-info` | Access WiFi Information | 读取当前 Wi-Fi 的信息 |
+| `com.apple.developer.networking.hotspotconfiguration` | Hotspot Configuration | 在 App 里配置、加入 Wi-Fi |
+| `com.apple.developer.networking.multipath` | Multipath | Multipath TCP，在 Wi-Fi 和蜂窝之间平滑切换 |
+| `com.apple.developer.networking.slicing.appcategory`、`com.apple.developer.networking.slicing.trafficcategory` | 5G Network Slicing | 5G 网络切片 |
+| `com.apple.developer.nfc.readersession.formats` | NFC Tag Reading | 读 NFC 标签 |
+| `com.apple.developer.siri` | Siri | 处理 Siri 请求 |
+| `com.apple.developer.push-to-talk` | Push to Talk | 对讲机式通话 |
+| `com.apple.developer.group-session` | Group Activities | SharePlay |
+| `com.apple.developer.weatherkit` | WeatherKit | 天气数据 |
+| `com.apple.developer.kernel.extended-virtual-addressing` | Extended Virtual Addressing | 更大的虚拟地址空间 |
+| `com.apple.developer.family-controls` | Family Controls | 屏幕使用时间、家长控制 |
+| `com.apple.developer.classkit-environment` | ClassKit | 和「课业」App 共享数据 |
+| `com.apple.developer.coremotion.head-pose` | Head Pose | 空间音频跟着 AirPods 转头 |
+| `com.apple.developer.spatial-audio.profile-access` | Spatial Audio Profile | 用个性化空间音频 |
+| `com.apple.developer.sensitivecontentanalysis.client` | Sensitive Content Analysis | 识别图片、视频里的裸露内容 |
+| `com.apple.developer.journal.allow` | Journaling Suggestions | 日记建议 |
+| `com.apple.developer.matter.allow-setup-payload` | Matter Allow Setup Payload | 添加 Matter 设备 |
+| `com.apple.developer.media-device-discovery-extension` | Media Device Discovery | 让系统发现第三方投放设备的扩展 |
+| `com.apple.developer.on-demand-install-capable` | On Demand Install Capable | App Clip（轻 App） |
+
+内购（In-App Purchase）在对照表里免费账号那一列也是空的，但 Entitlements 文档里没有它的 key。
+
+签不了不等于装不上。侧载工具、用通配描述文件签名时，签不进去的 entitlement 会被去掉，App 照样装得上，只是对应的功能没了。StosVPN 的主功能就在 Network Extension 里，去掉之后只剩一个界面，等于用不了。去掉之后会坏到什么程度，见后面「少了能力和扩展，App 会怎样」。
+
 ## 付费账号：大多数能力自助开启
 
 付费账号下，绝大多数 capability 在后台勾一下立即生效，不用等人审：App Groups、推送、iCloud、通过 Apple 登录、HealthKit、Personal VPN，以及值为 `packet-tunnel-provider` 的 Network Extensions。要提交表单、等 Apple 人工批准的只是少数，例如 CarPlay、非调试用途的 Family Controls、Local Push Connectivity（`app-push-provider`）、内容过滤（`content-filter-provider`）、Hotspot Helper。
@@ -131,5 +204,6 @@ pixez-flutter 属于处理得当的一类。它的 App Group 只用来给小组�
 - [Apple Developer Forums: Network Extension Framework Entitlements](https://developer.apple.com/forums/thread/67613)
 - [Apple Developer Forums: How to get approval for content-filter entitlement](https://developer.apple.com/forums/thread/835776)
 - [Supported capabilities (iOS)](https://developer.apple.com/help/account/reference/supported-capabilities-ios/)
+- [Entitlements](https://developer.apple.com/cn/documentation/bundleresources/entitlements)
 - [App Store Connect API: BundleIdCapability](https://developer.apple.com/documentation/appstoreconnectapi/bundleidcapability)
 - [会员资格对比](https://developer.apple.com/cn/support/compare-memberships/)
