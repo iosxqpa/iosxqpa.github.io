@@ -13,7 +13,7 @@ tags:
 publishedAt: 2026-12-03
 series: 没有 Mac 编译开源项目
 seriesOrder: 1
-updatedAt: 2026-12-09
+updatedAt: 2026-12-18
 ---
 
 从 GitHub 上挑 Flutter 写的开源 App，在一台 Ubuntu 上用 kxbuild（一个跨平台编译 iOS 的工具）编译成 iOS App，装到 iPhone 上。这篇是清单加问题：编过了哪些，Flutter 项目会遇到哪些报错、怎么改。以后编了新的接着往里加。
@@ -60,12 +60,13 @@ updatedAt: 2026-12-09
 | [AppFlowy-IO/AppFlowy/frontend/appflowy_flutter](https://github.com/AppFlowy-IO/AppFlowy) | [笔记和知识库](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/AppFlowy)（带 Rust） | `0.15.0` | 3.47.2 |
 | [rustdesk/rustdesk/flutter](https://github.com/rustdesk/rustdesk) | [远程桌面](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/rustdesk)（带 Rust） | `e78e6ab` | 3.47.2 |
 | [AimesSoft/NipaPlay-Reload](https://github.com/AimesSoft/NipaPlay-Reload) | [视频播放器](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/NipaPlay-Reload)（带 Rust） | `800fae0` | 3.47.2 |
+| [jameskokoska/Cashew/budget](https://github.com/jameskokoska/Cashew) | [记账](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/Cashew) | `9cfbe50` | 3.50.1 |
 
 <!-- /projects:built-flutter -->
 
 <!-- projects:built-summary-flutter -->
 
-目前 26 个。
+目前 27 个。
 
 <!-- /projects:built-summary-flutter -->
 
@@ -151,7 +152,7 @@ Because pokedex depends on both hive_generator ^2.0.1 and source_gen 2.0.0, vers
 - 写死了版本的，放开或者升上去。AppFlowy 的 `flutter pub get` 跑了 8 次才解出来：升 `leak_tracker`、`intl`，删掉三处写死的 `analyzer: 6.11.0`，删掉只在测试时用的 `bloc_test`。
 - 项目要求的 Flutter 比手上的新，就换新的。flutter/samples 要 Dart 3.14，报 `The current Dart SDK version is 3.13.2`，换成 Flutter 3.50。
 
-遇到的项目：[samples-simple_shader](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/samples-simple_shader)、[flutter_pokedex](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/flutter_pokedex)、[samples-material_3_demo](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/samples-material_3_demo)、[Rain](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/Rain)、[samples-compass_app](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/samples-compass_app)、[AppFlowy](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/AppFlowy)。
+遇到的项目：[samples-simple_shader](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/samples-simple_shader)、[flutter_pokedex](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/flutter_pokedex)、[samples-material_3_demo](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/samples-material_3_demo)、[Rain](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/Rain)、[samples-compass_app](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/samples-compass_app)、[AppFlowy](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/AppFlowy)、[Cashew](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/Cashew)。
 
 ### 依赖里的代码编不过
 
@@ -173,7 +174,7 @@ flutter pub upgrade --major-versions font_awesome_flutter
 
 实在升不上去的（更高的版本被别的依赖卡住），就在缓存里给那个类补上新 Flutter 要求的成员。AppFlowy 有两处是这么过的。
 
-遇到的项目：[Best-Flutter-UI-Templates](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/Best-Flutter-UI-Templates)、[AppFlowy](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/AppFlowy)、[NipaPlay-Reload](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/NipaPlay-Reload)。
+遇到的项目：[Best-Flutter-UI-Templates](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/Best-Flutter-UI-Templates)、[AppFlowy](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/AppFlowy)、[NipaPlay-Reload](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/NipaPlay-Reload)、[Cashew](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/Cashew)。
 
 ### Flutter 里改了名的类
 

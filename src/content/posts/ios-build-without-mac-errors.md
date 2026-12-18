@@ -12,7 +12,7 @@ tags:
 publishedAt: 2026-12-03
 series: 没有 Mac 编译开源项目
 seriesOrder: 2
-updatedAt: 2026-12-15
+updatedAt: 2026-12-18
 ---
 
 在 Linux 上用 kxbuild（一个跨平台编译 iOS 的工具）把 GitHub 上的开源项目编译成 iOS App 时，有一些报错和项目用什么写的无关：换成别的技术栈，只要工程里有同样的东西，就会遇到同样的问题。这篇把它们收在一起，以后遇到新的接着往里加。用某个技术栈才有的问题写在各自的文章里，比如 [Flutter 那篇](/blog/flutter-apps-without-mac/)。
@@ -73,7 +73,15 @@ ln -s ShareExtension ios/shareExtension
 
 头文件也一样：`'fmdb/FMDB.h' file not found`，框架叫 `FMDB`，代码里写的是小写的 `fmdb`。
 
-遇到的项目：[anx-reader](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/anx-reader)、[rustdesk](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/rustdesk)。
+Swift 包的目录也一样：
+
+```
+ERROR target 'app_settings' has invalid header directory 'include'
+```
+
+Flutter 插件 `app_settings` 5.2.0 的 Swift 包把源码放在小写的 `ios/app_settings/sources/` 里，Swift Package 约定的是 `Sources/`。Mac 上找 `Sources/` 能找到 `sources/`，Linux 上找不到，报出来的却是头文件目录不对。6.1.1 里已经是 `Sources/`，Cashew 把它升到 `^6.1.1` 就过了。
+
+遇到的项目：[anx-reader](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/anx-reader)、[rustdesk](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/rustdesk)、[Cashew](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/Cashew)。
 
 ### 构建脚本默认在 Mac 上给 iPhone 编
 
@@ -119,7 +127,7 @@ kxbuildfix appcaps rm-cap <工程> --all
 | 推送 | 声明了，代码里没找到在用 | 没影响 |
 | App Group | 分享扩展把文件交给主 App | 从相册「分享到 LocalSend」不能用了 |
 
-遇到的项目：[localsend](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/localsend)、[flutter-wonderous-app](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/flutter-wonderous-app)、[anx-reader](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/anx-reader)、[FlutterUnit](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/FlutterUnit)、[AppFlowy](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/AppFlowy)、[rustdesk](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/rustdesk)、[Bangumi](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/Bangumi)。
+遇到的项目：[localsend](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/localsend)、[flutter-wonderous-app](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/flutter-wonderous-app)、[anx-reader](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/anx-reader)、[FlutterUnit](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/FlutterUnit)、[AppFlowy](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/AppFlowy)、[rustdesk](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/rustdesk)、[Cashew](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/Cashew)、[Bangumi](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/Bangumi)。
 
 ### CocoaPods
 
