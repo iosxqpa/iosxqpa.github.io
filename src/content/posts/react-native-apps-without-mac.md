@@ -13,7 +13,7 @@ tags:
 publishedAt: 2026-12-08
 series: 没有 Mac 编译开源项目
 seriesOrder: 3
-updatedAt: 2026-12-15
+updatedAt: 2026-12-18
 ---
 
 从 GitHub 上挑 React Native 写的开源 App（有几个用了 Expo），在一台 Ubuntu 上用 kxbuild（一个跨平台编译 iOS 的工具）编译成 iOS App，装到手机上。这篇是清单加问题：编过了哪些，遇到了哪些报错、怎么改。以后编了新的接着往里加。
@@ -39,13 +39,16 @@ updatedAt: 2026-12-15
 | [codedogQBY/ReadAny/packages/app-expo](https://github.com/codedogQBY/ReadAny) | [电子书阅读器](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/ReadAny) | `0ae7b6b` | 0.81.5 | 54.0.33 |
 | [tiajinsha/JKVideo](https://github.com/tiajinsha/JKVideo) | [B 站第三方客户端](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/JKVideo) | `v1.0.19` | 0.83.2 | 55.0.5 |
 | [mapxn/lx-music-mobile](https://github.com/mapxn/lx-music-mobile) | [洛雪音乐（社区的 iOS 移植）](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/lx-music-mobile-ios) | `a76b406` | 0.73.11 |  |
+| [tamagui/tamagui/code/kitchen-sink](https://github.com/tamagui/tamagui) | [跨端样式和组件库 Tamagui 的组件大全（完整版，带导航和测试用例）](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/tamagui-kitchen-sink) | `1d5e750` | 0.88.0 | 58.0.14 |
+| [callstack/react-native-paper/example](https://github.com/callstack/react-native-paper) | [Material Design 组件库 React Native Paper 的示例 App](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/react-native-paper-example) | `0fffd28` | 0.88.1 | 58.0.23 |
+| [heroui-inc/heroui-native/example](https://github.com/heroui-inc/heroui-native) | [HeroUI（原 NextUI）的 React Native 组件库 HeroUI Native 的示例 App](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/heroui-native-example) | `13a4530` | 0.88.0 | 58.0.14 |
 | [lyswhut/lx-music-mobile](https://github.com/lyswhut/lx-music-mobile) | [洛雪音乐](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/lx-music-mobile)（编过但打不开） | `v1.9.4` | 0.73.11 |  |
 
 <!-- /projects:built-react-native -->
 
 <!-- projects:built-summary-react-native -->
 
-目前 5 个编过，另有 1 个编过但打不开。
+目前 8 个编过，另有 1 个编过但打不开。
 
 <!-- /projects:built-summary-react-native -->
 
