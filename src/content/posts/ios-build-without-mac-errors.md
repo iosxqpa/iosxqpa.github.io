@@ -1,6 +1,6 @@
 ---
 title: 没有 Mac 编译 iOS 开源项目：和技术栈无关的报错
-description: 在 Linux 上用 kxbuild 编译 iOS 开源项目，和技术栈无关的报错：sh 不是 bash、目录名大小写、构建脚本默认在 Mac 上编、描述文件不带能力、CocoaPods，原因和改法。
+description: 在 Linux 上用 kxbuild 编译 iOS 开源项目，和技术栈无关的报错：sh 不是 bash、目录名大小写、构建脚本默认在 Mac 上编、描述文件不带能力、CocoaPods、老的 .NET MAUI 工程升到 .NET 11，原因和改法。
 tags:
   - iOS开发
   - 没有Mac
@@ -9,10 +9,11 @@ tags:
   - Linux
   - CocoaPods
   - Rust
+  - .NET MAUI
 publishedAt: 2026-12-03
 series: 没有 Mac 编译开源项目
 seriesOrder: 2
-updatedAt: 2026-12-21
+updatedAt: 2026-12-24
 ---
 
 在 Linux 上用 kxbuild（一个跨平台编译 iOS 的工具）把 GitHub 上的开源项目编译成 iOS App 时，有一些报错和项目用什么写的无关：换成别的技术栈，只要工程里有同样的东西，就会遇到同样的问题。这篇把它们收在一起，以后遇到新的接着往里加。用某个技术栈才有的问题写在各自的文章里，比如 [Flutter 那篇](/blog/flutter-apps-without-mac/)。
@@ -143,6 +144,56 @@ kxbuildfix appcaps rm-cap <工程> --all
 - 放密钥、登录参数的文件通常不进仓库，照 README 自己建一个。
 
 遇到的项目：[gsy_github_app_flutter](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/gsy_github_app_flutter)、[NipaPlay-Reload](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/NipaPlay-Reload)、[MusicFree](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/MusicFree)。
+
+### .NET 11 不认 net7.0 的工程
+
+```
+Microsoft.NET.EolTargetFrameworks.targets(38,5): error NETSDK1202: The workload 'net7.0-ios' is out of support and will not receive security updates in the future. Please refer to https://aka.ms/maui-support-policy for more information about the support policy.
+```
+
+.NET 11 SDK 的 iOS workload 只带 `net10.0-ios`、`net11.0-ios` 的包（`Microsoft.iOS.Sdk.net10.0_*`、`Microsoft.iOS.Sdk.net11.0_*`），更早的 TargetFramework 一律按停止支持报错。只留 iOS 一个 TargetFramework 也一样；不只留的话，先报 `NETSDK1147`（要装 android、wasm-tools-net7 这些 workload）。
+
+改法：工程和它引用的库工程，`TargetFrameworks` 里的 `net7.0` 都换成 `net11.0`：`net7.0-ios` → `net11.0-ios`，纯 .NET 的库 `net7.0` → `net11.0`，按 TargetFramework 名字写条件的 `SupportedOSPlatformVersion` 也跟着换。NuGet 包不一定要跟着升：dotnet-podcasts 的 `Microsoft.AspNetCore.Components.Web` 7.0 在 net11.0 上照样能用，只多一条 NU1902（有已知漏洞）的警告。升上来以后接着会遇到 [iOS 最低版本是 15.0](#net-11-的-ios-最低版本是-150)、[UIScene 清单](#ios-27-sdk-要-uiscene-清单)。
+
+遇到的项目：[dotnet-podcasts](https://github.com/iosxqpa/kxbuild-samples/tree/master/dotnet-maui/dotnet-podcasts)。
+
+### .NET 11 的 iOS 最低版本是 15.0
+
+```
+Microsoft.iOS.Sdk.net11.0_27.3/27.3.11109/tools/msbuild/Xamarin.Shared.targets:712:3: error: The SupportedOSPlatformVersion value '14.2' in the project file is lower than the minimum value '15.0'.
+```
+
+改法：工程和引用的库工程里，给 iOS 的 `SupportedOSPlatformVersion` 改成 15.0 或更高。只是把最低版本往上提，iOS 15 以下的手机就装不了了。
+
+遇到的项目：[dotnet-podcasts](https://github.com/iosxqpa/kxbuild-samples/tree/master/dotnet-maui/dotnet-podcasts)。
+
+### iOS 27 SDK 要 UIScene 清单
+
+```
+Platforms/iOS/Info.plist:0:0: error: MT7199: The app's Info.plist does not contain a UIApplicationSceneManifest dictionary. Apps built with the iOS or Mac Catalyst 27.0 SDK or later must use the UIKit scene lifecycle or they will crash at launch on iOS or macOS 27.0 or later. Add a scene manifest and scene delegate, and migrate custom lifecycle handlers as described at https://aka.ms/uiscene. To skip this build-time validation, set the MSBuild property ValidateSceneManifest to false; this does not disable the operating system's requirement.
+```
+
+.NET 8 以前的 MAUI 模板只有 `AppDelegate`，没有 scene。改法照现在的 MAUI 模板（`dotnet new maui`）：
+
+1. `Platforms/iOS/Info.plist` 加 `UIApplicationSceneManifest`：`UISceneConfigurationName` 是 `__MAUI_DEFAULT_SCENE_CONFIGURATION__`，`UISceneDelegateClassName` 是 `SceneDelegate`，`UIApplicationSupportsMultipleScenes` 是 false。
+2. `Platforms/iOS/` 加一个 `SceneDelegate.cs`：`[Register("SceneDelegate")] public class SceneDelegate : MauiUISceneDelegate {}`，命名空间和 `AppDelegate` 一样。
+
+`AppDelegate` 里自己处理了生命周期事件（打开 URL、进后台这类）的，要照 https://aka.ms/uiscene 挪到 scene 里；dotnet-podcasts 的 `AppDelegate` 只有 `CreateMauiApp`，不用挪。报错里说的 `ValidateSceneManifest=false` 只是跳过这项检查，照它的说法，App 在 iOS 27 上会一打开就退（没试）。
+
+遇到的项目：[dotnet-podcasts](https://github.com/iosxqpa/kxbuild-samples/tree/master/dotnet-maui/dotnet-podcasts)。
+
+### MAUI 11 只给当前平台生成 x:Name
+
+```
+src/Mobile/Controls/Player.xaml.cs:61:9: error: CS0103: The name 'podcastImage' does not exist in the current context
+src/Mobile/Controls/Player.xaml.cs:62:9: error: CS0103: The name 'duration' does not exist in the current context
+```
+
+dotnet-podcasts 的 `Player.xaml` 里是一个 `<OnPlatform x:TypeArguments="View">`，`<On Platform="Android,iOS">` 和 `<On Platform="UWP, MacCatalyst">` 各一套界面；`podcastImage`、`duration` 只在桌面那一套里，后台代码却不分平台地用它们。编 iOS 时，iOS 那一套里的名字（`epiosdeTitle`、`playButton`）都有，桌面那一套里的没有。MAUI 11 默认用源码生成器处理 XAML（`MauiXamlInflator` 默认是 `SourceGen`），从这次看，它只给正在编的那个平台的分支生成字段。
+
+改法：后台代码里用到这些名字的地方，按 XAML 里的分支加上同样的条件，比如 `#if MACCATALYST || WINDOWS` … `#endif`。另一个办法是工程里写 `<MauiXamlInflator>XamlC</MauiXamlInflator>` 退回以前的处理方式（MAUI 11 会警告它已经弃用），没试。
+
+遇到的项目：[dotnet-podcasts](https://github.com/iosxqpa/kxbuild-samples/tree/master/dotnet-maui/dotnet-podcasts)。
 
 <!-- /projects:issues-also-on-mac -->
 
