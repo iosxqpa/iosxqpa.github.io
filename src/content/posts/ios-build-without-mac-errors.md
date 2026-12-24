@@ -102,6 +102,18 @@ Flutter 插件 `app_settings` 5.2.0 的 Swift 包把源码放在小写的 `ios/a
 
 遇到的项目：[AppFlowy](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/AppFlowy)、[rustdesk](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/rustdesk)、[NipaPlay-Reload](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/NipaPlay-Reload)、[tasks](https://github.com/iosxqpa/kxbuild-samples/tree/master/kotlin-multiplatform/tasks)、[ReadAny](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/ReadAny)、[JKVideo](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/JKVideo)、[lx-music-mobile-ios](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/lx-music-mobile-ios)。
 
+### .NET 10 的工程要升到 .NET 11
+
+```
+Microsoft.iOS.Sdk.net10.0_27.2/27.2.10029/targets/Xamarin.Shared.Sdk.targets:1711:3: error: The AOT compiler '' does not exist.
+```
+
+kxapp 编 .NET 的 iOS 工程，支持的是 .NET 11 及以后（`net11.0-ios`）。`net10.0-ios` 的工程不用 Mac 编，Debug、Release 都停在这一行：.NET 10 的 iOS App 跑在 Mono 上，编真机包要先用 Mono 的 AOT 编译器把程序集编成机器码，这个编译器（NuGet 上的 `Microsoft.NETCore.App.Runtime.AOT.<电脑>.Cross.ios-arm64`）只有 `osx-arm64`、`osx-x64` 两种，没有 Linux、Windows 版。所以 .NET 10 的 iOS 真机包只能在 Mac 上编。.NET 11 的 iOS App 默认换成 CoreCLR，Release 用 ReadyToRun 预编译，预编译的 `crossgen2` 有 Linux、Windows 版，用不到 Mac。
+
+改法：升到 .NET 11。工程和它引用的库工程，`TargetFrameworks` 里的 `net10.0` 都换成 `net11.0`（按 TargetFramework 名字写的条件也跟着换），用 .NET 11 SDK 编。升上来以后，「用 Mac 也一样会遇到的」里 .NET 的几条照样要看，比如 [UIScene 清单](#ios-27-sdk-要-uiscene-清单)。NuGet 包不一定要跟着升：MarvelousMAUI 的 Microsoft.Maui.Controls 还是 10.0.30，CommunityToolkit.Maui、SimpleToolkit 也没动，只多几条 XAML 绑定的警告（XC0022、XC0025）。
+
+遇到的项目：[MarvelousMAUI](https://github.com/iosxqpa/kxbuild-samples/tree/master/dotnet-maui/MarvelousMAUI)。
+
 <!-- /projects:issues-mac-only -->
 
 ## 用 Mac 也一样会遇到的
@@ -180,7 +192,7 @@ Platforms/iOS/Info.plist:0:0: error: MT7199: The app's Info.plist does not conta
 
 `AppDelegate` 里自己处理了生命周期事件（打开 URL、进后台这类）的，要照 https://aka.ms/uiscene 挪到 scene 里；dotnet-podcasts 的 `AppDelegate` 只有 `CreateMauiApp`，不用挪。报错里说的 `ValidateSceneManifest=false` 只是跳过这项检查，照它的说法，App 在 iOS 27 上会一打开就退（没试）。
 
-遇到的项目：[dotnet-podcasts](https://github.com/iosxqpa/kxbuild-samples/tree/master/dotnet-maui/dotnet-podcasts)。
+遇到的项目：[dotnet-podcasts](https://github.com/iosxqpa/kxbuild-samples/tree/master/dotnet-maui/dotnet-podcasts)、[MarvelousMAUI](https://github.com/iosxqpa/kxbuild-samples/tree/master/dotnet-maui/MarvelousMAUI)。
 
 ### MAUI 11 只给当前平台生成 x:Name
 
