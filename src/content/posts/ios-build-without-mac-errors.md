@@ -112,7 +112,7 @@ kxapp 编 .NET 的 iOS 工程，支持的是 .NET 11 及以后（`net11.0-ios`�
 
 改法：升到 .NET 11。工程和它引用的库工程，`TargetFrameworks` 里的 `net10.0` 都换成 `net11.0`（按 TargetFramework 名字写的条件也跟着换），用 .NET 11 SDK 编。升上来以后，「用 Mac 也一样会遇到的」里 .NET 的几条照样要看，比如 [UIScene 清单](#ios-27-sdk-要-uiscene-清单)。NuGet 包不一定要跟着升：MarvelousMAUI 的 Microsoft.Maui.Controls 还是 10.0.30，CommunityToolkit.Maui、SimpleToolkit 也没动，只多几条 XAML 绑定的警告（XC0022、XC0025）。
 
-遇到的项目：[MarvelousMAUI](https://github.com/iosxqpa/kxbuild-samples/tree/master/dotnet-maui/MarvelousMAUI)。
+遇到的项目：[MarvelousMAUI](https://github.com/iosxqpa/kxbuild-samples/tree/master/dotnet-maui/MarvelousMAUI)、[HackerNews](https://github.com/iosxqpa/kxbuild-samples/tree/master/dotnet-maui/HackerNews)。
 
 <!-- /projects:issues-mac-only -->
 
@@ -192,7 +192,7 @@ Platforms/iOS/Info.plist:0:0: error: MT7199: The app's Info.plist does not conta
 
 `AppDelegate` 里自己处理了生命周期事件（打开 URL、进后台这类）的，要照 https://aka.ms/uiscene 挪到 scene 里；dotnet-podcasts 的 `AppDelegate` 只有 `CreateMauiApp`，不用挪。报错里说的 `ValidateSceneManifest=false` 只是跳过这项检查，照它的说法，App 在 iOS 27 上会一打开就退（没试）。
 
-遇到的项目：[dotnet-podcasts](https://github.com/iosxqpa/kxbuild-samples/tree/master/dotnet-maui/dotnet-podcasts)、[MarvelousMAUI](https://github.com/iosxqpa/kxbuild-samples/tree/master/dotnet-maui/MarvelousMAUI)。
+遇到的项目：[dotnet-podcasts](https://github.com/iosxqpa/kxbuild-samples/tree/master/dotnet-maui/dotnet-podcasts)、[MarvelousMAUI](https://github.com/iosxqpa/kxbuild-samples/tree/master/dotnet-maui/MarvelousMAUI)、[HackerNews](https://github.com/iosxqpa/kxbuild-samples/tree/master/dotnet-maui/HackerNews)。
 
 ### MAUI 11 只给当前平台生成 x:Name
 
