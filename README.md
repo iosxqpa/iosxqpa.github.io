@@ -127,6 +127,8 @@ PUBLISH_RECORDS=../somewhere/records.json
 
 每篇文章自成一篇：正文不提视频（不写「配套视频」「视频里讲了」之类），读者不一定看过视频。几篇相关的文章用合集（`series`）串起来。
 
+kxapp、kxsign 这类读者可能没听过的工具，在正文第一次出现时用括号说一句是什么就够了，不加链接、不展开介绍：`kxapp（一个跨平台编译 iOS 的工具）`、`kxsign（kxapp 工具链里的签名工具）`。英文版写 `kxapp (a cross-platform iOS build tool)`、`kxsign (the signing tool in the kxapp toolchain)`。
+
 图片都放 `src/content/posts/.imgs/`，各文章、各语言版本共用，正文里写相对路径：`![说明](./.imgs/图片名.png)`。构建时会转成 webp、压缩并写上宽高。图片名用英文、数字、连字符和下划线；在编辑模式或命令行里存图片，不起名就用内容的 md5，内容一样的图片只存一份。
 
 YAML 头：
