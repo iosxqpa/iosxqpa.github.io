@@ -11,12 +11,12 @@ export type Tool = {
 
 export const TOOLS: Tool[] = [
   {
-    name: "KXBuild",
-    url: "https://www.kxbuild.net/",
-    github: "https://github.com/kxbuild",
+    name: "KXApp",
+    url: "https://www.kxapp.com/",
+    github: "https://github.com/ikxapp",
     desc: "VS Code 插件，在 Windows、Linux 上编译、调试 iOS App",
     invite: {
-      url: "https://www.kxbuild.net/invite?inviteCode=NLEHWAP3",
+      url: "https://www.kxapp.com/invite?inviteCode=NLEHWAP3",
       code: "NLEHWAP3",
       desc: "用这个链接注册免费用 30 天（直接装是 7 天），注册 7 天内购买多送 3 个月；注册后你也有自己的邀请链接，推广给别人能拿好友首单 10% 的佣金",
     },

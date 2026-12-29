@@ -37,7 +37,7 @@ updatedAt: 2026-12-18
 | [boyan01/flutter-tetris](https://github.com/boyan01/flutter-tetris) | [俄罗斯方块](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/flutter-tetris) | `25354c4` | 3.47.2 |
 | [saber-notes/saber](https://github.com/saber-notes/saber) | [手写笔记](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/saber)（带 Rust） | `0c22757` | 3.50.0 |
 | [mitesh77/Best-Flutter-UI-Templates/best_flutter_ui_templates](https://github.com/mitesh77/Best-Flutter-UI-Templates) | [一组界面模板](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/Best-Flutter-UI-Templates) | `c85450c` | 3.47.2 |
-| [kxbuild/flutter-gallery](https://github.com/kxbuild/flutter-gallery) | [Flutter 官方示例](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/flutter-gallery) | `00cad16` | 3.47.2 |
+| [ikxapp/flutter-gallery](https://github.com/ikxapp/flutter-gallery) | [Flutter 官方示例](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/flutter-gallery) | `00cad16` | 3.47.2 |
 | [imaNNeo/fl_chart/example](https://github.com/imaNNeo/fl_chart) | [图表](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/fl_chart) | `77cbd37` | 3.47.2 |
 | [fleaflet/flutter_map/example](https://github.com/fleaflet/flutter_map) | [地图](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/flutter_map) | `2461d1e` | 3.47.2 |
 | [localsend/localsend/app](https://github.com/localsend/localsend) | [局域网互传文件](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/localsend)（带 Rust、带扩展） | `v1.19.0` | 3.47.2 |
