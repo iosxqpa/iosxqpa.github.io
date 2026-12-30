@@ -11,7 +11,7 @@ tags:
   - sideloading
   - App Store submission
   - AppUploader
-  - kxbuild
+  - kxapp
 publishedAt: 2026-11-30
 series: SideStore and iOS Sideloading
 seriesOrder: 2

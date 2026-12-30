@@ -1,7 +1,7 @@
 ---
 title: "Capabilities, Entitlements and Extensions: Why a Sideloaded App Installs but Some Features Don't Work"
 description: When you sign and sideload an app yourself, the usual situation isn't that it won't install, but that after installing the widget is blank, push never arrives, or the VPN won't start. This post explains what a Capability, an Entitlement and an App Extension each are, which steps lie between checking a box on the developer site and the phone allowing it, why extensions need their own App IDs, where a free account gets blocked, how to find out which capabilities a project really needs, and what happens to an app when capabilities and extensions are missing.
-tags: [iOS development, no Mac, iOS code signing, Entitlement, Capability, App Extension, provisioning profile, sideloading, free developer account, kxbuild]
+tags: [iOS development, no Mac, iOS code signing, Entitlement, Capability, App Extension, provisioning profile, sideloading, free developer account, kxapp]
 publishedAt: 2026-11-30
 series: SideStore and iOS Sideloading
 seriesOrder: 3

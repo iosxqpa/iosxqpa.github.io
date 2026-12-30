@@ -4,7 +4,7 @@ description: 在 Linux 上用 kxbuild 编译 iOS 开源项目，和技术栈无�
 tags:
   - iOS开发
   - 没有Mac
-  - kxbuild
+  - kxapp
   - 开源项目
   - Linux
   - CocoaPods

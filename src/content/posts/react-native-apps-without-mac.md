@@ -6,7 +6,7 @@ tags:
   - 没有Mac
   - React Native
   - Expo
-  - kxbuild
+  - kxapp
   - 开源项目
   - Linux
   - CocoaPods

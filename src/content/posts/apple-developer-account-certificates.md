@@ -11,7 +11,7 @@ tags:
   - 侧载
   - App上架
   - AppUploader
-  - kxbuild
+  - kxapp
 publishedAt: 2026-11-30
 series: SideStore 与 iOS 侧载
 seriesOrder: 2

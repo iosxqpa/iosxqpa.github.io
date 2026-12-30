@@ -5,7 +5,7 @@ tags:
   - iOS开发
   - 没有Mac
   - Flutter
-  - kxbuild
+  - kxapp
   - 开源项目
   - Linux
   - Swift Package Manager
