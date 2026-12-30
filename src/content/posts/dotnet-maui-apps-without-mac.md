@@ -49,7 +49,15 @@ seriesOrder: 5
 1. 装 .NET 11 的 SDK（这三个用的都是 11.0.101）。
 2. `kxapp doctor <App>.csproj`：认出 .NET MAUI 工程，在这台电脑上让 iOS 的 workload 装得上。
 3. `dotnet workload install maui-ios`（.NET for iOS 的工程装 `ios`），装完再跑一次 `kxapp doctor <App>.csproj`，把 kxapp 的编译、签名接进 workload，日志里有 `✓ .NET MAUI iOS workload installed`。
-4. `kxapp build <App>.csproj -c Release`，ipa 在 App 工程的 `bin/Release/<TargetFramework>/ios-arm64/publish/` 里。kxapp 在下面跑的就是 `dotnet build -f net11.0-ios -r ios-arm64`。
+4. `kxapp build <App>.csproj -c Release`，ipa 在 App 工程的 `bin/Release/<TargetFramework>/ios-arm64/publish/` 里。kxapp 在下面跑的就是 `dotnet build -f net11.0-ios -r ios-arm64`（`-f` 是工程里 iOS 的那个 TargetFramework）。
+
+iOS 的 TargetFramework 要和 kxapp 的 iOS SDK 对上版本。这台电脑上 kxapp 的 iOS SDK 是 27.2，.NET 11 的 iOS workload 里有 27.2、27.3 两个版本的包，工程只写 `net11.0-ios` 时用最新的 27.3，比 SDK 新，Debug 报 `MT180: This version of Microsoft.iOS requires the iOS 27.3 SDK`，Release 报：
+
+```
+error: MT4162: The type 'PhotosUI.PHPickerThumbnailSize' (used as a parameter in PhotosUI.PHPickerResult.RequestThumbnailImageUrl) is not available in iOS 27.2 (it was introduced in iOS 27.3).
+```
+
+`TargetFrameworks` 里的 `net11.0-ios` 写成 `net11.0-ios27.2`（引用的库工程有 iOS 的也一样改），Debug、Release 都编得过。不想改工程的话，kxbuild-samples 的脚本在命令行带一个 props 文件，只给 iOS 的 TargetFramework 设 `TargetPlatformVersion=27.2`，效果一样。
 
 不用 Mac 时多出来的是第 2 步。刚装好的 .NET 11 SDK 在 Linux 上直接装 iOS 的 workload，会报：
 
