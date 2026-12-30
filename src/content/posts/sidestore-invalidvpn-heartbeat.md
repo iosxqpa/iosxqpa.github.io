@@ -1,6 +1,6 @@
 ---
-title: 让 AI 用 kxbuild 改编 SideStore：InvalidVPN、心跳和工程默认在 Mac 上编译的问题
-description: 一些 iOS 16 iPhone 上，SideStore 续签报 InvalidVPN，因为没回心跳。没有 Mac，我让 AI 用 kxbuild 加上心跳、编出主程序：怎么查、怎么改、编译卡在哪。
+title: 让 AI 用 kxapp 改编 SideStore：InvalidVPN、心跳和工程默认在 Mac 上编译的问题
+description: 一些 iOS 16 iPhone 上，SideStore 续签报 InvalidVPN，因为没回心跳。没有 Mac，我让 AI 用 kxapp 加上心跳、编出主程序：怎么查、怎么改、编译卡在哪。
 tags: [SideStore, InvalidVPN, iOS 16, 心跳, 侧载, kxapp, 没有Mac, AI编程, iOS开发, 交叉编译]
 publishedAt: 2026-11-30
 series: SideStore 与 iOS 侧载
@@ -10,7 +10,7 @@ updatedAt: 2026-12-07
 
 SideStore 是一个装在 iPhone 上的侧载工具：免费 Apple 账号签的 App 七天就过期，它借一个本地 VPN，让手机以为有台电脑连着它，在手机上自己给 App 重新签名、装回去。只有第一次安装需要电脑。
 
-我手上这台 iPhone X（iOS 16.7.11），用 iloader 装好官方版 SideStore，登录、连 VPN 都正常，一点续签，转一下就报 `InvalidVPN`。这篇记录的是：怎么从这个报错查到原因是少了心跳；心跳怎么加；在一台不是 Mac 的电脑上，让 AI 用 kxbuild（一个跨平台编译 iOS 的工具）把它编出来时，卡住的都是什么；为什么最后只编了一个主程序；以及顺带一提的另一种改法：让 SideStore 续签时认自己的 Bundle ID 和证书。
+我手上这台 iPhone X（iOS 16.7.11），用 iloader 装好官方版 SideStore，登录、连 VPN 都正常，一点续签，转一下就报 `InvalidVPN`。这篇记录的是：怎么从这个报错查到原因是少了心跳；心跳怎么加；在一台不是 Mac 的电脑上，让 AI 用 kxapp（一个跨平台编译 iOS 的工具）把它编出来时，卡住的都是什么；为什么最后只编了一个主程序；以及顺带一提的另一种改法：让 SideStore 续签时认自己的 Bundle ID 和证书。
 
 同样是 iOS 16、同样用 iloader 装，有的设备能正常用。下面说的是一些 iOS 16 设备可能遇到的问题，不是说 iOS 16 都用不了 SideStore。
 
@@ -108,7 +108,7 @@ installProvisioningProfile() misagent_install succeeded
 
 ## 五、没有 Mac，怎么编出来
 
-改代码不难，难的是编出来。SideStore 是一个标准的 Xcode 工程，带着一堆 Swift 包、Rust 写的静态库和几个子模块。我没有 Mac，把源码交给 AI，让它用 kxbuild 编：跑一遍，看报错，改，再跑，直到编过为止。
+改代码不难，难的是编出来。SideStore 是一个标准的 Xcode 工程，带着一堆 Swift 包、Rust 写的静态库和几个子模块。我没有 Mac，把源码交给 AI，让它用 kxapp 编：跑一遍，看报错，改，再跑，直到编过为止。
 
 卡住它的，大多不是代码写错了，而是这个工程、它的依赖，默认「编译用的电脑就是 Mac」。在 Mac 上，「用什么电脑编」和「给什么平台编」都是苹果系统，问错了对象，答案也是对的，所以看不出问题；换一台不是 Mac 的电脑给 iPhone 编，按电脑判断就会选错。这类问题不是哪个工具的问题，换别的工具在非 Mac 上编也会遇到。
 
@@ -141,7 +141,7 @@ AnisetteKit 是 SideSign 的依赖，编译时下载。它的 `Package.swift` �
 ### 2. 文件名大小写
 
 > [!NOTE]
-> 2026-12-07：kxbuild 1.0.2026120609 会自己建一个小写的 `openssl.framework` 软链接指向 `OpenSSL.framework`，这个问题不会再遇到（1.0.2026120413 还会报）。下面是当时的情况。
+> 2026-12-07：kxapp 1.0.2026120609 会自己建一个小写的 `openssl.framework` 软链接指向 `OpenSSL.framework`，这个问题不会再遇到（1.0.2026120413 还会报）。下面是当时的情况。
 
 ```
 RemotePairingKit/src/rppairing_tls_psk.h:15:10: fatal error: 'openssl/ssl.h' file not found
@@ -152,7 +152,7 @@ RemotePairingKit/src/rppairing_tls_psk.h:15:10: fatal error: 'openssl/ssl.h' fil
 ### 3. 一百三十多个同名函数
 
 > [!NOTE]
-> 2026-12-07：kxbuild 的 `ld64.lld` 组件从 `24.0.2026120511` 起，链接时不再把下面两组重复符号当成错误，用 `kxbuild doctor` 更新组件就行。仓库的 `heartbeat-latest` 分支改回两个后端都编进主程序，和官方一样，也不再改弱符号。libplist 枚举不一致改用一个补丁解决：Minimuxer 引入两个后端的 `import` 改成 `@_implementationOnly import`，SideStore 编译时就不再同时加载两份 libplist 的声明。下面是当时的做法。
+> 2026-12-07：kxapp 的 `ld64.lld` 组件从 `24.0.2026120511` 起，链接时不再把下面两组重复符号当成错误，用 `kxapp doctor` 更新组件就行。仓库的 `heartbeat-latest` 分支改回两个后端都编进主程序，和官方一样，也不再改弱符号。libplist 枚举不一致改用一个补丁解决：Minimuxer 引入两个后端的 `import` 改成 `@_implementationOnly import`，SideStore 编译时就不再同时加载两份 libplist 的声明。下面是当时的做法。
 
 SideStore 连接手机系统服务的协议有两套实现，叫后端，可以在设置的 User Customizations 里切换：默认的 `idevice` 是 Rust 写的（`libidevice_ffi.a`），备用的 `libimobiledevice` 是 C 写的（`libimobiledevice.a`）。两个库做同样的事，函数也同名，像 `idevice_new`、`afc_file_open`、`misagent_install`，一共 132 个同名符号。
 
@@ -171,7 +171,7 @@ ld64.lld: error: duplicate symbol: _idevice_new
 ### 4. 链接器和编译设置的差异
 
 > [!NOTE]
-> 2026-12-04 用当时的 kxbuild 完整编译时，这三个设置都不加也能编过，ThinLTO 也实际跑了；仓库 `heartbeat-latest` 分支的 `build.sh` 已经不加。下面是当时的情况。
+> 2026-12-04 用当时的 kxapp 完整编译时，这三个设置都不加也能编过，ThinLTO 也实际跑了；仓库 `heartbeat-latest` 分支的 `build.sh` 已经不加。下面是当时的情况。
 
 工程打开了 ThinLTO，链接时要一个 `LTOCache` 目录；工程还给链接器传了 `-warn_unused_dylibs`、`-warn_duplicate_libraries` 两个参数，`ld64.lld` 不认。这些都只是编译设置，命令行里关掉就行：
 
@@ -182,7 +182,7 @@ ld64.lld: error: duplicate symbol: _idevice_new
 ### 5. 几样专门的编译工具
 
 > [!NOTE]
-> 2026-12-04：kxbuild（1.0.2026120413）已经带上了 `momc`、`mapc`、`intentbuilderc`，仓库的 `heartbeat-latest` 分支改成了自己编模型、映射模型、Intent 和小组件，不再手写 Intent 类。下面是当时的做法。
+> 2026-12-04：kxapp（1.0.2026120413）已经带上了 `momc`、`mapc`、`intentbuilderc`，仓库的 `heartbeat-latest` 分支改成了自己编模型、映射模型、Intent 和小组件，不再手写 Intent 类。下面是当时的做法。
 
 工程里有 Core Data 模型（`.xcdatamodeld`）、映射模型（`.xcmappingmodel`）、Intent 定义（`.intentdefinition`），分别要 `momc`、`mapc`、`intentbuilderc` 来编：
 
@@ -190,9 +190,9 @@ ld64.lld: error: duplicate symbol: _idevice_new
 ERROR Core Data models (.xcdatamodeld) (AltStore.xcdatamodeld) needs momc, which is not available on this host; remove it from the target or contact us target=SideStore
 ```
 
-这三样我编的时候 kxbuild 还没带上，官方很快会上线。我的处理是不编它们：把模型、12 个映射模型、两个 `.intentdefinition` 和用到它们的小组件从 SideStore 的 target 里拿掉，编好的结果直接用官方 ipa 里的；代码里用到的 Intent 类，手写在 `AltStore/Intents/GeneratedIntents.swift` 里，本来该由 `intentbuilderc` 生成。
+这三样我编的时候 kxapp 还没带上，官方很快会上线。我的处理是不编它们：把模型、12 个映射模型、两个 `.intentdefinition` 和用到它们的小组件从 SideStore 的 target 里拿掉，编好的结果直接用官方 ipa 里的；代码里用到的 Intent 类，手写在 `AltStore/Intents/GeneratedIntents.swift` 里，本来该由 `intentbuilderc` 生成。
 
-还有一样是素材：kxbuild 的 `actool` 把 `.xcassets` 传到服务器上编，编好再下载。SideStore 的图标素材有 6.5 MB，那次下载很慢，等了十几分钟没下完。只要主程序的话不用等它：素材编译失败不影响链接，主程序生成后就可以停掉构建，素材用官方的。
+还有一样是素材：kxapp 的 `actool` 把 `.xcassets` 传到服务器上编，编好再下载。SideStore 的图标素材有 6.5 MB，那次下载很慢，等了十几分钟没下完。只要主程序的话不用等它：素材编译失败不影响链接，主程序生成后就可以停掉构建，素材用官方的。
 
 ## 六、只换一个文件
 
@@ -215,7 +215,7 @@ ERROR Core Data models (.xcdatamodeld) (AltStore.xcdatamodeld) needs momc, which
 
 心跳版的代码和编译脚本放在 [iosxqpa/SideStore](https://github.com/iosxqpa/SideStore)，基于官方 nightly `0.7.0-20261027.1507+cd260851`。子模块停在上游的提交上，改动放在 `patches/` 里，由脚本应用到子模块的工作区。README 里写了改了哪些文件、各是为什么。
 
-装好 kxbuild、激活授权后：
+装好 kxapp、激活授权后：
 
 ```bash
 git clone --recursive -b heartbeat https://github.com/iosxqpa/SideStore SideStore-heartbeat
@@ -223,13 +223,13 @@ cd SideStore-heartbeat
 ./build.sh
 ```
 
-产物是 `build/SideStore-heartbeat.ipa`。脚本依次做：检查工具和授权；下载官方 nightly ipa，核对 sha256、版本号和 Bundle ID；初始化子模块、应用补丁；解析 Swift 包，把下载的 `libem_proxy.a` 改弱符号；用 kxbuild 编主程序，不签名，主程序链接好就停（要等素材编完加 `--wait-actool`）；最后把主程序换进官方 ipa，再逐个文件比对，不是只有主程序不同、Bundle ID 不一致就报错。可以重复运行，第二次起是增量编译。
+产物是 `build/SideStore-heartbeat.ipa`。脚本依次做：检查工具和授权；下载官方 nightly ipa，核对 sha256、版本号和 Bundle ID；初始化子模块、应用补丁；解析 Swift 包，把下载的 `libem_proxy.a` 改弱符号；用 kxapp 编主程序，不签名，主程序链接好就停（要等素材编完加 `--wait-actool`）；最后把主程序换进官方 ipa，再逐个文件比对，不是只有主程序不同、Bundle ID 不一致就报错。可以重复运行，第二次起是增量编译。
 
-上面是这篇文章写的版本，在 `heartbeat` 分支。跟着 kxbuild 更新改过的版本在 `heartbeat-latest` 分支，clone 时把 `-b heartbeat` 换成 `-b heartbeat-latest`，不同之处见上面几条的说明和它的 README。
+上面是这篇文章写的版本，在 `heartbeat` 分支。跟着 kxapp 更新改过的版本在 `heartbeat-latest` 分支，clone 时把 `-b heartbeat` 换成 `-b heartbeat-latest`，不同之处见上面几条的说明和它的 README。
 
-官方 nightly 的下载地址每出一个新版本就会被覆盖，覆盖后 sha256 对不上，脚本会停下。这时要自己找到 `0.7.0-20261027.1507+cd260851` 的官方 ipa，用 `OFFICIAL_IPA=<文件>` 指定。kxbuild 本身 Windows、Linux 都能用；这个脚本是 bash 写的，我只在 Linux 上跑过。
+官方 nightly 的下载地址每出一个新版本就会被覆盖，覆盖后 sha256 对不上，脚本会停下。这时要自己找到 `0.7.0-20261027.1507+cd260851` 的官方 ipa，用 `OFFICIAL_IPA=<文件>` 指定。kxapp 本身 Windows、Linux 都能用；这个脚本是 bash 写的，我只在 Linux 上跑过。
 
-依赖会更新，以后哪天编不过了，也不用自己从头查：把报错交给 AI，让它用 kxbuild 接着修。上面这些问题，就是这么一条一条走过来的。
+依赖会更新，以后哪天编不过了，也不用自己从头查：把报错交给 AI，让它用 kxapp 接着修。上面这些问题，就是这么一条一条走过来的。
 
 SideStore 是 AGPL-3.0 许可，这个仓库沿用。分发编出来的 ipa 时，要同时提供源码。
 
@@ -255,14 +255,14 @@ SideStore 给自己续签时，找的 App ID 固定是 `com.SideStore.SideStore.
 
 改完后，App 装的是哪个 ID 就续哪个。第一次装别的 App 仍按原来的规则，要用自己的 ID，就打开自定义 App ID、不勾追加 TeamID。
 
-工程里的 Bundle ID、团队，用 kxbuild 的工程设置改，编译时就按这些设置签名，不去改编好的包：
+工程里的 Bundle ID、团队，用 kxapp 的工程设置改，编译时就按这些设置签名，不去改编好的包：
 
 ```bash
 P=AltStore.xcodeproj
-kxbuild project add-setting --project $P --target SideStore --key PRODUCT_BUNDLE_IDENTIFIER --value <你的 Bundle ID>
-kxbuild project add-setting --project $P --target SideStore --key DEVELOPMENT_TEAM --value <你的 Team ID>
-kxbuild project add-setting --project $P --target SideStore --key CODE_SIGN_ENTITLEMENTS --value kxbuild.entitlements
-kxbuild project add-setting --project $P --target SideBackup --key CODE_SIGNING_ALLOWED --value NO
+kxapp project add-setting --project $P --target SideStore --key PRODUCT_BUNDLE_IDENTIFIER --value <你的 Bundle ID>
+kxapp project add-setting --project $P --target SideStore --key DEVELOPMENT_TEAM --value <你的 Team ID>
+kxapp project add-setting --project $P --target SideStore --key CODE_SIGN_ENTITLEMENTS --value kxbuild.entitlements
+kxapp project add-setting --project $P --target SideBackup --key CODE_SIGNING_ALLOWED --value NO
 ```
 
 SideBackup 是打包在 SideStore 里、用到时由 SideStore 重签的另一个 App，所以不签。`kxbuild.entitlements` 是一个内容为空字典的文件：自己的描述文件里没有 App Groups，带着原来的 entitlements 会编译报错，而 `add-setting` 又不能设空值。
@@ -281,6 +281,6 @@ SideBackup 是打包在 SideStore 里、用到时由 SideStore 重签的另一�
 
 ## 最后
 
-回头看，这次真正修 bug 的只有一个文件里七八十行的心跳；花时间的是编译，而编译卡住的地方，大多是一个只在 Mac 上编过的工程，在别的电脑上才暴露出来的默认假设。这些问题一条一条都有原因、有改法，交给 AI 用 kxbuild 跑、看、改、再跑，就能走通。
+回头看，这次真正修 bug 的只有一个文件里七八十行的心跳；花时间的是编译，而编译卡住的地方，大多是一个只在 Mac 上编过的工程，在别的电脑上才暴露出来的默认假设。这些问题一条一条都有原因、有改法，交给 AI 用 kxapp 跑、看、改、再跑，就能走通。
 
 没有 Mac，也能编开源的 iOS 项目，也能把它改成自己要的样子。

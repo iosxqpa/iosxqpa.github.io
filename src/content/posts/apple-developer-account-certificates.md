@@ -92,7 +92,7 @@ Apple 对个人团队的规定是：最多 10 个 App ID、最多 3 台设备，
 
 iPhone 装任何 App 之前，都要先确认三件事：这个 App 是谁签的，它是哪一个 App，允许装到哪些手机上。第一个问题由证书回答，后两个由描述文件回答。
 
-编译和签名是两件事。没有证书照样能编译，只是产物没有签名，而没签名的 App，iPhone 一律不让装。这也是为什么编译可以交给 kxbuild（一个跨平台编译 iOS 的工具）这样的工具在 Windows、Linux 上完成，签名另外处理。
+编译和签名是两件事。没有证书照样能编译，只是产物没有签名，而没签名的 App，iPhone 一律不让装。这也是为什么编译可以交给 kxapp（一个跨平台编译 iOS 的工具）这样的工具在 Windows、Linux 上完成，签名另外处理。
 
 ### 描述文件：把一切绑在一起
 
@@ -168,7 +168,7 @@ openssl pkcs12 -export -inkey ios.key -in development.pem -out development.p12
 - **Bundle ID、设备、描述文件**：在同一个界面里建 Bundle ID、改能力；手机插线读 UDID（Windows 要装苹果驱动），也可以扫码取；描述文件能建开发、Ad Hoc、App Store、企业分发几种。
 - **上传**：选中 ipa 点上传，或者用命令行 `appuploader-cli build upload`。界面里有几个上传通道，失败时可以换「老通道」或者换网络。
 - **TestFlight、商店资料、提审**：这些本来在 App Store Connect 网页上就能做，它也能做，截图、预览视频可以批量传。命令行的 `release` 把证书、描述文件、上传、截图、提审串成一条流水线，审核通过后的发布要自己再执行一次。
-- **编译**：不管。ipa 要先编出来，比如用 kxbuild。
+- **编译**：不管。ipa 要先编出来，比如用 kxapp。
 
 免费 Apple 账号也能登录（登录时勾选「未支付 688」），但只能建开发证书，不能建发布证书、不能上传上架、不能用推送，测试设备最多 3 台，描述文件最长 7 天。这些是 Apple 对免费账号的限制，和工具付不付费无关。工具本身按时长收费，下载后可以免费用全部功能 7 天；激活码绑定 Apple 账号，不限电脑台数。这笔钱和 Apple 开发者计划的年费是两回事。
 
@@ -190,7 +190,7 @@ openssl pkcs12 -export -inkey ios.key -in development.pem -out development.p12
 - 开源的 [ios-uploader](https://github.com/simonnilsson/ios-uploader)，三个系统都能用，用 Apple ID 加 App 专用密码登录。
 - AppUploader 里选中 ipa 点上传，或者用命令行 `appuploader-cli build upload`。
 
-编译这一步可以交给 kxbuild，Windows、Linux 上都能编出 ipa，再接上面任意一种上传方式，整条路线就不需要 Mac。上传时如果提示构建号已存在，是 `CFBundleVersion` 和之前某次上传重复了，改大一点重新构建即可。
+编译这一步可以交给 kxapp，Windows、Linux 上都能编出 ipa，再接上面任意一种上传方式，整条路线就不需要 Mac。上传时如果提示构建号已存在，是 `CFBundleVersion` 和之前某次上传重复了，改大一点重新构建即可。
 
 ## 出了问题怎么查
 

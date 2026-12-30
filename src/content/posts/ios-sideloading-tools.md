@@ -56,7 +56,7 @@ iOS 上装一个不是来自 App Store 的 App，必须经过 `lockdownd` 里的
 
 ## 手里有源码怎么走
 
-这些工具吃的是 `.ipa`，签名由它们自己做，你不用准备证书。ipa 本质是一个 zip，里面一个 `Payload` 目录，放着编译出来的 `.app`。流程是：源码编译出 `.app`，打包成 ipa，不签名也行，交给工具用你的账号重签、装机。编译这一步没有 Mac 可以用 kxbuild（一个跨平台编译 iOS 的工具），Windows、Linux 都能用。
+这些工具吃的是 `.ipa`，签名由它们自己做，你不用准备证书。ipa 本质是一个 zip，里面一个 `Payload` 目录，放着编译出来的 `.app`。流程是：源码编译出 `.app`，打包成 ipa，不签名也行，交给工具用你的账号重签、装机。编译这一步没有 Mac 可以用 kxapp（一个跨平台编译 iOS 的工具），Windows、Linux 都能用。
 
 有几个细节值得提前知道。Flutter App 要编 Release，Debug 版不连电脑打不开。App 名称用英文，SideStore 的文档说名称里有非 ASCII 字符时注册 App ID 会失败。App 扩展每个都要占一个 App ID，免费账号下 10 个很快就用完，一般要移除扩展。
 
@@ -96,7 +96,7 @@ LiveContainer 内置的 SideStore 只在第一次启动时自动读配对文件�
 
 一些 iOS 16 的设备可能会遇到 InvalidVPN：登录正常，连接也正常，一装 App 或续签就被手机断开。名字里虽然有 VPN，但这只是 SideStore 对这类错误的归类，不代表 VPN 不通；同一份日志里，连上手机、向 Apple 要描述文件都是成功的。
 
-原因是缺心跳：手机对走网络连进来的「电脑」会定期确认它还在，SideStore 没有回应，一开新的服务就被断开。同样是 iOS 16，有的手机不会遇到。查的过程、改法和怎么编出来，见另一篇「让 AI 用 kxbuild 改编 SideStore」。
+原因是缺心跳：手机对走网络连进来的「电脑」会定期确认它还在，SideStore 没有回应，一开新的服务就被断开。同样是 iOS 16，有的手机不会遇到。查的过程、改法和怎么编出来，见另一篇「让 AI 用 kxapp 改编 SideStore」。
 
 ## 风险
 

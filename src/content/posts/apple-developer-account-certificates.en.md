@@ -92,7 +92,7 @@ Across multiple devices and tools, the right approach is not to switch accounts 
 
 Before an iPhone installs any app, it confirms three things: who signed this app, which app it is, and which phones it is allowed on. The certificate answers the first; the provisioning profile answers the other two.
 
-Building and signing are two separate things. You can build without a certificate; the output is just unsigned, and an iPhone refuses to install any unsigned app. This is also why the build can be handed to a tool like kxbuild (a cross-platform iOS build tool) on Windows or Linux, with signing handled separately.
+Building and signing are two separate things. You can build without a certificate; the output is just unsigned, and an iPhone refuses to install any unsigned app. This is also why the build can be handed to a tool like kxapp (a cross-platform iOS build tool) on Windows or Linux, with signing handled separately.
 
 ### The provisioning profile: tying everything together
 
@@ -168,7 +168,7 @@ Every step above can be done by hand, but clicking through item by item and typi
 - **Bundle IDs, devices, profiles**: create Bundle IDs and change capabilities in the same interface; read the UDID from a phone over a cable (Windows needs Apple's drivers) or get it by scanning a QR code; profiles can be created for development, Ad Hoc, App Store and enterprise distribution.
 - **Upload**: select the ipa and click upload, or use `appuploader-cli build upload` on the command line. The interface has several upload channels; if one fails, switch to the "legacy channel" or another network.
 - **TestFlight, store metadata, submission**: these can already be done on the App Store Connect website, and it can do them too; screenshots and preview videos can be uploaded in batches. The command-line `release` chains certificates, profiles, upload, screenshots and submission into one pipeline; releasing after approval is a separate run you do yourself.
-- **Building**: not covered. The ipa has to be built first, for example with kxbuild.
+- **Building**: not covered. The ipa has to be built first, for example with kxapp.
 
 A free Apple account can sign in too (check the "have not paid the 688 fee" option at login), but it can only create development certificates. It can't create distribution certificates, upload or publish, or use push; it gets at most 3 test devices and profiles of at most 7 days. Those are Apple's limits on free accounts and have nothing to do with whether you pay for the tool. The tool itself is charged by time; after downloading you can use all features free for 7 days. An activation code is bound to an Apple account, with no limit on the number of computers. That money is separate from the Apple Developer Program's annual fee.
 
@@ -190,7 +190,7 @@ Without a Mac, the only really troublesome step is the upload. TestFlight settin
 - The open-source [ios-uploader](https://github.com/simonnilsson/ios-uploader) works on all three operating systems and signs in with an Apple ID plus app-specific password.
 - In AppUploader, select the ipa and click upload, or use `appuploader-cli build upload` on the command line.
 
-The build step can be handed to kxbuild, which produces an ipa on Windows or Linux; connect that to any of the upload methods above and the whole route needs no Mac. If the upload says the build number already exists, `CFBundleVersion` duplicates an earlier upload; raise it and build again.
+The build step can be handed to kxapp, which produces an ipa on Windows or Linux; connect that to any of the upload methods above and the whole route needs no Mac. If the upload says the build number already exists, `CFBundleVersion` duplicates an earlier upload; raise it and build again.
 
 ## Troubleshooting
 

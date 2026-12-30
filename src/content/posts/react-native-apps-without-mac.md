@@ -1,6 +1,6 @@
 ---
 title: 没有 Mac，在 Linux 上编译 React Native 开源 App：编过的项目和遇到的报错
-description: 在 Linux 上用 kxbuild 把 React Native、Expo 开源 App 编成 iOS App：编过哪些、用的哪个提交和版本，遇到的报错怎么改。
+description: 在 Linux 上用 kxapp 把 React Native、Expo 开源 App 编成 iOS App：编过哪些、用的哪个提交和版本，遇到的报错怎么改。
 tags:
   - iOS开发
   - 没有Mac
@@ -16,7 +16,7 @@ seriesOrder: 3
 updatedAt: 2026-12-18
 ---
 
-从 GitHub 上挑 React Native 写的开源 App（有几个用了 Expo），在一台 Ubuntu 上用 kxbuild（一个跨平台编译 iOS 的工具）编译成 iOS App，装到手机上。这篇是清单加问题：编过了哪些，遇到了哪些报错、怎么改。以后编了新的接着往里加。
+从 GitHub 上挑 React Native 写的开源 App（有几个用了 Expo），在一台 Ubuntu 上用 kxapp（一个跨平台编译 iOS 的工具）编译成 iOS App，装到手机上。这篇是清单加问题：编过了哪些，遇到了哪些报错、怎么改。以后编了新的接着往里加。
 
 「编过」的意思是编译成了 iOS App、装到了手机上、能打开、点几下不闪退。更深的功能（登录、播放在线音乐等）没有逐个测。有一个项目编成了、装上了，但一打开就报错，单独写在[后面](#编过但打不开的)。
 
@@ -24,7 +24,7 @@ updatedAt: 2026-12-18
 
 - 电脑 Ubuntu 24.04，手机 iPhone X（iOS 16.7.11）。
 - 签名用的是不带任何能力的通配符描述文件，所以工程里声明的能力都去掉了，见[能力要去掉](/blog/ios-build-without-mac-errors/#能力要去掉)。
-- 「编了几次」是 `kxbuild build` 一共跑了几次才成功，1 就是一次过。下面只写有代表性的报错，每个项目做过的全部步骤写在 kxbuild-samples 里它自己的目录。
+- 「编了几次」是 `kxapp build` 一共跑了几次才成功，1 就是一次过。下面只写有代表性的报错，每个项目做过的全部步骤写在 kxbuild-samples 里它自己的目录。
 
 ## 编过的
 
@@ -52,7 +52,7 @@ updatedAt: 2026-12-18
 
 <!-- /projects:built-summary-react-native -->
 
-步骤每个项目都一样：用项目要的 Node 版本按锁文件装 JS 依赖，`kxbuild doctor <工程>`，`cd ios && pod install`，`kxbuild build ios/<工程>.xcworkspace -c Release`。Bangumi、MusicFree、lx-music-mobile 的 `ios/` 提交在仓库里；ReadAny、JKVideo 是没有 `ios/` 的 Expo 工程，`kxbuild doctor` 会替你跑 `expo prebuild` 生成。
+步骤每个项目都一样：用项目要的 Node 版本按锁文件装 JS 依赖，`kxapp doctor <工程>`，`cd ios && pod install`，`kxapp build ios/<工程>.xcworkspace -c Release`。Bangumi、MusicFree、lx-music-mobile 的 `ios/` 提交在仓库里；ReadAny、JKVideo 是没有 `ios/` 的 Expo 工程，`kxapp doctor` 会替你跑 `expo prebuild` 生成。
 
 依赖里的原生代码（`node_modules` 里各个包的 `ios/`）由 `pod install` 接进工程。要改这些代码时，改的是 `node_modules`，重新装依赖就没了，要做成补丁、每次装完再打一遍。
 
@@ -214,7 +214,7 @@ Fatal: Error The package 'react-native-file-system' doesn't seem to be linked.
 
 ## 小结
 
-- React Native 项目的步骤是固定的：装 JS 依赖、`kxbuild doctor`、`pod install`、编译。没有 `ios/` 的 Expo 工程，doctor 会跑 prebuild 生成。
+- React Native 项目的步骤是固定的：装 JS 依赖、`kxapp doctor`、`pod install`、编译。没有 `ios/` 的 Expo 工程，doctor 会跑 prebuild 生成。
 - 用项目自己写的 Node 版本和包管理器，按锁文件装，能少很多意外。
 - 最麻烦的是依赖在编译时自己编一段 C/C++ 的（`react-native-static-server`），和 Flutter 那篇里的 RustDesk 是同一类问题，要换成交叉编译的工具链。
 - 要改依赖里的代码时，改的是 `node_modules`，要做成补丁，每次装完依赖再打。

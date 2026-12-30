@@ -56,7 +56,7 @@ The three problems each have a fix, and the fixes can be stacked: if multiple de
 
 ## What to do if you have the source code
 
-These tools take an `.ipa`, and they do the signing themselves, so you don't need to prepare certificates. An ipa is essentially a zip containing a `Payload` directory with the compiled `.app` inside. The flow is: build the `.app` from source, package it as an ipa — unsigned is fine — and hand it to the tool to re-sign with your account and install. If you don't have a Mac, the build step can be done with kxbuild (a cross-platform iOS build tool), which works on Windows and Linux.
+These tools take an `.ipa`, and they do the signing themselves, so you don't need to prepare certificates. An ipa is essentially a zip containing a `Payload` directory with the compiled `.app` inside. The flow is: build the `.app` from source, package it as an ipa — unsigned is fine — and hand it to the tool to re-sign with your account and install. If you don't have a Mac, the build step can be done with kxapp (a cross-platform iOS build tool), which works on Windows and Linux.
 
 A few details worth knowing in advance. Flutter apps must be built in Release; Debug builds won't open without a computer attached. Use an English app name: SideStore's docs say registering the App ID fails when the name contains non-ASCII characters. Every app extension takes its own App ID, and 10 run out fast on a free account, so extensions usually have to be removed.
 
@@ -96,7 +96,7 @@ The SideStore built into LiveContainer only reads the pairing file automatically
 
 Some iOS 16 devices may hit InvalidVPN: sign-in works, the connection works, and the moment you install or refresh an app, the phone drops the connection. Although the name has VPN in it, that is only how SideStore categorizes this kind of error; it doesn't mean the VPN is down. In the same log, connecting to the phone and requesting the profile from Apple both succeed.
 
-The cause is a missing heartbeat: the phone periodically checks that a "computer" connected over the network is still there, SideStore doesn't answer, and it is disconnected as soon as it starts a new service. Other phones on the same iOS 16 don't run into this. For how it was tracked down, how to fix it and how to build the fix, see the other post, "Having AI Patch and Build SideStore with kxbuild".
+The cause is a missing heartbeat: the phone periodically checks that a "computer" connected over the network is still there, SideStore doesn't answer, and it is disconnected as soon as it starts a new service. Other phones on the same iOS 16 don't run into this. For how it was tracked down, how to fix it and how to build the fix, see the other post, "Having AI Patch and Build SideStore with kxapp".
 
 ## Risks
 

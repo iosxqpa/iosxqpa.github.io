@@ -1,6 +1,6 @@
 ---
-title: "Having AI Patch and Build SideStore with kxbuild: InvalidVPN, Heartbeats, and a Project That Assumes It Is Built on a Mac"
-description: "On some iOS 16 iPhones, SideStore fails to refresh with InvalidVPN because it never answers the heartbeat. Without a Mac, I had an AI use kxbuild to add it and build the main executable: how it was traced, fixed, and where the build got stuck."
+title: "Having AI Patch and Build SideStore with kxapp: InvalidVPN, Heartbeats, and a Project That Assumes It Is Built on a Mac"
+description: "On some iOS 16 iPhones, SideStore fails to refresh with InvalidVPN because it never answers the heartbeat. Without a Mac, I had an AI use kxapp to add it and build the main executable: how it was traced, fixed, and where the build got stuck."
 tags: [SideStore, InvalidVPN, iOS 16, heartbeat, sideloading, kxapp, no Mac, AI coding, iOS development, cross-compilation]
 publishedAt: 2026-11-30
 series: SideStore and iOS Sideloading
@@ -10,7 +10,7 @@ updatedAt: 2026-12-07
 
 SideStore is a sideloading tool installed on the iPhone. Apps signed with a free Apple account expire after seven days; SideStore uses a local VPN to make the phone think a computer is connected to it, then re-signs apps and installs them back, all on the phone. A computer is needed only for the first installation.
 
-On the iPhone X I have (iOS 16.7.11), I installed the official SideStore with iloader. Sign-in and the VPN connection were both fine, but tapping refresh spun briefly and reported `InvalidVPN`. This post records how that error was traced to a missing heartbeat; how the heartbeat is added; what got in the way when having an AI build it with kxbuild (a cross-platform iOS build tool) on a computer that isn't a Mac; why in the end only the main executable was built; and, as an aside, another modification: making SideStore honor your own Bundle ID and certificate when refreshing.
+On the iPhone X I have (iOS 16.7.11), I installed the official SideStore with iloader. Sign-in and the VPN connection were both fine, but tapping refresh spun briefly and reported `InvalidVPN`. This post records how that error was traced to a missing heartbeat; how the heartbeat is added; what got in the way when having an AI build it with kxapp (a cross-platform iOS build tool) on a computer that isn't a Mac; why in the end only the main executable was built; and, as an aside, another modification: making SideStore honor your own Bundle ID and certificate when refreshing.
 
 Other devices on the same iOS 16, installed the same way with iloader, work fine. What follows is a problem that some iOS 16 devices may run into, not a claim that SideStore doesn't work on iOS 16.
 
@@ -108,7 +108,7 @@ Between the two main executables, the only connection-related change is the hear
 
 ## 5. No Mac — how to build it
 
-Changing the code isn't hard; building it is. SideStore is a standard Xcode project with a pile of Swift packages, static libraries written in Rust, and several submodules. I don't have a Mac, so I handed the source to an AI and had it build with kxbuild: run it, read the error, fix, run again, until it built.
+Changing the code isn't hard; building it is. SideStore is a standard Xcode project with a pile of Swift packages, static libraries written in Rust, and several submodules. I don't have a Mac, so I handed the source to an AI and had it build with kxapp: run it, read the error, fix, run again, until it built.
 
 Most of what got in its way wasn't wrong code. It was this project and its dependencies assuming by default that "the computer doing the build is a Mac". On a Mac, "what computer are we building on" and "what platform are we building for" are both Apple systems, so asking the wrong one still gives the right answer and nothing looks wrong. Build for iPhone on a computer that isn't a Mac, and judging by the host picks the wrong thing. This class of problem isn't specific to any tool; you would run into it building on a non-Mac with other tools as well.
 
@@ -141,7 +141,7 @@ The same kind of check exists in other dependencies: the privacy manifests of sw
 ### 2. File name case
 
 > [!NOTE]
-> 2026-12-07: kxbuild 1.0.2026120609 creates a lower-case `openssl.framework` symlink to `OpenSSL.framework` by itself, so this no longer comes up (1.0.2026120413 still failed). Below is how it was at the time.
+> 2026-12-07: kxapp 1.0.2026120609 creates a lower-case `openssl.framework` symlink to `OpenSSL.framework` by itself, so this no longer comes up (1.0.2026120413 still failed). Below is how it was at the time.
 
 ```
 RemotePairingKit/src/rppairing_tls_psk.h:15:10: fatal error: 'openssl/ssl.h' file not found
@@ -152,7 +152,7 @@ The code says lowercase `openssl/`, while the library it depends on is called `O
 ### 3. More than a hundred and thirty functions with the same names
 
 > [!NOTE]
-> 2026-12-07: from version `24.0.2026120511` of kxbuild's `ld64.lld` component, the two groups of duplicate symbols below are no longer treated as errors at link time; update the component with `kxbuild doctor`. The repository's `heartbeat-latest` branch links both backends into the main executable, as the official build does, and no longer weakens symbols. The libplist enum mismatch is handled by a patch instead: Minimuxer's imports of the two backends become `@_implementationOnly import`, so compiling SideStore no longer loads both copies of the libplist declarations. Below is how it was done at the time.
+> 2026-12-07: from version `24.0.2026120511` of kxapp's `ld64.lld` component, the two groups of duplicate symbols below are no longer treated as errors at link time; update the component with `kxapp doctor`. The repository's `heartbeat-latest` branch links both backends into the main executable, as the official build does, and no longer weakens symbols. The libplist enum mismatch is handled by a patch instead: Minimuxer's imports of the two backends become `@_implementationOnly import`, so compiling SideStore no longer loads both copies of the libplist declarations. Below is how it was done at the time.
 
 SideStore has two implementations of the protocol for talking to the phone's system services, called backends, switchable under User Customizations in settings: the default `idevice` is written in Rust (`libidevice_ffi.a`), and the fallback `libimobiledevice` is written in C (`libimobiledevice.a`). The two libraries do the same thing and their functions share names, such as `idevice_new`, `afc_file_open` and `misagent_install` — 132 identically named symbols in total.
 
@@ -171,7 +171,7 @@ Each backend also carries its own libplist declarations, of different versions, 
 ### 4. Differences in linker and build settings
 
 > [!NOTE]
-> In a full build with kxbuild on 2026-12-04, none of these three settings was needed, and ThinLTO actually ran; the `build.sh` on the repository's `heartbeat-latest` branch no longer passes them. Below is how it was at the time.
+> In a full build with kxapp on 2026-12-04, none of these three settings was needed, and ThinLTO actually ran; the `build.sh` on the repository's `heartbeat-latest` branch no longer passes them. Below is how it was at the time.
 
 The project turns on ThinLTO, which wants an `LTOCache` directory at link time; the project also passes the linker `-warn_unused_dylibs` and `-warn_duplicate_libraries`, which `ld64.lld` doesn't recognize. These are only build settings and can be turned off on the command line:
 
@@ -182,7 +182,7 @@ The project turns on ThinLTO, which wants an `LTOCache` directory at link time; 
 ### 5. A few specialized build tools
 
 > [!NOTE]
-> 2026-12-04: kxbuild (1.0.2026120413) now includes `momc`, `mapc` and `intentbuilderc`, and the repository's `heartbeat-latest` branch builds the models, mapping models, Intents and widget itself instead of hand-writing the Intent classes. Below is how it was done at the time.
+> 2026-12-04: kxapp (1.0.2026120413) now includes `momc`, `mapc` and `intentbuilderc`, and the repository's `heartbeat-latest` branch builds the models, mapping models, Intents and widget itself instead of hand-writing the Intent classes. Below is how it was done at the time.
 
 The project has Core Data models (`.xcdatamodeld`), mapping models (`.xcmappingmodel`) and Intent definitions (`.intentdefinition`), which need `momc`, `mapc` and `intentbuilderc` respectively:
 
@@ -190,9 +190,9 @@ The project has Core Data models (`.xcdatamodeld`), mapping models (`.xcmappingm
 ERROR Core Data models (.xcdatamodeld) (AltStore.xcdatamodeld) needs momc, which is not available on this host; remove it from the target or contact us target=SideStore
 ```
 
-kxbuild didn't include these three yet when I did the build; they will be released officially soon. My approach was not to build them: take the model, the 12 mapping models, the two `.intentdefinition` files and the widget that uses them out of the SideStore target, and use the compiled results from the official ipa directly. The Intent classes used in the code are written by hand in `AltStore/Intents/GeneratedIntents.swift`; they would normally be generated by `intentbuilderc`.
+kxapp didn't include these three yet when I did the build; they will be released officially soon. My approach was not to build them: take the model, the 12 mapping models, the two `.intentdefinition` files and the widget that uses them out of the SideStore target, and use the compiled results from the official ipa directly. The Intent classes used in the code are written by hand in `AltStore/Intents/GeneratedIntents.swift`; they would normally be generated by `intentbuilderc`.
 
-One more item is assets: kxbuild's `actool` uploads `.xcassets` to a server to compile and downloads the result. SideStore's icon assets are 6.5 MB, and that download was slow on that occasion — it hadn't finished after more than ten minutes. If all you need is the main executable, there is no need to wait: a failed asset compile doesn't affect linking, so the build can be stopped once the main executable has been produced, and the official assets used instead.
+One more item is assets: kxapp's `actool` uploads `.xcassets` to a server to compile and downloads the result. SideStore's icon assets are 6.5 MB, and that download was slow on that occasion — it hadn't finished after more than ten minutes. If all you need is the main executable, there is no need to wait: a failed asset compile doesn't affect linking, so the build can be stopped once the main executable has been produced, and the official assets used instead.
 
 ## 6. Replacing just one file
 
@@ -215,7 +215,7 @@ The precondition is that the main executable must be paired with the official ip
 
 The heartbeat build's code and build script are at [iosxqpa/SideStore](https://github.com/iosxqpa/SideStore), based on the official nightly `0.7.0-20261027.1507+cd260851`. Submodules stay on their upstream commits; the changes live in `patches/` and are applied to the submodule working trees by the script. The README lists which files were changed and why.
 
-With kxbuild installed and the license activated:
+With kxapp installed and the license activated:
 
 ```bash
 git clone --recursive -b heartbeat https://github.com/iosxqpa/SideStore SideStore-heartbeat
@@ -223,13 +223,13 @@ cd SideStore-heartbeat
 ./build.sh
 ```
 
-The output is `build/SideStore-heartbeat.ipa`. The script does the following in order: checks the tools and the license; downloads the official nightly ipa and verifies its sha256, version and Bundle ID; initializes the submodules and applies the patches; resolves Swift packages and weakens the symbols in the downloaded `libem_proxy.a`; builds the main executable with kxbuild, unsigned, stopping once the executable is linked (add `--wait-actool` to wait for assets to finish compiling); and finally swaps the executable into the official ipa and compares file by file, failing if anything other than the main executable differs or the Bundle ID doesn't match. It can be run repeatedly; from the second run on, builds are incremental.
+The output is `build/SideStore-heartbeat.ipa`. The script does the following in order: checks the tools and the license; downloads the official nightly ipa and verifies its sha256, version and Bundle ID; initializes the submodules and applies the patches; resolves Swift packages and weakens the symbols in the downloaded `libem_proxy.a`; builds the main executable with kxapp, unsigned, stopping once the executable is linked (add `--wait-actool` to wait for assets to finish compiling); and finally swaps the executable into the official ipa and compares file by file, failing if anything other than the main executable differs or the Bundle ID doesn't match. It can be run repeatedly; from the second run on, builds are incremental.
 
-That is the version this article describes, on the `heartbeat` branch. The version updated along with kxbuild is on the `heartbeat-latest` branch: clone with `-b heartbeat-latest` instead of `-b heartbeat`; the differences are in the notes above and in its README.
+That is the version this article describes, on the `heartbeat` branch. The version updated along with kxapp is on the `heartbeat-latest` branch: clone with `-b heartbeat-latest` instead of `-b heartbeat`; the differences are in the notes above and in its README.
 
-The official nightly download URL is overwritten every time a new version comes out. Once that happens the sha256 no longer matches and the script stops. You then have to find the official ipa for `0.7.0-20261027.1507+cd260851` yourself and specify it with `OFFICIAL_IPA=<file>`. kxbuild itself works on Windows and Linux; this script is written in bash, and I have only run it on Linux.
+The official nightly download URL is overwritten every time a new version comes out. Once that happens the sha256 no longer matches and the script stops. You then have to find the official ipa for `0.7.0-20261027.1507+cd260851` yourself and specify it with `OFFICIAL_IPA=<file>`. kxapp itself works on Windows and Linux; this script is written in bash, and I have only run it on Linux.
 
-Dependencies get updated, and if some day it no longer builds, you don't have to investigate from scratch yourself: hand the error to an AI and have it carry on fixing with kxbuild. The problems above were worked through exactly that way, one at a time.
+Dependencies get updated, and if some day it no longer builds, you don't have to investigate from scratch yourself: hand the error to an AI and have it carry on fixing with kxapp. The problems above were worked through exactly that way, one at a time.
 
 SideStore is licensed under AGPL-3.0, and this repository keeps that license. If you distribute the built ipa, you must provide the source code along with it.
 
@@ -255,14 +255,14 @@ The refresh logic changes in just one file, `SideStore/Core/Operations/PipelineO
 
 After the change, whichever ID an app was installed with is the one that gets refreshed. Installing another app for the first time still follows the original rules; to use your own ID, turn on Customize AppID and leave Append Team ID unchecked.
 
-The Bundle ID and team in the project are changed with kxbuild's project settings, and the build signs according to them, rather than modifying the built package:
+The Bundle ID and team in the project are changed with kxapp's project settings, and the build signs according to them, rather than modifying the built package:
 
 ```bash
 P=AltStore.xcodeproj
-kxbuild project add-setting --project $P --target SideStore --key PRODUCT_BUNDLE_IDENTIFIER --value <your Bundle ID>
-kxbuild project add-setting --project $P --target SideStore --key DEVELOPMENT_TEAM --value <your Team ID>
-kxbuild project add-setting --project $P --target SideStore --key CODE_SIGN_ENTITLEMENTS --value kxbuild.entitlements
-kxbuild project add-setting --project $P --target SideBackup --key CODE_SIGNING_ALLOWED --value NO
+kxapp project add-setting --project $P --target SideStore --key PRODUCT_BUNDLE_IDENTIFIER --value <your Bundle ID>
+kxapp project add-setting --project $P --target SideStore --key DEVELOPMENT_TEAM --value <your Team ID>
+kxapp project add-setting --project $P --target SideStore --key CODE_SIGN_ENTITLEMENTS --value kxbuild.entitlements
+kxapp project add-setting --project $P --target SideBackup --key CODE_SIGNING_ALLOWED --value NO
 ```
 
 SideBackup is another app bundled inside SideStore and re-signed by SideStore when it is used, so it isn't signed here. `kxbuild.entitlements` is a file containing an empty dictionary: your own profile has no App Groups, building with the original entitlements fails, and `add-setting` can't set an empty value.
@@ -281,6 +281,6 @@ In my tests, the build modified this way successfully refreshed itself under its
 
 ## Closing
 
-Looking back, the actual bug fix this time was seventy or eighty lines of heartbeat code in one file. What took the time was the build, and most of the places where the build got stuck were default assumptions of a project that had only ever been built on a Mac, exposed only on another kind of computer. Each of these problems has a cause and a fix; hand it to an AI to run, read, fix and run again with kxbuild, and it goes through.
+Looking back, the actual bug fix this time was seventy or eighty lines of heartbeat code in one file. What took the time was the build, and most of the places where the build got stuck were default assumptions of a project that had only ever been built on a Mac, exposed only on another kind of computer. Each of these problems has a cause and a fix; hand it to an AI to run, read, fix and run again with kxapp, and it goes through.
 
 Without a Mac, you can still build open-source iOS projects, and still change them into what you want.

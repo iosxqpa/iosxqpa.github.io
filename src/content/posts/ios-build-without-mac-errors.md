@@ -1,6 +1,6 @@
 ---
 title: 没有 Mac 编译 iOS 开源项目：和技术栈无关的报错
-description: 在 Linux 上用 kxbuild 编译 iOS 开源项目，和技术栈无关的报错：sh 不是 bash、目录名大小写、构建脚本默认在 Mac 上编、描述文件不带能力、CocoaPods，原因和改法。
+description: 在 Linux 上用 kxapp 编译 iOS 开源项目，和技术栈无关的报错：sh 不是 bash、目录名大小写、构建脚本默认在 Mac 上编、描述文件不带能力、CocoaPods，原因和改法。
 tags:
   - iOS开发
   - 没有Mac
@@ -15,7 +15,7 @@ seriesOrder: 2
 updatedAt: 2026-12-30
 ---
 
-在 Linux 上用 kxbuild（一个跨平台编译 iOS 的工具）把 GitHub 上的开源项目编译成 iOS App 时，有一些报错和项目用什么写的无关：换成别的技术栈，只要工程里有同样的东西，就会遇到同样的问题。这篇把它们收在一起，以后遇到新的接着往里加。用某个技术栈才有的问题写在各自的文章里（合集里一个技术栈一篇），比如 [Flutter 那篇](/blog/flutter-apps-without-mac/)、[.NET MAUI 那篇](/blog/dotnet-maui-apps-without-mac/)。
+在 Linux 上用 kxapp（一个跨平台编译 iOS 的工具）把 GitHub 上的开源项目编译成 iOS App 时，有一些报错和项目用什么写的无关：换成别的技术栈，只要工程里有同样的东西，就会遇到同样的问题。这篇把它们收在一起，以后遇到新的接着往里加。用某个技术栈才有的问题写在各自的文章里（合集里一个技术栈一篇），比如 [Flutter 那篇](/blog/flutter-apps-without-mac/)、[.NET MAUI 那篇](/blog/dotnet-maui-apps-without-mac/)。
 
 报错都照抄原文，方便搜到。例子里的项目和补丁在 [kxbuild-samples](https://github.com/iosxqpa/kxbuild-samples)。
 
@@ -89,15 +89,15 @@ Flutter 插件 `app_settings` 5.2.0 的 Swift 包把源码放在小写的 `ios/a
 
 | 报错 | 哪个项目 | 原因 | 怎么改 |
 |---|---|---|---|
-| `c++: error: unrecognized command-line option '-arch'` | NipaPlay | 脚本调 CMake 时没指定编译器，CMake 就用系统默认的。Mac 上是苹果的 clang，认 `-arch arm64`；Linux 上是 gcc | 给 CMake 指定 kxbuild 的 clang，再用 `-target arm64-apple-ios15.0` 指定 iPhone |
+| `c++: error: unrecognized command-line option '-arch'` | NipaPlay | 脚本调 CMake 时没指定编译器，CMake 就用系统默认的。Mac 上是苹果的 clang，认 `-arch arm64`；Linux 上是 gcc | 给 CMake 指定 kxapp 的 clang，再用 `-target arm64-apple-ios15.0` 指定 iPhone |
 | `<instantiation>:9:25: error: unexpected token in '.section' directive` | RustDesk（ffmpeg） | ffmpeg 的配置脚本没被告知目标系统，按编译用的电脑当成了 Linux | 配置加 `--target-os=darwin` |
 | `Could not find openssl via pkg-config` | RustDesk | 有一部分代码要先给编译用的电脑编一份。Mac 上用系统自带的加密库，Linux 上要 OpenSSL 的开发文件 | 装上 `libssl-dev`；不想装进系统，就把它的包下载解开，用环境变量指过去 |
-| `build.rs:156:83: ... Os { code: 2, kind: NotFound }` | [RustDesk（libsodium）](https://github.com/jedisct1/libsodium-sys-stable/blob/master/build.rs) | 它调 `xcode-select -p` 找 SDK | 放一个同名的小脚本，输出 kxbuild 的目录 |
+| `build.rs:156:83: ... Os { code: 2, kind: NotFound }` | [RustDesk（libsodium）](https://github.com/jedisct1/libsodium-sys-stable/blob/master/build.rs) | 它调 `xcode-select -p` 找 SDK | 放一个同名的小脚本，输出 kxapp 的目录 |
 | `linux.cpp:10:10: fatal error: 'sys/prctl.h' file not found` | RustDesk（hwcodec） | 构建脚本判断「是不是 Linux」时，判断的是编译用的电脑，于是给 iPhone 编时带上了 Linux 的源文件 | 改成判断目标系统 |
 | `cargo lipo` 用不了 | AppFlowy | 官方用它一次编出几个架构，要 Mac | 直接 `cargo build --target aarch64-apple-ios`，只编真机这一个架构 |
-| `build_xcframework.sh: 行 75: libtool: 未找到命令` | lx-music-mobile 的 iOS 移植（libFLAC） | `pod install` 时先把自带的 libFLAC 编成 XCFramework：用 Xcode 的 `libtool` 打静态库，还要编模拟器版、用 `xcodebuild -create-xcframework` 拼起来。Linux 上没有苹果的 `libtool`，kxbuild 暂时只支持真机、不带模拟器 SDK，也没有 `-create-xcframework` | `libtool` 改成 `xcrun libtool`；只编真机，XCFramework 的 `Info.plist` 自己写 |
+| `build_xcframework.sh: 行 75: libtool: 未找到命令` | lx-music-mobile 的 iOS 移植（libFLAC） | `pod install` 时先把自带的 libFLAC 编成 XCFramework：用 Xcode 的 `libtool` 打静态库，还要编模拟器版、用 `xcodebuild -create-xcframework` 拼起来。Linux 上没有苹果的 `libtool`，kxapp 暂时只支持真机、不带模拟器 SDK，也没有 `-create-xcframework` | `libtool` 改成 `xcrun libtool`；只编真机，XCFramework 的 `Info.plist` 自己写 |
 
-最麻烦的是工程里用 CMake、meson、vcpkg 自己编 C/C++ 库的项目。这些脚本按 Mac 写，只用 `-arch arm64` 说明要编给 iPhone；kxbuild 的 clang 遇到 `-arch` 只给一个警告，照样编出 Linux 的文件，要用 `-target arm64-apple-ios` 才会编给 iPhone。NipaPlay 只有一处 CMake，在调用 CMake 时指定编译器和 `-target` 就过了。RustDesk 依赖的 6 个 C/C++ 库（aom、libjpeg-turbo、opus、libvpx、libyuv、ffmpeg）要照官方用 vcpkg 编，写了一份面向 iPhone 的交叉编译工具链文件，再给 clang 包一层，自动补上 `-target`。kelivo（meson）卡在同一类地方，没有回头再试。
+最麻烦的是工程里用 CMake、meson、vcpkg 自己编 C/C++ 库的项目。这些脚本按 Mac 写，只用 `-arch arm64` 说明要编给 iPhone；kxapp 的 clang 遇到 `-arch` 只给一个警告，照样编出 Linux 的文件，要用 `-target arm64-apple-ios` 才会编给 iPhone。NipaPlay 只有一处 CMake，在调用 CMake 时指定编译器和 `-target` 就过了。RustDesk 依赖的 6 个 C/C++ 库（aom、libjpeg-turbo、opus、libvpx、libyuv、ffmpeg）要照官方用 vcpkg 编，写了一份面向 iPhone 的交叉编译工具链文件，再给 clang 包一层，自动补上 `-target`。kelivo（meson）卡在同一类地方，没有回头再试。
 
 遇到的项目：[AppFlowy](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/AppFlowy)、[rustdesk](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/rustdesk)、[NipaPlay-Reload](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/NipaPlay-Reload)、[tasks](https://github.com/iosxqpa/kxbuild-samples/tree/master/kotlin-multiplatform/tasks)、[ReadAny](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/ReadAny)、[JKVideo](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/JKVideo)、[lx-music-mobile-ios](https://github.com/iosxqpa/kxbuild-samples/tree/master/react-native/lx-music-mobile-ios)。
 

@@ -1,6 +1,6 @@
 ---
 title: 没有 Mac，在 Linux 上编译 Flutter 开源 App：编过的项目和遇到的报错
-description: 在 Linux 上用 kxbuild 把 Flutter 开源 App 编成 iOS 版装进 iPhone：编过哪些、用的哪个提交和 Flutter 版本，Flutter 特有的报错怎么改。
+description: 在 Linux 上用 kxapp 把 Flutter 开源 App 编成 iOS 版装进 iPhone：编过哪些、用的哪个提交和 Flutter 版本，Flutter 特有的报错怎么改。
 tags:
   - iOS开发
   - 没有Mac
@@ -16,7 +16,7 @@ seriesOrder: 1
 updatedAt: 2026-12-18
 ---
 
-从 GitHub 上挑 Flutter 写的开源 App，在一台 Ubuntu 上用 kxbuild（一个跨平台编译 iOS 的工具）编译成 iOS App，装到 iPhone 上。这篇是清单加问题：编过了哪些，Flutter 项目会遇到哪些报错、怎么改。以后编了新的接着往里加。
+从 GitHub 上挑 Flutter 写的开源 App，在一台 Ubuntu 上用 kxapp（一个跨平台编译 iOS 的工具）编译成 iOS App，装到 iPhone 上。这篇是清单加问题：编过了哪些，Flutter 项目会遇到哪些报错、怎么改。以后编了新的接着往里加。
 
 「编过」的意思是编译成了 iOS App、装到了 iPhone 上、能打开、点几下不闪退。更深的功能（登录、传文件等）没有逐个测。
 
@@ -24,7 +24,7 @@ updatedAt: 2026-12-18
 
 - 电脑 Ubuntu 24.04，手机 iPhone X（iOS 16.7.11）。
 - 签名用的是不带任何能力的通配符描述文件，所以工程里声明的能力（推送、App Group 等）都去掉了，对应的功能会受影响，见[能力要去掉](/blog/ios-build-without-mac-errors/#能力要去掉)。
-- 「编了几次」是 `kxbuild build` 一共跑了几次才成功，1 就是一次过。一次过的项目多数在编之前也做过准备，见下面的报错。
+- 「编了几次」是 `kxapp build` 一共跑了几次才成功，1 就是一次过。一次过的项目多数在编之前也做过准备，见下面的报错。
 
 ## 编过的
 
@@ -81,7 +81,7 @@ flutter/samples 的旅行规划示例，原来的图片地址（`storage.googlea
 ### 插件没有接进 iOS 工程
 
 > [!NOTE]
-> 2026-12-04：kxbuild（1.0.2026120416）的 `kxbuild doctor` 已经会自己把插件包接进工程，kxbuildfix 的 `flutter spm-link` 随之废弃。下面是当时的做法。
+> 2026-12-04：kxapp（1.0.2026120416）的 `kxapp doctor` 已经会自己把插件包接进工程，kxbuildfix 的 `flutter spm-link` 随之废弃。下面是当时的做法。
 
 ```
 error: module 'audioplayers_darwin' not found
@@ -89,17 +89,17 @@ error: module 'audioplayers_darwin' not found
 
 引号里是某个插件的名字。目前 26 个里 16 个遇到，是最常见的一个。
 
-新版 Flutter 把插件的 iOS 代码打成一个 Swift 包，放在 `ios/Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage`，由 `flutter pub get` 生成（`kxbuild doctor` 会替你运行它）。iOS 工程要接入这个包才找得到插件，接入要两样东西：
+新版 Flutter 把插件的 iOS 代码打成一个 Swift 包，放在 `ios/Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage`，由 `flutter pub get` 生成（`kxapp doctor` 会替你运行它）。iOS 工程要接入这个包才找得到插件，接入要两样东西：
 
 - Runner 工程引用这个包（`project.pbxproj` 里）；
 - Runner 的 scheme 里，Build 的前置动作（Pre-actions）加一段 Run Script，名字叫「Run Prepare Flutter Framework Script」，运行 `"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh" prepare`，在正式编译前把 Flutter.framework 准备好。插件包里的代码要 `import Flutter`，没有这一步会接着报 `unable to resolve module dependency: 'Flutter'`。
 
-新版 Flutter 新建的工程，模板里本来就带这两样，不会遇到这个问题。用旧版 Flutter 建的工程没有：在 Mac 上用新版 Flutter `flutter build ios`、`flutter run` 时，Flutter 会在编译前自动加上；但这两个命令只能在 macOS 上运行，kxbuild 自己编译，不走这一步。开源项目大多建得早，所以最常见。实测 Flutter 3.19.6 的模板里没有，3.27.4 的已经有了。
+新版 Flutter 新建的工程，模板里本来就带这两样，不会遇到这个问题。用旧版 Flutter 建的工程没有：在 Mac 上用新版 Flutter `flutter build ios`、`flutter run` 时，Flutter 会在编译前自动加上；但这两个命令只能在 macOS 上运行，kxapp 自己编译，不走这一步。开源项目大多建得早，所以最常见。实测 Flutter 3.19.6 的模板里没有，3.27.4 的已经有了。
 
 两样都做成了一条命令：
 
 ```bash
-kxbuild doctor <工程>
+kxapp doctor <工程>
 kxbuildfix flutter spm-link <工程>
 ```
 
@@ -112,7 +112,7 @@ kxbuildfix flutter spm-link <工程>
 ### Flutter 3.50 的插件包是空的
 
 > [!NOTE]
-> 2026-12-04：kxbuild（1.0.2026120416）在 Flutter 3.50.x 上也能改好这一处，kxbuildfix 的 `flutter spm-enable` 随之废弃。下面是当时的情况。
+> 2026-12-04：kxapp（1.0.2026120416）在 Flutter 3.50.x 上也能改好这一处，kxbuildfix 的 `flutter spm-enable` 随之废弃。下面是当时的情况。
 
 ```
 error: module 'sentry_flutter' not found
@@ -120,7 +120,7 @@ error: module 'sentry_flutter' not found
 
 报错和上一个一样，但接上包也没用。Saber、Butterfly 遇到，它们要求 Flutter 3.50。
 
-kxbuild 会改 Flutter 工具的几处代码，让它在没有 Xcode 的电脑上也生成插件包。3.50.0 和 3.50.1 上有一处没改成功，因为那段代码换了写法；`kxbuild doctor` 没有提示，加 `-v` 看到的还是 `already patched xcode_project.dart`。结果 Flutter 判定这个工程不用 Swift Package，包生成了，里面没有插件，插件改走 CocoaPods。只支持 Swift Package 的插件（比如 `sentry_flutter` 10.6）两边都没有；工程里没有 `Podfile` 的（新版 Flutter 新建的工程就没有），连普通插件都找不到。
+kxapp 会改 Flutter 工具的几处代码，让它在没有 Xcode 的电脑上也生成插件包。3.50.0 和 3.50.1 上有一处没改成功，因为那段代码换了写法；`kxapp doctor` 没有提示，加 `-v` 看到的还是 `already patched xcode_project.dart`。结果 Flutter 判定这个工程不用 Swift Package，包生成了，里面没有插件，插件改走 CocoaPods。只支持 Swift Package 的插件（比如 `sentry_flutter` 10.6）两边都没有；工程里没有 `Podfile` 的（新版 Flutter 新建的工程就没有），连普通插件都找不到。
 
 ```bash
 kxbuildfix flutter spm-enable <Flutter SDK 目录>
@@ -134,7 +134,7 @@ kxbuildfix flutter spm-enable <Flutter SDK 目录>
 
 ## 用 Mac 也一样会遇到的
 
-报错次数最多的其实是这一类：项目几个月到一年没更新，依赖跟不上新版的 Flutter，换谁来编都一样。这次能用来编译的 Flutter 是 3.47 和 3.50（Flutter 要先被 kxbuild 改过才能用，试过的旧版本 3.19 它不支持），所以没有退回项目当初用的旧版本，而是往前改。
+报错次数最多的其实是这一类：项目几个月到一年没更新，依赖跟不上新版的 Flutter，换谁来编都一样。这次能用来编译的 Flutter 是 3.47 和 3.50（Flutter 要先被 kxapp 改过才能用，试过的旧版本 3.19 它不支持），所以没有退回项目当初用的旧版本，而是往前改。
 
 <!-- projects:issues-also-on-mac -->
 
@@ -144,7 +144,7 @@ kxbuildfix flutter spm-enable <Flutter SDK 目录>
 Because pokedex depends on both hive_generator ^2.0.1 and source_gen 2.0.0, version solving failed.
 ```
 
-这是 `flutter pub get` 的报错，出现在 `kxbuild doctor` 的输出里。注意 doctor 这时的退出码还是 0，不看输出会以为没事，到编译时才报 `could not find included file 'Generated.xcconfig'`。
+这是 `flutter pub get` 的报错，出现在 `kxapp doctor` 的输出里。注意 doctor 这时的退出码还是 0，不看输出会以为没事，到编译时才报 `could not find included file 'Generated.xcconfig'`。
 
 改法看是哪个依赖卡住：
 
@@ -192,7 +192,7 @@ lib/presenter/themes/themes.dart:57:22: Error: The argument type 'TabBarTheme' c
 Release builds of Flutter apps on Windows and Linux need Flutter 3.32 or later, and this project uses Flutter 3.19.6.
 ```
 
-上面是 kxbuild 的报错，当时 PATH 上已经换成了 3.47.2。编译时用哪个 Flutter，不看 PATH，看工程里记的：`ios/Flutter/Release.xcconfig` 第一行 `#include "Generated.xcconfig"`，`Generated.xcconfig` 里写着 `FLUTTER_ROOT`，Runner 编译阶段的脚本 `"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh" build` 用的就是它。Mac 上的 Xcode 也是这样。
+上面是 kxapp 的报错，当时 PATH 上已经换成了 3.47.2。编译时用哪个 Flutter，不看 PATH，看工程里记的：`ios/Flutter/Release.xcconfig` 第一行 `#include "Generated.xcconfig"`，`Generated.xcconfig` 里写着 `FLUTTER_ROOT`，Runner 编译阶段的脚本 `"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh" build` 用的就是它。Mac 上的 Xcode 也是这样。
 
 `Generated.xcconfig` 由 `flutter pub get` 写，但它不一定会重写：Flutter 只比时间，不看里面的路径对不对。这个时间是 Flutter 工具自己的编译时间，记在 SDK 里的 `bin/cache/flutter_tools.stamp`，装好、升级、工具源码被改过之后第一次运行 `flutter` 时会更新。`Generated.xcconfig` 比它旧（或者不存在）才重写。本机装了几个版本、各自的工具编译时间不同时，从一个时间新的版本换到时间旧的版本，`Generated.xcconfig` 就留在原来那个版本上。
 
@@ -200,7 +200,7 @@ Release builds of Flutter apps on Windows and Linux need Flutter 3.32 or later, 
 
 ```bash
 rm ios/Flutter/Generated.xcconfig
-flutter pub get        # 或 kxbuild doctor .
+flutter pub get        # 或 kxapp doctor .
 ```
 
 `flutter clean` 也会删掉它，再 `flutter pub get` 即可。`kxbuildfix flutter sdk-path <工程>` 会先比较工程里记的和当前 `flutter` 的路径，不一样才这样做。
@@ -219,7 +219,7 @@ README 里一般写了要自己生成：
 dart run build_runner build --delete-conflicting-outputs
 ```
 
-AppFlowy 在这里多绕了一圈。用 Flutter 3.47 生成时报 `Exception: Missing implementation of visitDotShorthandPropertyAccess`：项目用的代码生成器读不了新版的 Dart。办法是另装一个 Flutter 3.27.4，只用它在一份没改过的源码里生成代码，再把生成的 153 个文件拷回来。3.27.4 不参与编译，所以不需要 kxbuild 支持它。
+AppFlowy 在这里多绕了一圈。用 Flutter 3.47 生成时报 `Exception: Missing implementation of visitDotShorthandPropertyAccess`：项目用的代码生成器读不了新版的 Dart。办法是另装一个 Flutter 3.27.4，只用它在一份没改过的源码里生成代码，再把生成的 153 个文件拷回来。3.27.4 不参与编译，所以不需要 kxapp 支持它。
 
 遇到的项目：[anx-reader](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/anx-reader)、[AppFlowy](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/AppFlowy)、[rustdesk](https://github.com/iosxqpa/kxbuild-samples/tree/master/flutter/rustdesk)。
 
@@ -255,11 +255,11 @@ RustDesk 反过来，不用 Mac 才有的问题最集中：6 个 C/C++ 库、Rus
 | [fluttercandies/wechat_flutter](https://github.com/fluttercandies/wechat_flutter) | 8 个月没更新，升了 5 个依赖还有报错，第 4 次后放弃 | 无关 |
 | [Chevey339/kelivo](https://github.com/Chevey339/kelivo) | Flutter 部分编完了，卡在工程里用 meson 把一个 Linux 模拟器编成 iPhone 的库的一步 | 有关 |
 
-前两个和有没有 Mac 无关。kelivo 是[构建脚本默认在 Mac 上给 iPhone 编](/blog/ios-build-without-mac-errors/#构建脚本默认在-mac-上给-iphone-编)那一类：工程里自带一段 C/C++ 的编译。RustDesk、NipaPlay 也有这类编译，让它们用 kxbuild 的 clang 并指定编给 iPhone 之后都编过了；kelivo 没有回头再试，所以只能说这次没编成。
+前两个和有没有 Mac 无关。kelivo 是[构建脚本默认在 Mac 上给 iPhone 编](/blog/ios-build-without-mac-errors/#构建脚本默认在-mac-上给-iphone-编)那一类：工程里自带一段 C/C++ 的编译。RustDesk、NipaPlay 也有这类编译，让它们用 kxapp 的 clang 并指定编给 iPhone 之后都编过了；kelivo 没有回头再试，所以只能说这次没编成。
 
 ## 小结
 
-- 只有「插件没接进工程」是几乎每个项目都有的，一条命令解决。2026-12-04 起 `kxbuild doctor` 自己会做，不用这条命令了。
+- 只有「插件没接进工程」是几乎每个项目都有的，一条命令解决。2026-12-04 起 `kxapp doctor` 自己会做，不用这条命令了。
 - 带 Rust 的项目在 Ubuntu 上多一个 `sh` 不是 bash 的问题，改系统的一个链接，或者一条命令改项目。
 - 普通的 Flutter 项目到这里基本就够了，一次编过的大多属于这种。
 - 剩下的报错大多和 Mac 无关，是项目旧了。
