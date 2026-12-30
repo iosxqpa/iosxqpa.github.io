@@ -45,7 +45,7 @@ HiApp 有时间线、看大图、写帖子、联系人和聊天，设置里能�
 
 cordova-ios 5 用的还是 UIWebView（cordova-ios 6.0.0 把 WKWebView 收了进来，删掉了 UIWebView 的代码），在 iOS 16.7 上照样能跑。工程写的最低 iOS 是 10.0，kxapp 按 SDK 支持的最低版本 15.0 编。
 
-另有两步是暂时绕开、等 kxapp 修复的：cordova-ios 5 默认用的那套启动图，和 Xcode 5 以前格式的 `MainViewController.xib`，做法写在 [HiApp](https://github.com/iosxqpa/kxbuild-samples/tree/master/cordova/HiApp) 的 README 里。
+另有两样 kxapp 不支持、也不打算支持，要在工程里改：cordova-ios 5 默认用的那套启动图（`LaunchImage`，改用 launch storyboard），和 Xcode 5 以前格式的 `MainViewController.xib`（换成内容一样的新格式），做法写在 [HiApp](https://github.com/iosxqpa/kxbuild-samples/tree/master/cordova/HiApp) 的 README 里。
 
 ## 怎么编
 
